@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Trophy } from 'lucide-react'
+import { ArrowLeft, Pause, Play, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import MinesweeperBoard from './MinesweeperBoard'
 import type { InputMode, MineCell } from './MinesweeperBoard'
 import ControlsHeader from './ControlsHeader'
@@ -97,9 +98,11 @@ export default function MinesweeperGame() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [paused, setPaused] = useState(false)
 
   const startRef = useRef(0)
   const scoreRef = useRef(0)
+  const pausedRef = useRef(false)
 
   const cfg = DIFFICULTY[mode]
   const minesLeft = cfg.mines - flagsPlaced
@@ -115,6 +118,8 @@ export default function MinesweeperGame() {
     setSubmitting(false)
     setSubmitted(false)
     setPhase('ready')
+    pausedRef.current = false
+    setPaused(false)
   }, [])
 
   useEffect(() => {
@@ -122,12 +127,24 @@ export default function MinesweeperGame() {
   }, [mode])
 
   useEffect(() => {
-    if (phase !== 'playing') return
+    if (phase !== 'playing' || paused) return
     const id = window.setInterval(() => {
       setElapsed(Math.floor((Date.now() - startRef.current) / 1000))
     }, 250)
     return () => window.clearInterval(id)
-  }, [phase])
+  }, [phase, paused])
+
+  const togglePause = useCallback(() => {
+    if (phase !== 'playing') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      startRef.current = Date.now() - elapsed * 1000
+    } else {
+      pausedRef.current = true
+      setPaused(true)
+    }
+  }, [phase, elapsed])
 
   const pickMode = (m: Mode) => {
     if (m === mode) return
@@ -153,7 +170,7 @@ export default function MinesweeperGame() {
   )
 
   const reveal = (idx: number) => {
-    if (dead) return
+    if (dead || pausedRef.current) return
     const target = cells[idx]
     if (target.flagged || target.revealed) return
     let board = cells
@@ -195,7 +212,7 @@ export default function MinesweeperGame() {
   }
 
   const flag = (idx: number) => {
-    if (dead) return
+    if (dead || pausedRef.current) return
     const cell = cells[idx]
     if (cell.revealed) return
     if (!cell.flagged && flagsPlaced >= cfg.mines) return
@@ -229,14 +246,26 @@ export default function MinesweeperGame() {
             <ArrowLeft size={16} />
             {t('games.actions.backToHub')}
           </Link>
-          <button
-            type="button"
-            onClick={() => setShowLeaderboard(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-600 transition hover:bg-sky-600/10 dark:text-sky-400"
-          >
-            <Trophy size={15} />
-            {t('games.minesweeper.highScores')}
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex items-center rounded-lg p-2 text-sky-600 transition hover:bg-sky-600/10 disabled:opacity-40 dark:text-sky-400"
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowLeaderboard(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-600 transition hover:bg-sky-600/10 dark:text-sky-400"
+            >
+              <Trophy size={15} />
+              {t('games.minesweeper.highScores')}
+            </button>
+          </div>
         </div>
 
         <ControlsHeader
@@ -288,6 +317,8 @@ export default function MinesweeperGame() {
               </button>
             </div>
           )}
+
+          <PauseOverlay open={paused} onResume={togglePause} />
 
           {phase === 'won' && (
             <VictoryModal

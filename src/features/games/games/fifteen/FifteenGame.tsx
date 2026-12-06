@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, RotateCcw, Trophy } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import { dailyLabel, dailySeed, mulberry32 } from '../../services/daily'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import GameOverModal from './GameOverModal'
 
 const N = 4
@@ -79,11 +80,35 @@ export default function FifteenGame() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const pausedRef = useRef(false)
 
   const setPhaseSync = useCallback((p: Phase) => {
     phaseRef.current = p
     setPhase(p)
   }, [])
+
+  const armTimer = useCallback(() => {
+    window.clearInterval(timerRef.current)
+    timerRef.current = window.setInterval(
+      () => setSeconds(Math.round((performance.now() - startAtRef.current) / 1000)),
+      1000,
+    )
+  }, [])
+
+  const togglePause = useCallback(() => {
+    if (phaseRef.current !== 'playing') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      startAtRef.current = performance.now() - seconds * 1000
+      armTimer()
+    } else {
+      pausedRef.current = true
+      setPaused(true)
+      window.clearInterval(timerRef.current)
+    }
+  }, [armTimer, seconds])
 
   const start = useCallback(() => {
     const g = shuffled(dailyRef.current ? mulberry32(dailySeed()) : Math.random)
@@ -95,14 +120,12 @@ export default function FifteenGame() {
     setIsNewBest(false)
     setSubmitting(false)
     setSubmitted(false)
+    pausedRef.current = false
+    setPaused(false)
     startAtRef.current = performance.now()
     setPhaseSync('playing')
-    window.clearInterval(timerRef.current)
-    timerRef.current = window.setInterval(
-      () => setSeconds(Math.round((performance.now() - startAtRef.current) / 1000)),
-      1000,
-    )
-  }, [setPhaseSync])
+    armTimer()
+  }, [armTimer, setPhaseSync])
 
   const toggleDaily = useCallback(() => {
     const next = !dailyRef.current
@@ -110,12 +133,14 @@ export default function FifteenGame() {
     setDaily(next)
     setBest(loadBest(next))
     window.clearInterval(timerRef.current)
+    pausedRef.current = false
+    setPaused(false)
     setPhaseSync('ready')
   }, [setPhaseSync])
 
   const slide = useCallback(
     (idx: number) => {
-      if (phaseRef.current !== 'playing') return
+      if (phaseRef.current !== 'playing' || pausedRef.current) return
       const e = grid.indexOf(0)
       if (!legalSlides(e).includes(idx)) return
       const next = [...grid]
@@ -146,7 +171,11 @@ export default function FifteenGame() {
   // Arrow keys slide a tile into the gap (in the pressed direction).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (phaseRef.current !== 'playing') return
+      if (e.key.toLowerCase() === 'p' && phaseRef.current === 'playing') {
+        togglePause()
+        return
+      }
+      if (phaseRef.current !== 'playing' || pausedRef.current) return
       const deltas: Record<string, number> = {
         ArrowLeft: -1,
         ArrowRight: 1,
@@ -160,7 +189,7 @@ export default function FifteenGame() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [empty, slide])
+  }, [empty, slide, togglePause])
 
   useEffect(() => () => window.clearInterval(timerRef.current), [])
 
@@ -193,6 +222,16 @@ export default function FifteenGame() {
             {t('games.actions.backToHub')}
           </Link>
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex items-center rounded-lg p-2 text-sky-700 transition hover:bg-sky-500/10 disabled:opacity-40 dark:text-sky-300"
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
             <button
               type="button"
               onClick={toggleDaily}
@@ -280,6 +319,8 @@ export default function FifteenGame() {
               )}
             </div>
           )}
+
+          <PauseOverlay open={paused} onResume={togglePause} />
 
           {phase === 'over' && (
             <GameOverModal

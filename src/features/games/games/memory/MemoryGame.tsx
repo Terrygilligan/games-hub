@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Trophy } from 'lucide-react'
+import { ArrowLeft, Pause, Play, Trophy } from 'lucide-react'
 import { getDict, useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import CardGrid from './CardGrid'
 import type { MemoryCard } from './CardGrid'
 import ScoreBoard from './ScoreBoard'
@@ -71,8 +72,10 @@ export default function MemoryGame() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [paused, setPaused] = useState(false)
 
   const lockRef = useRef(false)
+  const pausedRef = useRef(false)
   const startRef = useRef(0)
   const maxComboRef = useRef(0)
   const roundRef = useRef(0)
@@ -104,16 +107,29 @@ export default function MemoryGame() {
   }, [mode])
 
   useEffect(() => {
-    if (phase !== 'playing') return
+    if (phase !== 'playing' || paused) return
     const id = window.setInterval(() => {
       setElapsed(Math.floor((Date.now() - startRef.current) / 1000))
     }, 250)
     return () => window.clearInterval(id)
-  }, [phase])
+  }, [phase, paused])
+
+  const togglePause = useCallback(() => {
+    if (phase !== 'playing') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      startRef.current = Date.now() - elapsed * 1000
+    } else {
+      pausedRef.current = true
+      setPaused(true)
+    }
+  }, [phase, elapsed])
 
   const start = useCallback(() => {
     roundRef.current += 1
     lockRef.current = false
+    pausedRef.current = false
     startRef.current = Date.now()
     maxComboRef.current = 0
     scoreRef.current = 0
@@ -125,6 +141,7 @@ export default function MemoryGame() {
     setIsNewBest(false)
     setSubmitting(false)
     setSubmitted(false)
+    setPaused(false)
     setPhase('playing')
   }, [])
 
@@ -152,7 +169,7 @@ export default function MemoryGame() {
   )
 
   const flip = (id: number) => {
-    if (phase !== 'playing' || lockRef.current) return
+    if (phase !== 'playing' || lockRef.current || pausedRef.current) return
     const target = cards.find((c) => c.id === id)
     if (!target || target.up || target.matched) return
     const next = cards.map((c) => (c.id === id ? { ...c, up: true } : c))
@@ -223,14 +240,26 @@ export default function MemoryGame() {
             <ArrowLeft size={16} />
             {t('games.actions.backToHub')}
           </Link>
-          <button
-            type="button"
-            onClick={() => setShowLeaderboard(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
-          >
-            <Trophy size={15} />
-            {t('games.memory.highScores')}
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex items-center rounded-lg p-2 text-sky-700 transition hover:bg-sky-500/10 disabled:opacity-40 dark:text-sky-300"
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowLeaderboard(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
+            >
+              <Trophy size={15} />
+              {t('games.memory.highScores')}
+            </button>
+          </div>
         </div>
 
         <ScoreBoard
@@ -276,6 +305,8 @@ export default function MemoryGame() {
               </button>
             </div>
           )}
+
+          <PauseOverlay open={paused} onResume={togglePause} />
 
           {phase === 'won' && (
             <VictoryModal

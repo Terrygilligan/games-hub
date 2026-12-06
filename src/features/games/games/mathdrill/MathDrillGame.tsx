@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, RotateCcw, Trophy } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import { dailyLabel, dailySeed, mulberry32 } from '../../services/daily'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import GameOverModal from './GameOverModal'
 
 const DURATION_S = 60
@@ -86,6 +87,8 @@ export default function MathDrillGame() {
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [daily, setDaily] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const pausedRef = useRef(false)
 
   const setPhaseSync = useCallback((p: Phase) => {
     phaseRef.current = p
@@ -101,6 +104,35 @@ export default function MathDrillGame() {
     }
     setPhaseSync('over')
   }, [setPhaseSync])
+
+  const armTimer = useCallback(() => {
+    window.clearInterval(timerRef.current)
+    timerRef.current = window.setInterval(() => {
+      setTimeLeft((s) => {
+        if (s <= 1) {
+          window.clearInterval(timerRef.current)
+          finish()
+          return 0
+        }
+        return s - 1
+      })
+    }, 1000)
+  }, [finish])
+
+  const togglePause = useCallback(() => {
+    if (phaseRef.current !== 'playing') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      armTimer()
+      window.setTimeout(() => inputRef.current?.focus(), 0)
+    } else {
+      pausedRef.current = true
+      setPaused(true)
+      window.clearInterval(timerRef.current)
+      inputRef.current?.blur()
+    }
+  }, [armTimer])
 
   const start = useCallback(
     (m: Mode) => {
@@ -118,25 +150,19 @@ export default function MathDrillGame() {
       setIsNewBest(false)
       setSubmitting(false)
       setSubmitted(false)
+      pausedRef.current = false
+      setPaused(false)
       setPhaseSync('playing')
-      window.clearInterval(timerRef.current)
-      timerRef.current = window.setInterval(() => {
-        setTimeLeft((s) => {
-          if (s <= 1) {
-            window.clearInterval(timerRef.current)
-            finish()
-            return 0
-          }
-          return s - 1
-        })
-      }, 1000)
+      armTimer()
       window.setTimeout(() => inputRef.current?.focus(), 0)
     },
-    [finish, setPhaseSync],
+    [armTimer, setPhaseSync],
   )
 
   const back = useCallback(() => {
     window.clearInterval(timerRef.current)
+    pausedRef.current = false
+    setPaused(false)
     setPhaseSync('ready')
   }, [setPhaseSync])
 
@@ -149,7 +175,7 @@ export default function MathDrillGame() {
   }, [back])
 
   const submit = useCallback(() => {
-    if (phaseRef.current !== 'playing' || entry.trim() === '') return
+    if (phaseRef.current !== 'playing' || pausedRef.current || entry.trim() === '') return
     if (Number(entry) === question.answer) {
       streakRef.current += 1
       scoreRef.current += 50 + streakRef.current * 10
@@ -194,6 +220,16 @@ export default function MathDrillGame() {
             {t('games.actions.backToHub')}
           </Link>
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex items-center rounded-lg p-2 text-sky-700 transition hover:bg-sky-500/10 disabled:opacity-40 dark:text-sky-300"
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
             <button
               type="button"
               onClick={toggleDaily}
@@ -317,6 +353,8 @@ export default function MathDrillGame() {
               onShowLeaderboard={() => setShowLeaderboard(true)}
             />
           )}
+
+          <PauseOverlay open={paused} onResume={togglePause} />
         </div>
 
         <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">

@@ -105,7 +105,13 @@
       "close": "Close",
       "skipToContent": "Skip to content"
     },
-    "titles": {
+        "pause": {
+      "pause": "Pause",
+      "paused": "Paused",
+      "resume": "Resume",
+      "tapToResume": "Tap to resume"
+    },
+"titles": {
       "snake": { "name": "Snake", "description": "The classic — eat, grow, don't bite your own tail." },
       "memory": { "name": "Memory Match", "description": "Flip the cards and pair them all in as few moves as possible." },
       "minesweeper": { "name": "Minesweeper", "description": "Clear the field without triggering a single mine." },

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, RotateCcw, Trophy } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import { dailyLabel, dailySeed, mulberry32 } from '../../services/daily'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import GameOverModal from './GameOverModal'
 
 const DURATION_S = 30
@@ -57,6 +58,8 @@ export default function AimTrainerGame() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const pausedRef = useRef(false)
 
   const setPhaseSync = useCallback((p: Phase) => {
     phaseRef.current = p
@@ -84,6 +87,32 @@ export default function AimTrainerGame() {
     setPhaseSync('over')
   }, [setPhaseSync])
 
+  const armTimer = useCallback(() => {
+    window.clearInterval(timerRef.current)
+    timerRef.current = window.setInterval(() => {
+      setTimeLeft((s) => {
+        if (s <= 1) {
+          finish()
+          return 0
+        }
+        return s - 1
+      })
+    }, 1000)
+  }, [finish])
+
+  const togglePause = useCallback(() => {
+    if (phaseRef.current !== 'playing') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      armTimer()
+    } else {
+      pausedRef.current = true
+      setPaused(true)
+      window.clearInterval(timerRef.current)
+    }
+  }, [armTimer])
+
   const start = useCallback(() => {
     rngRef.current = dailyRef.current ? mulberry32(dailySeed()) : Math.random
     hitsRef.current = 0
@@ -95,19 +124,12 @@ export default function AimTrainerGame() {
     setIsNewBest(false)
     setSubmitting(false)
     setSubmitted(false)
+    pausedRef.current = false
+    setPaused(false)
     setPhaseSync('playing')
     spawn()
-    window.clearInterval(timerRef.current)
-    timerRef.current = window.setInterval(() => {
-      setTimeLeft((s) => {
-        if (s <= 1) {
-          finish()
-          return 0
-        }
-        return s - 1
-      })
-    }, 1000)
-  }, [finish, setPhaseSync, spawn])
+    armTimer()
+  }, [armTimer, setPhaseSync, spawn])
 
   const toggleDaily = useCallback(() => {
     const next = !dailyRef.current
@@ -115,12 +137,14 @@ export default function AimTrainerGame() {
     setDaily(next)
     setBest(loadBest(next))
     window.clearInterval(timerRef.current)
+    pausedRef.current = false
+    setPaused(false)
     setPhaseSync('ready')
   }, [setPhaseSync])
 
   const arenaClick = useCallback(
     (hit: boolean) => {
-      if (phaseRef.current !== 'playing') return
+      if (phaseRef.current !== 'playing' || pausedRef.current) return
       shotsRef.current += 1
       setShots(shotsRef.current)
       if (hit) {
@@ -164,6 +188,16 @@ export default function AimTrainerGame() {
             {t('games.actions.backToHub')}
           </Link>
           <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex items-center rounded-lg p-2 text-sky-700 transition hover:bg-sky-500/10 disabled:opacity-40 dark:text-sky-300"
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
             <button
               type="button"
               onClick={toggleDaily}
@@ -267,6 +301,7 @@ export default function AimTrainerGame() {
                   onShowLeaderboard={() => setShowLeaderboard(true)}
                 />
               )}
+              <PauseOverlay open={paused} onResume={togglePause} />
             </div>
           )}
         </div>

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, RotateCcw, Trophy } from 'lucide-react'
+import { ArrowLeft, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import GameOverModal from './GameOverModal'
 
 const ROUNDS = 5
@@ -45,6 +46,8 @@ export default function ReactionGame() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const pausedRef = useRef(false)
 
   const setPhaseSync = useCallback((p: Phase) => {
     phaseRef.current = p
@@ -78,7 +81,22 @@ export default function ReactionGame() {
     [setPhaseSync],
   )
 
+  const togglePause = useCallback(() => {
+    const p = phaseRef.current
+    if (!pausedRef.current && p !== 'waiting' && p !== 'go' && p !== 'foul') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      armRound()
+    } else {
+      pausedRef.current = true
+      setPaused(true)
+      window.clearTimeout(timerRef.current)
+    }
+  }, [armRound])
+
   const handleTap = useCallback(() => {
+    if (pausedRef.current) return
     if (phaseRef.current === 'waiting') {
       window.clearTimeout(timerRef.current)
       setPhaseSync('foul')
@@ -106,6 +124,8 @@ export default function ReactionGame() {
 
   const restart = useCallback(() => {
     window.clearTimeout(timerRef.current)
+    pausedRef.current = false
+    setPaused(false)
     timesRef.current = []
     setTimes([])
     setScore(0)
@@ -164,15 +184,27 @@ export default function ReactionGame() {
             <ArrowLeft size={16} />
             {t('games.actions.backToHub')}
           </Link>
-          <button
-            type="button"
-            onClick={() => setShowLeaderboard(true)}
-            aria-label={t('games.reaction.highScores')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
-          >
-            <Trophy size={15} />
-            <span className="hidden sm:inline">{t('games.reaction.highScores')}</span>
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={!paused && phase !== 'waiting' && phase !== 'go' && phase !== 'foul'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex items-center rounded-lg p-2 text-sky-700 transition hover:bg-sky-500/10 disabled:opacity-40 dark:text-sky-300"
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowLeaderboard(true)}
+              aria-label={t('games.reaction.highScores')}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
+            >
+              <Trophy size={15} />
+              <span className="hidden sm:inline">{t('games.reaction.highScores')}</span>
+            </button>
+          </div>
         </div>
 
         <div className="mb-4 flex h-9 items-center justify-between gap-2 text-sm">
@@ -210,6 +242,8 @@ export default function ReactionGame() {
           >
             {padLabel}
           </button>
+
+          <PauseOverlay open={paused} onResume={togglePause} />
 
           {phase === 'over' && (
             <GameOverModal

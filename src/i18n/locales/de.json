@@ -105,7 +105,13 @@
       "close": "Schließen",
       "skipToContent": "Zum Inhalt"
     },
-    "titles": {
+        "pause": {
+      "pause": "Pause",
+      "paused": "Pausiert",
+      "resume": "Fortsetzen",
+      "tapToResume": "Zum Fortsetzen tippen"
+    },
+"titles": {
       "snake": { "name": "Snake", "description": "Der Klassiker — friss, wachse und beiß nicht in deinen eigenen Schwanz." },
       "memory": { "name": "Memory", "description": "Decke die Karten auf und finde alle Paare mit möglichst wenigen Zügen." },
       "minesweeper": { "name": "Minesweeper", "description": "Räume das Feld, ohne eine einzige Mine auszulösen." },

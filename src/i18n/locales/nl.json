@@ -105,7 +105,13 @@
       "close": "Sluiten",
       "skipToContent": "Naar inhoud"
     },
-    "titles": {
+        "pause": {
+      "pause": "Pauze",
+      "paused": "Gepauzeerd",
+      "resume": "Hervatten",
+      "tapToResume": "Tik om te hervatten"
+    },
+"titles": {
       "snake": { "name": "Snake", "description": "De klassieker — eet, groei en bijt niet in je eigen staart." },
       "memory": { "name": "Memory", "description": "Draai de kaarten om en vind alle paren in zo min mogelijk zetten." },
       "minesweeper": { "name": "Mijnenveger", "description": "Ruim het veld zonder een enkele mijn te laten ontploffen." },

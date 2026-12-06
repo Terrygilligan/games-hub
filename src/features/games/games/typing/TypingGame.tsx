@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, RotateCcw, Trophy } from 'lucide-react'
+import { ArrowLeft, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { getDict, useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import GameOverModal from './GameOverModal'
 
 const ROUNDS = 3
@@ -41,6 +42,8 @@ export default function TypingGame() {
 
   const phaseRef = useRef<Phase>('ready')
   const startAtRef = useRef(0)
+  const pausedAtRef = useRef(0)
+  const pausedRef = useRef(false)
   const totalTypedRef = useRef(0)
   const totalCorrectRef = useRef(0)
   const finalScoreRef = useRef(0)
@@ -57,11 +60,27 @@ export default function TypingGame() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [paused, setPaused] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
 
   const setPhaseSync = useCallback((p: Phase) => {
     phaseRef.current = p
     setPhase(p)
+  }, [])
+
+  const togglePause = useCallback(() => {
+    if (phaseRef.current !== 'playing') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      startAtRef.current += performance.now() - pausedAtRef.current
+      window.setTimeout(() => inputRef.current?.focus(), 0)
+    } else {
+      pausedRef.current = true
+      pausedAtRef.current = performance.now()
+      setPaused(true)
+      inputRef.current?.blur()
+    }
   }, [])
 
   const pickSentences = useCallback(() => {
@@ -102,6 +121,8 @@ export default function TypingGame() {
     setIsNewBest(false)
     setSubmitting(false)
     setSubmitted(false)
+    pausedRef.current = false
+    setPaused(false)
     startAtRef.current = performance.now()
     setPhaseSync('playing')
     window.setTimeout(() => inputRef.current?.focus(), 0)
@@ -109,7 +130,7 @@ export default function TypingGame() {
 
   const handleChange = useCallback(
     (value: string) => {
-      if (phaseRef.current !== 'playing') return
+      if (phaseRef.current !== 'playing' || pausedRef.current) return
       const target = sentences[round]
       if (!target) return
       // count each newly typed char once — backspaces just shorten the entry
@@ -159,15 +180,27 @@ export default function TypingGame() {
             <ArrowLeft size={16} />
             {t('games.actions.backToHub')}
           </Link>
-          <button
-            type="button"
-            onClick={() => setShowLeaderboard(true)}
-            aria-label={t('games.typing.highScores')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
-          >
-            <Trophy size={15} />
-            <span className="hidden sm:inline">{t('games.typing.highScores')}</span>
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex items-center rounded-lg p-2 text-sky-700 transition hover:bg-sky-500/10 disabled:opacity-40 dark:text-sky-300"
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowLeaderboard(true)}
+              aria-label={t('games.typing.highScores')}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
+            >
+              <Trophy size={15} />
+              <span className="hidden sm:inline">{t('games.typing.highScores')}</span>
+            </button>
+          </div>
         </div>
 
         <div className="mb-4 flex h-9 items-center justify-between gap-2 text-sm">
@@ -239,6 +272,8 @@ export default function TypingGame() {
               />
             </div>
           ) : null}
+
+          <PauseOverlay open={paused} onResume={togglePause} />
 
           {phase === 'over' && (
             <GameOverModal

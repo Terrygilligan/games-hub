@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, RotateCcw, Trophy } from 'lucide-react'
+import { ArrowLeft, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import GameOverModal from './GameOverModal'
 
 const W = 480
@@ -20,7 +21,7 @@ const BRICK_TOP = 40
 const BEST_KEY = 'games-hub.best.breakout'
 const ROW_COLORS = ['#f65e3b', '#f59563', '#edc53f', '#4ade80', '#38bdf8']
 
-type Phase = 'ready' | 'playing' | 'over'
+type Phase = 'ready' | 'playing' | 'paused' | 'over'
 
 interface World {
   px: number
@@ -231,6 +232,16 @@ export default function BreakoutGame() {
     w.launched = true
   }, [start])
 
+  const togglePause = useCallback(() => {
+    if (phaseRef.current === 'playing') {
+      cancelAnimationFrame(rafRef.current)
+      setPhaseSync('paused')
+    } else if (phaseRef.current === 'paused') {
+      setPhaseSync('playing')
+      rafRef.current = requestAnimationFrame(step)
+    }
+  }, [setPhaseSync, step])
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const w = worldRef.current
@@ -240,6 +251,7 @@ export default function BreakoutGame() {
         e.preventDefault()
         launch()
       }
+      if (e.key.toLowerCase() === 'p' && e.type === 'keydown') togglePause()
     }
     window.addEventListener('keydown', onKey)
     window.addEventListener('keyup', onKey)
@@ -247,7 +259,7 @@ export default function BreakoutGame() {
       window.removeEventListener('keydown', onKey)
       window.removeEventListener('keyup', onKey)
     }
-  }, [launch])
+  }, [launch, togglePause])
 
   useEffect(() => () => cancelAnimationFrame(rafRef.current), [])
 
@@ -286,15 +298,27 @@ export default function BreakoutGame() {
             <ArrowLeft size={16} />
             {t('games.actions.backToHub')}
           </Link>
-          <button
-            type="button"
-            onClick={() => setShowLeaderboard(true)}
-            aria-label={t('games.breakout.highScores')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
-          >
-            <Trophy size={15} />
-            <span className="hidden sm:inline">{t('games.breakout.highScores')}</span>
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing' && phase !== 'paused'}
+              aria-label={phase === 'paused' ? t('games.pause.resume') : t('games.pause.pause')}
+              title={phase === 'paused' ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex items-center rounded-lg p-2 text-sky-700 transition hover:bg-sky-500/10 disabled:opacity-40 dark:text-sky-300"
+            >
+              {phase === 'paused' ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowLeaderboard(true)}
+              aria-label={t('games.breakout.highScores')}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
+            >
+              <Trophy size={15} />
+              <span className="hidden sm:inline">{t('games.breakout.highScores')}</span>
+            </button>
+          </div>
         </div>
 
         <div className="mb-4 flex h-9 items-center justify-between gap-2 text-sm">
@@ -347,6 +371,8 @@ export default function BreakoutGame() {
               </span>
             </button>
           )}
+
+          <PauseOverlay open={phase === 'paused'} onResume={togglePause} />
 
           {phase === 'over' && (
             <GameOverModal

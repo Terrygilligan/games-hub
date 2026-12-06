@@ -105,7 +105,13 @@
       "close": "Cerrar",
       "skipToContent": "Saltar al contenido"
     },
-    "titles": {
+        "pause": {
+      "pause": "Pausar",
+      "paused": "En pausa",
+      "resume": "Reanudar",
+      "tapToResume": "Toca para reanudar"
+    },
+"titles": {
       "snake": { "name": "Snake", "description": "El clásico — come, crece y no te muerdas la cola." },
       "memory": { "name": "Memory", "description": "Da la vuelta a las cartas y emparéjalas todas en el menor número de movimientos." },
       "minesweeper": { "name": "Buscaminas", "description": "Despeja el campo sin activar ni una sola mina." },

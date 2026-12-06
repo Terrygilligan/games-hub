@@ -105,7 +105,13 @@
       "close": "Fermer",
       "skipToContent": "Aller au contenu"
     },
-    "titles": {
+        "pause": {
+      "pause": "Pause",
+      "paused": "En pause",
+      "resume": "Reprendre",
+      "tapToResume": "Touchez pour reprendre"
+    },
+"titles": {
       "snake": { "name": "Snake", "description": "Le classique — mangez, grandissez et ne mordez pas votre propre queue." },
       "memory": { "name": "Memory", "description": "Retournez les cartes et associez toutes les paires en un minimum de coups." },
       "minesweeper": { "name": "Démineur", "description": "Dégagez le terrain sans déclencher une seule mine." },

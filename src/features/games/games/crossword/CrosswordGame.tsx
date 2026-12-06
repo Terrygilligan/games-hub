@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CheckCheck, ChevronLeft, ChevronRight, Dices, Lightbulb, Trophy } from 'lucide-react'
+import { ArrowLeft, CheckCheck, ChevronLeft, ChevronRight, Dices, Lightbulb, Pause, Play, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import CrosswordGrid from './CrosswordGrid'
 import ClueList from './ClueList'
 import VictoryModal from './VictoryModal'
@@ -58,12 +59,14 @@ export default function CrosswordGame() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [paused, setPaused] = useState(false)
 
   const inputRef = useRef<HTMLInputElement>(null)
   const gridWrapRef = useRef<HTMLDivElement>(null)
   const lastClickRef = useRef(-1)
   const startRef = useRef<number | null>(null)
   const scoreRef = useRef(0)
+  const pausedRef = useRef(false)
 
   // Lazy-load the locale's puzzle pack (falls back to English).
   useEffect(() => {
@@ -106,6 +109,8 @@ export default function CrosswordGame() {
     setSubmitting(false)
     setSubmitted(false)
     setBest(loadBest(b.size))
+    pausedRef.current = false
+    setPaused(false)
   }, [pack, puzzleIdx])
 
   useEffect(() => {
@@ -113,13 +118,29 @@ export default function CrosswordGame() {
   }, [deal])
 
   useEffect(() => {
-    if (phase !== 'playing' || startRef.current === null) return
+    if (phase !== 'playing' || paused || startRef.current === null) return
     const id = window.setInterval(
       () => setElapsed((Date.now() - (startRef.current ?? Date.now())) / 1000),
       500,
     )
     return () => window.clearInterval(id)
-  }, [phase])
+  }, [phase, paused])
+
+  const togglePause = useCallback(() => {
+    if (phase !== 'playing') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      if (startRef.current !== null) {
+        startRef.current = Date.now() - elapsed * 1000
+      }
+      focusInput()
+    } else {
+      pausedRef.current = true
+      setPaused(true)
+      inputRef.current?.blur()
+    }
+  }, [phase, elapsed])
 
   const focusInput = () => inputRef.current?.focus({ preventScroll: true })
   const focusCell = (idx: number) =>
@@ -209,7 +230,7 @@ export default function CrosswordGame() {
   }
 
   const typeLetter = (ch: string) => {
-    if (phase !== 'playing' || !activeClue || !built) return
+    if (phase !== 'playing' || pausedRef.current || !activeClue || !built) return
     if (startRef.current === null) startRef.current = Date.now()
     const cells = cellsOf(activeClue, built.size)
     const next = entries.slice()
@@ -229,7 +250,7 @@ export default function CrosswordGame() {
   }
 
   const eraseLetter = () => {
-    if (phase !== 'playing' || !activeClue || !built) return
+    if (phase !== 'playing' || pausedRef.current || !activeClue || !built) return
     const cells = cellsOf(activeClue, built.size)
     const next = entries.slice()
     if (next[activeCell] !== '') {
@@ -255,7 +276,7 @@ export default function CrosswordGame() {
   }
 
   const onGridKey = (e: React.KeyboardEvent) => {
-    if (phase !== 'playing') return
+    if (phase !== 'playing' || pausedRef.current) return
     switch (e.key) {
       case 'ArrowRight':
         e.preventDefault()
@@ -291,7 +312,7 @@ export default function CrosswordGame() {
   }
 
   const check = () => {
-    if (!built) return
+    if (!built || pausedRef.current) return
     const bad = new Set<number>()
     built.all.forEach((cl) => {
       cellsOf(cl, built.size).forEach((i, p) => {
@@ -302,7 +323,7 @@ export default function CrosswordGame() {
   }
 
   const reveal = () => {
-    if (phase !== 'playing' || !activeClue || !built) return
+    if (phase !== 'playing' || pausedRef.current || !activeClue || !built) return
     const cells = cellsOf(activeClue, built.size)
     const pos = cells.indexOf(activeCell)
     const next = entries.slice()
@@ -357,6 +378,16 @@ export default function CrosswordGame() {
             {t('games.actions.backToHub')}
           </Link>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-200 text-slate-600 transition hover:bg-slate-300 disabled:opacity-40 dark:bg-slate-800 dark:text-slate-300"
+            >
+              {paused ? <Play size={16} /> : <Pause size={16} />}
+            </button>
             <button
               type="button"
               onClick={() => setPuzzleIdx((i) => i + 1)}
@@ -481,6 +512,8 @@ export default function CrosswordGame() {
               />
             )}
           </div>
+
+          <PauseOverlay open={paused} onResume={togglePause} />
 
           {phase === 'won' && (
             <VictoryModal

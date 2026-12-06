@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, RotateCcw, Trophy } from 'lucide-react'
+import { ArrowLeft, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import GameOverModal from './GameOverModal'
 
 const BEST_KEY = 'games-hub.best.simon'
@@ -39,6 +40,8 @@ export default function SimonGame() {
   const timeoutsRef = useRef<number[]>([])
   const audioRef = useRef<AudioContext | null>(null)
   const scoreRef = useRef(0)
+  const pausedRef = useRef(false)
+  const wasShowingRef = useRef(false)
 
   const [phase, setPhase] = useState<Phase>('ready')
   const [lit, setLit] = useState<number | null>(null)
@@ -49,6 +52,7 @@ export default function SimonGame() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [paused, setPaused] = useState(false)
 
   const setPhaseSync = useCallback((p: Phase) => {
     phaseRef.current = p
@@ -108,6 +112,26 @@ export default function SimonGame() {
     showSequence()
   }, [showSequence])
 
+  const togglePause = useCallback(() => {
+    const p = phaseRef.current
+    if (!pausedRef.current && p !== 'showing' && p !== 'input') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      if (wasShowingRef.current) {
+        showSequence()
+      } else if (inputIdxRef.current >= seqRef.current.length) {
+        nextRound()
+      }
+    } else {
+      pausedRef.current = true
+      setPaused(true)
+      wasShowingRef.current = p === 'showing'
+      clearTimers()
+      setLit(null)
+    }
+  }, [clearTimers, nextRound, showSequence])
+
   const finish = useCallback(() => {
     clearTimers()
     const final = scoreRef.current
@@ -140,6 +164,7 @@ export default function SimonGame() {
 
   const handlePad = useCallback(
     (pad: number) => {
+      if (pausedRef.current) return
       if (phaseRef.current === 'ready') {
         start()
         return
@@ -162,6 +187,8 @@ export default function SimonGame() {
 
   const restart = useCallback(() => {
     clearTimers()
+    pausedRef.current = false
+    setPaused(false)
     seqRef.current = []
     scoreRef.current = 0
     setScore(0)
@@ -209,15 +236,27 @@ export default function SimonGame() {
             <ArrowLeft size={16} />
             {t('games.actions.backToHub')}
           </Link>
-          <button
-            type="button"
-            onClick={() => setShowLeaderboard(true)}
-            aria-label={t('games.simon.highScores')}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
-          >
-            <Trophy size={15} />
-            <span className="hidden sm:inline">{t('games.simon.highScores')}</span>
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={!paused && phase !== 'showing' && phase !== 'input'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex items-center rounded-lg p-2 text-sky-700 transition hover:bg-sky-500/10 disabled:opacity-40 dark:text-sky-300"
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowLeaderboard(true)}
+              aria-label={t('games.simon.highScores')}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
+            >
+              <Trophy size={15} />
+              <span className="hidden sm:inline">{t('games.simon.highScores')}</span>
+            </button>
+          </div>
         </div>
 
         <div className="mb-4 flex h-9 items-center justify-between gap-2 text-sm">
@@ -259,6 +298,8 @@ export default function SimonGame() {
               />
             ))}
           </div>
+
+          <PauseOverlay open={paused} onResume={togglePause} />
 
           {phase === 'over' ? (
             <GameOverModal

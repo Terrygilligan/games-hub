@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Dices, Trophy } from 'lucide-react'
+import { ArrowLeft, Dices, Pause, Play, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import SudokuGrid from './SudokuGrid'
 import NumberPad from './NumberPad'
 import VictoryModal from './VictoryModal'
@@ -63,9 +64,11 @@ export default function SudokuGame() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [paused, setPaused] = useState(false)
 
   const startRef = useRef<number | null>(null)
   const scoreRef = useRef(0)
+  const pausedRef = useRef(false)
 
   const cfg = MODES.find((m) => m.key === mode) as (typeof MODES)[number]
 
@@ -89,6 +92,8 @@ export default function SudokuGame() {
     setSubmitting(false)
     setSubmitted(false)
     setBest(loadNum(BEST_PREFIX + m))
+    pausedRef.current = false
+    setPaused(false)
   }, [])
 
   useEffect(() => {
@@ -96,13 +101,28 @@ export default function SudokuGame() {
   }, [deal, mode])
 
   useEffect(() => {
-    if (phase !== 'playing' || startRef.current === null) return
+    if (phase !== 'playing' || paused || startRef.current === null) return
     const id = window.setInterval(
       () => setElapsed((Date.now() - (startRef.current ?? Date.now())) / 1000),
       500,
     )
     return () => window.clearInterval(id)
-  }, [phase])
+  }, [phase, paused])
+
+  const togglePause = useCallback(() => {
+    if (phase !== 'playing') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      if (startRef.current !== null) {
+        startRef.current = Date.now() - elapsed * 1000
+      }
+    } else {
+      pausedRef.current = true
+      setPaused(true)
+      setSelected(null)
+    }
+  }, [phase, elapsed])
 
   const pickMode = (m: ModeKey) => {
     try {
@@ -114,7 +134,7 @@ export default function SudokuGame() {
   }
 
   const placeNumber = (n: number) => {
-    if (phase !== 'playing' || selected === null || puzzle[selected] !== 0) return
+    if (phase !== 'playing' || pausedRef.current || selected === null || puzzle[selected] !== 0) return
     if (startRef.current === null) startRef.current = Date.now()
 
     if (notesMode) {
@@ -167,7 +187,7 @@ export default function SudokuGame() {
   }
 
   const erase = () => {
-    if (phase !== 'playing' || selected === null || puzzle[selected] !== 0) return
+    if (phase !== 'playing' || pausedRef.current || selected === null || puzzle[selected] !== 0) return
     const next = entries.slice()
     next[selected] = 0
     setEntries(next)
@@ -180,6 +200,11 @@ export default function SudokuGame() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() === 'p') {
+        togglePause()
+        return
+      }
+      if (pausedRef.current) return
       if (e.key >= '1' && e.key <= '9') placeNumber(Number(e.key))
       else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') erase()
       else if (e.key.startsWith('Arrow') && selected !== null) {
@@ -220,6 +245,16 @@ export default function SudokuGame() {
             {t('games.actions.backToHub')}
           </Link>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-200 text-slate-600 transition hover:bg-slate-300 disabled:opacity-40 dark:bg-slate-800 dark:text-slate-300"
+            >
+              {paused ? <Play size={16} /> : <Pause size={16} />}
+            </button>
             <button
               type="button"
               onClick={() => deal(mode)}
@@ -286,6 +321,8 @@ export default function SudokuGame() {
               onToggleNotes={() => setNotesMode((v) => !v)}
             />
           </div>
+
+          <PauseOverlay open={paused} onResume={togglePause} />
 
           {phase === 'won' && (
             <VictoryModal

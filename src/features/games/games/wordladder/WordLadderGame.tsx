@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, Dices, HelpCircle, Lightbulb, Trophy } from 'lucide-react'
+import { ArrowLeft, Dices, HelpCircle, Lightbulb, Pause, Play, Trophy } from 'lucide-react'
 import { getDict, useTranslation } from '../../../../i18n'
 import { enFive, enFour, enSix } from '../../../../i18n/dictionaries/enWords'
 import * as bgWords from '../../../../i18n/dictionaries/bgWords'
@@ -12,6 +12,7 @@ import type { Lang } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import LadderChain from './LadderChain'
 import WordInput from './WordInput'
 import VictoryModal from './VictoryModal'
@@ -98,9 +99,12 @@ export default function WordLadderGame() {
     }
   })
 
+  const [paused, setPaused] = useState(false)
+
   const startRef = useRef<number | null>(null)
   const scoreRef = useRef(0)
   const roundRef = useRef(0)
+  const pausedRef = useRef(false)
 
   const deal = useCallback(
     (m: Mode) => {
@@ -128,6 +132,8 @@ export default function WordLadderGame() {
       setSubmitted(false)
       setHints(0)
       setBest(loadNum(BEST_PREFIX + m))
+      pausedRef.current = false
+      setPaused(false)
     },
     [lang],
   )
@@ -137,13 +143,27 @@ export default function WordLadderGame() {
   }, [deal, mode])
 
   useEffect(() => {
-    if (phase !== 'playing' || startRef.current === null) return
+    if (phase !== 'playing' || paused || startRef.current === null) return
     const id = window.setInterval(
       () => setElapsed((Date.now() - (startRef.current ?? Date.now())) / 1000),
       500,
     )
     return () => window.clearInterval(id)
-  }, [phase])
+  }, [phase, paused])
+
+  const togglePause = useCallback(() => {
+    if (phase !== 'playing') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      if (startRef.current !== null) {
+        startRef.current = Date.now() - elapsed * 1000
+      }
+    } else {
+      pausedRef.current = true
+      setPaused(true)
+    }
+  }, [phase, elapsed])
 
   const pickMode = (m: Mode) => {
     saveNum(MODE_KEY, m)
@@ -156,7 +176,7 @@ export default function WordLadderGame() {
   }
 
   const submit = () => {
-    if (phase !== 'playing') return
+    if (phase !== 'playing' || pausedRef.current) return
     const word = input.trim().toUpperCase()
     const dict = dictFor(lang, mode)
     const last = ladder[ladder.length - 1]
@@ -205,7 +225,7 @@ export default function WordLadderGame() {
   }
 
   const hint = () => {
-    if (phase !== 'playing') return
+    if (phase !== 'playing' || pausedRef.current) return
     const dict = dictFor(lang, mode)
     const last = ladder[ladder.length - 1]
     const path = findPath(dict, last, target)
@@ -225,7 +245,7 @@ export default function WordLadderGame() {
   }
 
   const undo = () => {
-    if (phase !== 'playing' || ladder.length <= 1) return
+    if (phase !== 'playing' || pausedRef.current || ladder.length <= 1) return
     setLadder((l) => l.slice(0, -1))
     setInput('')
     setError(null)
@@ -258,6 +278,16 @@ export default function WordLadderGame() {
             {t('games.actions.backToHub')}
           </Link>
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-slate-200 text-slate-600 transition hover:bg-slate-300 disabled:opacity-40 dark:bg-slate-800 dark:text-slate-300"
+            >
+              {paused ? <Play size={16} /> : <Pause size={16} />}
+            </button>
             <button
               type="button"
               onClick={() => deal(mode)}
@@ -352,6 +382,8 @@ export default function WordLadderGame() {
               String(Math.round((WIDE[lang][mode].size + dictFor(lang, mode).length) / 1000)),
             )}
           </p>
+
+          <PauseOverlay open={paused} onResume={togglePause} />
 
           {phase === 'won' && (
             <VictoryModal

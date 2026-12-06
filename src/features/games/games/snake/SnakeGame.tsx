@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Trophy } from 'lucide-react'
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Pause, Play, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import PauseOverlay from '../../components/PauseOverlay'
 import SnakeBoard from './SnakeBoard'
 import GameOverModal from './GameOverModal'
 
@@ -129,6 +130,11 @@ export default function SnakeGame() {
     else if (phaseRef.current === 'paused') setPhaseSync('playing')
   }, [setPhaseSync, start])
 
+  const togglePause = useCallback(() => {
+    if (phaseRef.current === 'playing') setPhaseSync('paused')
+    else if (phaseRef.current === 'paused') setPhaseSync('playing')
+  }, [setPhaseSync])
+
   const step = useCallback(() => {
     const dir = queueRef.current.shift() ?? dirRef.current
     dirRef.current = dir
@@ -222,6 +228,10 @@ export default function SnakeGame() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase()
+      if (k === 'p') {
+        togglePause()
+        return
+      }
       const dir =
         k === 'arrowup' || k === 'w'
           ? DIRS.up
@@ -238,7 +248,7 @@ export default function SnakeGame() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [handleDirection])
+  }, [handleDirection, togglePause])
 
   useEffect(() => {
     const onVis = () => {
@@ -274,14 +284,26 @@ export default function SnakeGame() {
             <ArrowLeft size={16} />
             {t('games.actions.backToHub')}
           </Link>
-          <button
-            type="button"
-            onClick={() => setShowLeaderboard(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
-          >
-            <Trophy size={15} />
-            {t('games.snake.highScores')}
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing' && phase !== 'paused'}
+              aria-label={phase === 'paused' ? t('games.pause.resume') : t('games.pause.pause')}
+              title={phase === 'paused' ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex items-center rounded-lg p-2 text-sky-700 transition hover:bg-sky-500/10 disabled:opacity-40 dark:text-sky-300"
+            >
+              {phase === 'paused' ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowLeaderboard(true)}
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
+            >
+              <Trophy size={15} />
+              {t('games.snake.highScores')}
+            </button>
+          </div>
         </div>
 
         <div className="mb-4 flex h-9 items-center justify-between gap-2 text-sm">
@@ -309,15 +331,7 @@ export default function SnakeGame() {
             </button>
           )}
 
-          {phase === 'paused' && (
-            <button
-              type="button"
-              onClick={handleTap}
-              className="absolute inset-0 flex items-center justify-center rounded-2xl bg-slate-950/70 backdrop-blur-sm"
-            >
-              <span className="text-lg font-semibold text-white">{t('games.snake.paused')}</span>
-            </button>
-          )}
+          <PauseOverlay open={phase === 'paused'} onResume={handleTap} />
 
           {phase === 'over' && (
             <GameOverModal
