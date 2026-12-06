@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Bomb, BookOpen, Brain, BrickWall, Calculator, Columns4, Crosshair, Gamepad2, Grid3x3, Hash, Heart, Keyboard, Layers, LayoutGrid, Play, Puzzle, Trophy, Type, Waypoints, Worm, Zap } from 'lucide-react'
+import { Bomb, BookOpen, Brain, BrickWall, Calculator, Columns4, Crosshair, Gamepad2, Grid3x3, Hash, Heart, Keyboard, Layers, LayoutGrid, Play, Puzzle, Rocket, Trophy, Type, Waypoints, Worm, Zap } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { GameMetadata } from '../types'
 import { useTranslation } from '../../../i18n'
@@ -24,6 +24,7 @@ export const ICONS: Record<string, LucideIcon> = {
   'columns-4': Columns4,
   'grid-3x3': Grid3x3,
   crosshair: Crosshair,
+  rocket: Rocket,
 }
 
 interface GameCardProps {

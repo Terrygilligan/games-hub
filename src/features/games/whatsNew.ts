@@ -20,6 +20,7 @@ export const WHATS_NEW = {
     'typing',
     'fifteen',
     'aim',
+    'alien-shooter',
   ] as readonly string[],
   until: '2026-12-12',
 } as const

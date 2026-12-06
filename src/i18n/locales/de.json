@@ -117,6 +117,28 @@
       "pause": "Pause gibt es jetzt in allen Spielen gegen die Zeit — tippe während des Spiels auf die Pausentaste (oben rechts). Das Spielfeld bleibt verborgen, bis du weiterspielst.",
       "dismiss": "Schließen"
     },
+    "audio": {
+      "mute": "Ton aus",
+      "unmute": "Ton an"
+    },
+    "aliens": {
+      "score": "Punkte",
+      "wave": "Welle",
+      "lives": "Leben",
+      "best": "Rekord",
+      "newGame": "Neues Spiel",
+      "instructions": "Schieße die Alien-Formation ab, bevor sie auf dein Schiff herabsteigt. Sie schießt zurück — und wird schneller, je dünner sie wird. Drei Leben.",
+      "tapToStart": "Tippen zum Starten",
+      "controlsDesktop": "Bewegen: ← → oder Maus · Feuern: Leertaste oder halten für Dauerfeuer",
+      "controlsTouch": "Ziehen zum Bewegen · halten für Dauerfeuer",
+      "gameOver": "Spiel vorbei",
+      "finalScore": "Endstand",
+      "newBest": "Neuer Rekord!",
+      "playAgain": "Nochmal spielen",
+      "submitScore": "Punkte senden",
+      "submitting": "Senden…",
+      "highScores": "Bestenliste"
+    },
 "titles": {
       "snake": { "name": "Snake", "description": "Der Klassiker — friss, wachse und beiß nicht in deinen eigenen Schwanz." },
       "memory": { "name": "Memory", "description": "Decke die Karten auf und finde alle Paare mit möglichst wenigen Zügen." },
@@ -134,7 +156,8 @@
       "typing": { "name": "Tippgeschwindigkeit", "description": "Drei Sätze gegen die Uhr — Tempo zählt, Genauigkeit doppelt." },
       "connect-four": { "name": "Vier gewinnt", "description": "Wirf Steine ein und verbinde vier, bevor es der Computer tut." },
       "fifteen": { "name": "15-Puzzle", "description": "Schiebe die Kacheln in die richtige Reihenfolge — wenigste Züge gewinnen." },
-      "aim": { "name": "Zieltrainer", "description": "Triff in 30 Sekunden so viele Ziele wie möglich." }
+      "aim": { "name": "Zieltrainer", "description": "Triff in 30 Sekunden so viele Ziele wie möglich." },
+      "alien-shooter": {"name":"Alien-Shooter","description":"Zerschieße den herabsteigenden Schwarm, bevor er dein Schiff erreicht."}
     },
     "snake": {
       "score": "Punkte",

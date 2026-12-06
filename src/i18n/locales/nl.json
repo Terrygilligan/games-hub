@@ -117,6 +117,28 @@
       "pause": "Je kunt nu elk spel op tijd pauzeren — tik op de pauzeknop (rechtsboven) tijdens het spel. Het bord blijft verborgen tot je hervat.",
       "dismiss": "Sluiten"
     },
+    "audio": {
+      "mute": "Geluid uit",
+      "unmute": "Geluid aan"
+    },
+    "aliens": {
+      "score": "Score",
+      "wave": "Golf",
+      "lives": "Levens",
+      "best": "Record",
+      "newGame": "Nieuw spel",
+      "instructions": "Schiet de alienformatie neer voordat ze op je schip dalen. Ze vuren terug — en worden sneller naarmate ze uitdunnen. Drie levens.",
+      "tapToStart": "Tik om te starten",
+      "controlsDesktop": "Bewegen: ← → of muis · Vuren: Spatie of inhouden voor automatisch vuur",
+      "controlsTouch": "Sleep om te bewegen · houden voor automatisch vuur",
+      "gameOver": "Spel voorbij",
+      "finalScore": "Eindscore",
+      "newBest": "Nieuw persoonlijk record!",
+      "playAgain": "Opnieuw spelen",
+      "submitScore": "Score versturen",
+      "submitting": "Versturen…",
+      "highScores": "Highscores"
+    },
 "titles": {
       "snake": { "name": "Snake", "description": "De klassieker — eet, groei en bijt niet in je eigen staart." },
       "memory": { "name": "Memory", "description": "Draai de kaarten om en vind alle paren in zo min mogelijk zetten." },
@@ -134,7 +156,8 @@
       "typing": { "name": "Typsnelheid", "description": "Drie zinnen tegen de klok — snelheid telt, nauwkeurigheid dubbel." },
       "connect-four": { "name": "Vier op een rij", "description": "Laat schijven vallen en maak vier op een rij vóór de computer." },
       "fifteen": { "name": "Schuifpuzzel", "description": "Schuif de tegels in volgorde — zo min mogelijk zetten." },
-      "aim": { "name": "Doeltrainer", "description": "Raak zoveel mogelijk doelen in 30 seconden." }
+      "aim": { "name": "Doeltrainer", "description": "Raak zoveel mogelijk doelen in 30 seconden." },
+      "alien-shooter": {"name":"Alien Shooter","description":"Schiet de dalende zwerm neer voordat hij je schip bereikt."}
     },
     "snake": {
       "score": "Score",

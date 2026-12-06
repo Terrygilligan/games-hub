@@ -133,6 +133,14 @@ export const GAME_REGISTRY: GameMetadata[] = [
     route: '/games/fifteen',
   },
   {
+    id: 'alien-shooter',
+    titleKey: 'games.titles.alien-shooter.name',
+    descriptionKey: 'games.titles.alien-shooter.description',
+    icon: 'rocket',
+    status: 'available',
+    route: '/games/alien-shooter',
+  },
+  {
     id: 'aim',
     titleKey: 'games.titles.aim.name',
     descriptionKey: 'games.titles.aim.description',

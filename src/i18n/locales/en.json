@@ -117,6 +117,28 @@
       "pause": "Pause is live on every timed game — tap the pause button (top right) mid-game. The board stays hidden until you resume.",
       "dismiss": "Dismiss"
     },
+    "audio": {
+      "mute": "Mute sound",
+      "unmute": "Unmute sound"
+    },
+    "aliens": {
+      "score": "Score",
+      "wave": "Wave",
+      "lives": "Lives",
+      "best": "Best",
+      "newGame": "New game",
+      "instructions": "Shoot down the alien formation before it descends onto your ship. It fires back — and gets faster as it thins out. Three lives.",
+      "tapToStart": "Tap to start",
+      "controlsDesktop": "Move: ← → or mouse · Fire: Space or hold to auto-fire",
+      "controlsTouch": "Drag to move · hold to auto-fire",
+      "gameOver": "Game over",
+      "finalScore": "Final score",
+      "newBest": "New personal best!",
+      "playAgain": "Play again",
+      "submitScore": "Submit score",
+      "submitting": "Submitting…",
+      "highScores": "High scores"
+    },
 "titles": {
       "snake": { "name": "Snake", "description": "The classic — eat, grow, don't bite your own tail." },
       "memory": { "name": "Memory Match", "description": "Flip the cards and pair them all in as few moves as possible." },
@@ -134,7 +156,8 @@
       "typing": { "name": "Typing Speed", "description": "Three sentences on the clock — speed counts, accuracy counts twice." },
       "connect-four": { "name": "Connect Four", "description": "Drop discs, connect four before the computer does." },
       "fifteen": { "name": "15 Puzzle", "description": "Slide the tiles into order — fewest moves wins." },
-      "aim": { "name": "Aim Trainer", "description": "Hit as many targets as you can in 30 seconds." }
+      "aim": { "name": "Aim Trainer", "description": "Hit as many targets as you can in 30 seconds." },
+      "alien-shooter": {"name":"Alien Shooter","description":"Blast the descending swarm before it reaches your ship."}
     },
     "snake": {
       "score": "Score",

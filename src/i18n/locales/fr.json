@@ -117,6 +117,28 @@
       "pause": "La pause est disponible dans tous les jeux chronométrés — touchez le bouton pause (en haut à droite) pendant la partie. Le plateau reste masqué jusqu’à la reprise.",
       "dismiss": "Fermer"
     },
+    "audio": {
+      "mute": "Couper le son",
+      "unmute": "Activer le son"
+    },
+    "aliens": {
+      "score": "Score",
+      "wave": "Vague",
+      "lives": "Vies",
+      "best": "Record",
+      "newGame": "Nouvelle partie",
+      "instructions": "Abattez la formation alien avant qu’elle ne descende sur votre vaisseau. Elle riposte — et accélère à mesure qu’elle s’éclaircit. Trois vies.",
+      "tapToStart": "Touchez pour commencer",
+      "controlsDesktop": "Déplacer : ← → ou souris · Tirer : Espace ou maintenir pour tir continu",
+      "controlsTouch": "Glissez pour bouger · maintenez pour tir continu",
+      "gameOver": "Partie terminée",
+      "finalScore": "Score final",
+      "newBest": "Nouveau record personnel !",
+      "playAgain": "Rejouer",
+      "submitScore": "Envoyer le score",
+      "submitting": "Envoi…",
+      "highScores": "Meilleurs scores"
+    },
 "titles": {
       "snake": { "name": "Snake", "description": "Le classique — mangez, grandissez et ne mordez pas votre propre queue." },
       "memory": { "name": "Memory", "description": "Retournez les cartes et associez toutes les paires en un minimum de coups." },
@@ -134,7 +156,8 @@
       "typing": { "name": "Vitesse de frappe", "description": "Trois phrases contre la montre — la vitesse compte, la précision double." },
       "connect-four": { "name": "Puissance 4", "description": "Lâche tes jetons et aligne quatre avant l'ordinateur." },
       "fifteen": { "name": "Taquin", "description": "Remets les tuiles dans l'ordre en un minimum de coups." },
-      "aim": { "name": "Tir de précision", "description": "Touche un maximum de cibles en 30 secondes." }
+      "aim": { "name": "Tir de précision", "description": "Touche un maximum de cibles en 30 secondes." },
+      "alien-shooter": {"name":"Tir alien","description":"Détruisez l’essaim qui descend avant qu’il n’atteigne votre vaisseau."}
     },
     "snake": {
       "score": "Score",

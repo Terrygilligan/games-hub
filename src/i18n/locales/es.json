@@ -117,6 +117,28 @@
       "pause": "Ya puedes pausar todos los juegos contrarreloj: toca el botón de pausa (arriba a la derecha) durante la partida. El tablero queda oculto hasta que reanudes.",
       "dismiss": "Cerrar"
     },
+    "audio": {
+      "mute": "Silenciar",
+      "unmute": "Activar sonido"
+    },
+    "aliens": {
+      "score": "Puntos",
+      "wave": "Oleada",
+      "lives": "Vidas",
+      "best": "Récord",
+      "newGame": "Nueva partida",
+      "instructions": "Derriba la formación alienígena antes de que descienda sobre tu nave. Devuelve el fuego — y se acelera al diezmarse. Tres vidas.",
+      "tapToStart": "Toca para empezar",
+      "controlsDesktop": "Mover: ← → o ratón · Disparar: Espacio o mantén para fuego continuo",
+      "controlsTouch": "Arrastra para moverte · mantén para fuego continuo",
+      "gameOver": "Fin de la partida",
+      "finalScore": "Puntuación final",
+      "newBest": "¡Nuevo récord personal!",
+      "playAgain": "Jugar otra vez",
+      "submitScore": "Enviar puntuación",
+      "submitting": "Enviando…",
+      "highScores": "Mejores puntuaciones"
+    },
 "titles": {
       "snake": { "name": "Snake", "description": "El clásico — come, crece y no te muerdas la cola." },
       "memory": { "name": "Memory", "description": "Da la vuelta a las cartas y emparéjalas todas en el menor número de movimientos." },
@@ -134,7 +156,8 @@
       "typing": { "name": "Velocidad de escritura", "description": "Tres frases contrarreloj — la velocidad cuenta y la precisión el doble." },
       "connect-four": { "name": "Conecta cuatro", "description": "Suelta fichas y conecta cuatro antes que la máquina." },
       "fifteen": { "name": "Puzle 15", "description": "Ordena las fichas con el menor número de jugadas." },
-      "aim": { "name": "Puntería", "description": "Acierta tantos objetivos como puedas en 30 segundos." }
+      "aim": { "name": "Puntería", "description": "Acierta tantos objetivos como puedas en 30 segundos." },
+      "alien-shooter": {"name":"Disparos alienígenas","description":"Destruye el enjambre descendente antes de que llegue a tu nave."}
     },
     "snake": {
       "score": "Puntos",

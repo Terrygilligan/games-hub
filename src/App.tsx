@@ -20,6 +20,7 @@ const TypingGame = lazy(() => import('./features/games/games/typing/TypingGame')
 const ConnectFourGame = lazy(() => import('./features/games/games/connectfour/ConnectFourGame'))
 const FifteenGame = lazy(() => import('./features/games/games/fifteen/FifteenGame'))
 const AimTrainerGame = lazy(() => import('./features/games/games/aim/AimTrainerGame'))
+const AlienShooterGame = lazy(() => import('./features/games/games/alienshooter/AlienShooterGame'))
 
 function Loading() {
   return (
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="games/connect-four" element={lazyEl(<ConnectFourGame />)} />
           <Route path="games/fifteen" element={lazyEl(<FifteenGame />)} />
           <Route path="games/aim" element={lazyEl(<AimTrainerGame />)} />
+          <Route path="games/alien-shooter" element={lazyEl(<AlienShooterGame />)} />
           <Route path="games" element={<Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
