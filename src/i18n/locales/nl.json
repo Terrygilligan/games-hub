@@ -64,7 +64,8 @@
       "subtitle": "Gratis browserspellen — geen accounts, geen downloads.",
       "tagline": "Kies een spel en verover de ranglijst.",
       "comingSoon": "Binnenkort",
-      "empty": "Spellen zijn onderweg — kom snel weer terug."
+      "empty": "Spellen zijn onderweg — kom snel weer terug.",
+      "newBadge": "NIEUW"
     },
     "nickname": {
       "info": "Over bijnamen",
@@ -110,6 +111,11 @@
       "paused": "Gepauzeerd",
       "resume": "Hervatten",
       "tapToResume": "Tik om te hervatten"
+    },
+    "whatsNew": {
+      "title": "Nieuw",
+      "pause": "Je kunt nu elk spel op tijd pauzeren — tik op de pauzeknop (rechtsboven) tijdens het spel. Het bord blijft verborgen tot je hervat.",
+      "dismiss": "Sluiten"
     },
 "titles": {
       "snake": { "name": "Snake", "description": "De klassieker — eet, groei en bijt niet in je eigen staart." },

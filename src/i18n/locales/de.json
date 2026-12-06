@@ -64,7 +64,8 @@
       "subtitle": "Kostenlose Browserspiele — keine Konten, keine Downloads.",
       "tagline": "Wähle ein Spiel und erobere die Bestenliste.",
       "comingSoon": "Bald verfügbar",
-      "empty": "Spiele sind unterwegs — schau bald wieder vorbei."
+      "empty": "Spiele sind unterwegs — schau bald wieder vorbei.",
+      "newBadge": "NEU"
     },
     "nickname": {
       "info": "Über Spitznamen",
@@ -110,6 +111,11 @@
       "paused": "Pausiert",
       "resume": "Fortsetzen",
       "tapToResume": "Zum Fortsetzen tippen"
+    },
+    "whatsNew": {
+      "title": "Neu",
+      "pause": "Pause gibt es jetzt in allen Spielen gegen die Zeit — tippe während des Spiels auf die Pausentaste (oben rechts). Das Spielfeld bleibt verborgen, bis du weiterspielst.",
+      "dismiss": "Schließen"
     },
 "titles": {
       "snake": { "name": "Snake", "description": "Der Klassiker — friss, wachse und beiß nicht in deinen eigenen Schwanz." },

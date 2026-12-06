@@ -64,7 +64,8 @@
       "subtitle": "Jeux de navigateur gratuits — sans compte, sans téléchargement.",
       "tagline": "Choisis un jeu et grimpe au classement.",
       "comingSoon": "Bientôt disponible",
-      "empty": "Les jeux arrivent — revenez bientôt."
+      "empty": "Les jeux arrivent — revenez bientôt.",
+      "newBadge": "NOUVEAU"
     },
     "nickname": {
       "info": "À propos des pseudos",
@@ -110,6 +111,11 @@
       "paused": "En pause",
       "resume": "Reprendre",
       "tapToResume": "Touchez pour reprendre"
+    },
+    "whatsNew": {
+      "title": "Nouveautés",
+      "pause": "La pause est disponible dans tous les jeux chronométrés — touchez le bouton pause (en haut à droite) pendant la partie. Le plateau reste masqué jusqu’à la reprise.",
+      "dismiss": "Fermer"
     },
 "titles": {
       "snake": { "name": "Snake", "description": "Le classique — mangez, grandissez et ne mordez pas votre propre queue." },

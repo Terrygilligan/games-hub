@@ -64,7 +64,8 @@
       "subtitle": "Free browser games — no accounts, no downloads.",
       "tagline": "Pick a game and chase the leaderboard.",
       "comingSoon": "Coming soon",
-      "empty": "Games are on the way — check back soon."
+      "empty": "Games are on the way — check back soon.",
+      "newBadge": "NEW"
     },
     "nickname": {
       "info": "About nicknames",
@@ -110,6 +111,11 @@
       "paused": "Paused",
       "resume": "Resume",
       "tapToResume": "Tap to resume"
+    },
+    "whatsNew": {
+      "title": "What's new",
+      "pause": "Pause is live on every timed game — tap the pause button (top right) mid-game. The board stays hidden until you resume.",
+      "dismiss": "Dismiss"
     },
 "titles": {
       "snake": { "name": "Snake", "description": "The classic — eat, grow, don't bite your own tail." },

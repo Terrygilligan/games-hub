@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { GameMetadata } from '../types'
 import { useTranslation } from '../../../i18n'
 import { isFavorite, toggleFavorite } from '../favorites'
+import { WHATS_NEW, whatsNewActive } from '../whatsNew'
 
 export const ICONS: Record<string, LucideIcon> = {
   worm: Worm,
@@ -35,9 +36,15 @@ export default function GameCard({ game, onShowLeaderboard }: GameCardProps) {
   const Icon = ICONS[game.icon] ?? Gamepad2
   const playable = game.status === 'available' && Boolean(game.route)
   const fav = isFavorite(game.id)
+  const isNew = whatsNewActive() && WHATS_NEW.gameIds.includes(game.id)
 
   return (
     <div className="group relative flex flex-col rounded-2xl border border-slate-200 bg-white transition hover:border-slate-600 hover:bg-slate-200/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/60">
+      {isNew && (
+        <span className="absolute left-3 top-3 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-amber-700 dark:text-amber-400">
+          {t('games.hub.newBadge')}
+        </span>
+      )}
       <button
         type="button"
         onClick={() => toggleFavorite(game.id)}

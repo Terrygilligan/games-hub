@@ -64,7 +64,8 @@
       "subtitle": "Juegos de navegador gratuitos — sin cuentas, sin descargas.",
       "tagline": "Elige un juego y conquista la clasificación.",
       "comingSoon": "Próximamente",
-      "empty": "Los juegos están en camino — vuelve pronto."
+      "empty": "Los juegos están en camino — vuelve pronto.",
+      "newBadge": "NUEVO"
     },
     "nickname": {
       "info": "Sobre los apodos",
@@ -110,6 +111,11 @@
       "paused": "En pausa",
       "resume": "Reanudar",
       "tapToResume": "Toca para reanudar"
+    },
+    "whatsNew": {
+      "title": "Novedades",
+      "pause": "Ya puedes pausar todos los juegos contrarreloj: toca el botón de pausa (arriba a la derecha) durante la partida. El tablero queda oculto hasta que reanudes.",
+      "dismiss": "Cerrar"
     },
 "titles": {
       "snake": { "name": "Snake", "description": "El clásico — come, crece y no te muerdas la cola." },
