@@ -192,7 +192,6 @@ export default function AlienShooterGame() {
       }
       w.inv = INVULN
       w.eBullets = []
-      w.px = W / 2
       sfx.hit()
     },
     [finish],
