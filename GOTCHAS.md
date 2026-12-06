@@ -5,12 +5,21 @@ Environment quirks and traps that have bitten sessions before. Hard project rule
 ## Agent shell (Windows + Git-Bash/WSL mix)
 
 - **Bare `node` is NOT on PATH**, but `npm run build` works (npm shim resolves). For direct node use `"/mnt/c/Program Files/nodejs/node.exe"` or `cmd.exe /c`.
-- **Windows `node.exe` cannot read WSL `/tmp`** — it resolves to `C:\tmp`. Stage scratch scripts/data under `scripts/_*` (gitignored) or any Windows path.
-- **No shell heredocs for file writes** (also in `.agents/rules.md` — it's a repeat offender). Backticks/`${}`/`\` inside heredoc bodies get shell-processed even with quoted delimiters. Use the `write`/`edit` tools.
-- **`for` loops over shell vars broke** in this shell — run files individually instead.
+- **Windows `node.exe` cannot read WSL `/tmp`** — it resolves to `C:\tmp`. Stage scratch scripts/data under `scripts/_*` (gitignored) or any Windows path. Same family: absolute `/mnt/c/...` paths passed as ARGS to Windows node get mangled to `C:\mnt\c\...` — pass Windows-style paths (`'C:\Users\...'`) as argv.
+- **`firebase deploy` needs the JS entry via Windows node**: `"/mnt/c/Program Files/nodejs/node.exe" 'C:\Users\terry\AppData\Roaming\npm\node_modules\firebase-tools\lib\bin\firebase.js' deploy --only hosting:games-hub`. Bare `firebase` fails (`node: not found`).
+- **No shell heredocs for file writes** (also in `.agents/rules.md` — it's a repeat offender). Backticks/`${}`/`\` inside heredoc bodies get shell-processed even with quoted delimiters — every backticked identifier runs as a command and vanishes from the text (bit twice in compliance-engine, again on a HANDOVER append here 2026-11-27). Use the `write`/`edit` tools; if a shell append is unavoidable keep the text backtick-free and `git diff` after.
+- **Batched parallel tool calls can be silently skipped mid-batch** — first applies, the rest report "Skipped due to interrupt" and never run (seen in compliance-engine on parallel `edit`s, and on an exec here). For critical edits verify each result; re-read the file if unsure.
+- **Exec-layer escaping mangles regex/`${}`/`\\` one-liners** — `\xNN` → `xNN`, `${}` expands inside quoted heredocs. For anything regexy write a scratch `.js` file with the write tool and run it with Windows node (the `add-pause-keys.mjs`/`lexicon-entries.mjs` pattern).
+- **`for` loops over shell vars broke** in this shell — `$var` expansion eats the value; run files individually or use a node script.
+- **Windows exit codes don't reach bash `$?`** — reported success ≠ actual success. Verify state directly (`git status`, remote refs, deployed output), never the wrapper's exit code.
+- **WSL env vars never reach Windows `node.exe`** — inline `VAR=x node.exe …` silently drops the var; prefix `WSLENV=VAR` (colon-separated) or run under PowerShell. argv passes fine.
 - **`netstat` may show nothing even when vite is up** — trust the vite banner URL, not the socket list.
 - **Headless Chrome screenshots needed a `.cmd` helper** to launch; `--virtual-time-budget=15000` works. Output PNGs to a Windows path, not `/tmp`.
-- **No git credentials/identity in the agent shell** — `git push`/auth'd fetch hang. User runs git in Windows PowerShell, or commit locally with per-command identity: `git -c user.name=Terrygilligan -c user.email=Terrygilligan@users.noreply.github.com commit ...` (never write to git config).
+- **NTFS-mount git can hang from WSL** (>90s or silent). Windows-side git via `powershell.exe` is fast and carries Credential Manager auth — write `.ps1` files rather than inline `-Command` strings (bash eats `$_`, em-dashes, `-m` quoting).
+- **No git credentials/identity in the agent shell** — `git push`/auth'd fetch hang. User runs git in Windows PowerShell, or commit locally with per-command identity: `git -c user.name=Terrygilligan -c user.email=Terrygilligan@users.noreply.github.com commit ...` (never write to git config). Push workaround that works in-shell: `git -c credential.helper= -c "credential.helper=!'/mnt/c/Program Files/GitHub CLI/gh.exe' auth git-credential" push` (the helper path must be `/mnt/c/`, not `C:\`).
+- **IDE phantom-writes on always-on rules files** — edits to `AGENTS.md`/rules files can report success without touching NTFS. Verify `git diff` shows the change before committing.
+- **`cmd.exe /c "set FOO=bar && cmd"` bakes a trailing space** into the value — avoid `set … &&` one-liners; export in the calling shell or hardcode in a probe script.
+- **`wsl --export` locks the whole distro** including this shell — every command freezes "conversion in progress" until the ~2GB tar lands. Hand that step to Windows PowerShell.
 
 ## Firebase / deploy
 
