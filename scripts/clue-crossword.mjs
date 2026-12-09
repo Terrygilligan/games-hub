@@ -163,7 +163,9 @@ async function define(word) {
 const kept = []
 const missing = []
 const ERR_ABORT = 3 // >= this many error-words = real outage, abort
+const MISSING_RETRY_MAX = 2 // 'missing' retries per run — bounded so genuinely unclueable words don't burn time
 let errorWords = 0
+let missingRetries = 0
 for (const p of puzzles) {
   const answers = Object.keys(p.clues)
   const clues = {}
@@ -174,6 +176,15 @@ for (const p of puzzles) {
       // Transient blip vs real outage: wait a minute, clear the cached
       // 'error', and retry the word once before giving up on it.
       log(`lookup error on ${w} — retrying in 60s`)
+      await sleep(60000)
+      DEF_CACHE.delete(w)
+      d = await define(w)
+    }
+    if (!d && d !== 'error' && missingRetries < MISSING_RETRY_MAX) {
+      // Degraded windows also serve fake 'missing' on common words —
+      // same retry treatment, capped per run.
+      missingRetries++
+      log(`no clue for ${w} — retrying in 60s (${missingRetries}/${MISSING_RETRY_MAX} missing-retries)`)
       await sleep(60000)
       DEF_CACHE.delete(w)
       d = await define(w)
