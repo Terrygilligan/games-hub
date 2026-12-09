@@ -32,6 +32,8 @@ jobs:
         run: node scripts/gen-crossword.mjs 24 1 scripts/en_50k.txt scripts/words_alpha.txt --core-list scripts/20k.txt --blocklist scripts/crossword-blocklist.txt > scripts/_new.json
 
       - name: Fetch clues
+        env:
+          COLLINS_API_KEY: ${{ secrets.COLLINS_API_KEY }}
         run: node scripts/clue-crossword.mjs scripts/_new.json > scripts/_clued.json
 
       - name: Validate + merge into pack
