@@ -276,6 +276,7 @@ export default function ConnectFourGame() {
               score={score}
               result={result}
               isNewBest={isNewBest}
+              gameId={`connect-four.${difficulty}`}
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}

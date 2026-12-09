@@ -5,6 +5,7 @@ import NicknameGate from '../../components/NicknameGate'
 interface GameOverModalProps {
   score: number
   isNewBest: boolean
+  gameId: string
   submitting: boolean
   submitted: boolean
   defaultNickname: string
@@ -16,6 +17,7 @@ interface GameOverModalProps {
 export default function GameOverModal({
   score,
   isNewBest,
+  gameId,
   submitting,
   submitted,
   defaultNickname,
@@ -36,9 +38,9 @@ export default function GameOverModal({
           <p className="text-sm font-semibold text-amber-400">{t('games.2048.newBest')}</p>
         )}
 
-        {isNewBest && !submitted && (
+        {!submitted && (
           <NicknameGate
-            gameId="2048"
+            gameId={gameId}
             defaultNickname={defaultNickname}
             submitting={submitting}
             submitLabel={t('games.2048.submitScore')}

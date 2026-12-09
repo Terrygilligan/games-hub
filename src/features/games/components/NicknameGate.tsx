@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { HelpCircle, X } from 'lucide-react'
 import { getDict, useTranslation } from '../../../i18n'
 import { getPlayerId, MAX_NICKNAME_LENGTH } from '../services/playerIdentity'
-import { isNameTaken } from '../services/leaderboardService'
+import { claimNickname } from '../services/leaderboardService'
 
 // Shared nickname field for all game victory modals — wraps the input with:
-//  • a ? button → explainer modal (device-local, shared across games, unreserved)
-//  • a soft duplicate check on submit — warns + offers "submit anyway"
+//  • a ? button → explainer modal (device-local, shared across games)
+//  • a strict per-board claim on submit — taken names are blocked
 interface Props {
   gameId: string
   defaultNickname: string
@@ -37,10 +37,10 @@ export default function NicknameGate({
     const name = nickname.trim()
     if (!name || submitting || checking) return
     setChecking(true)
-    const taken_ = await isNameTaken(gameId, name, getPlayerId())
+    const result = await claimNickname(gameId, name, getPlayerId())
     setChecking(false)
-    if (taken_) setTaken(true)
-    else onSubmit(name)
+    if (result === 'taken') setTaken(true)
+    else onSubmit(name) // 'claimed' or 'error' (offline → permissive)
   }
 
   return (
@@ -81,13 +81,6 @@ export default function NicknameGate({
               className="h-8 flex-1 rounded-lg bg-slate-700 text-xs font-medium text-white transition hover:bg-slate-600"
             >
               {t('games.nickname.changeName')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onSubmit(nickname.trim())}
-              className="h-8 flex-1 rounded-lg bg-amber-500/20 text-xs font-medium text-amber-300 transition hover:bg-amber-500/30"
-            >
-              {t('games.nickname.submitAnyway')}
             </button>
           </div>
         </div>

@@ -43,7 +43,7 @@ export default function RoundOverModal({
           <p className="text-sm font-semibold text-amber-400">{t('games.lexicon.newBest')}</p>
         )}
 
-        {isNewBest && !submitted && (
+        {!submitted && (
           <>
             <NicknameGate
               gameId="lexicon"

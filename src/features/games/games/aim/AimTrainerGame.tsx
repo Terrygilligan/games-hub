@@ -293,6 +293,7 @@ export default function AimTrainerGame() {
                   hits={hits}
                   accuracy={accuracy}
                   isNewBest={isNewBest}
+                  gameId={`aim${daily ? '-daily' : ''}`}
                   submitting={submitting}
                   submitted={submitted}
                   defaultNickname={getNickname() ?? ''}

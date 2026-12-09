@@ -91,6 +91,7 @@ export const GAME_REGISTRY: GameMetadata[] = [
     icon: 'calculator',
     status: 'available',
     route: '/games/math-drill',
+    boardId: 'math-drill.easy',
   },
   {
     id: 'simon',
@@ -123,6 +124,7 @@ export const GAME_REGISTRY: GameMetadata[] = [
     icon: 'columns-4',
     status: 'available',
     route: '/games/connect-four',
+    boardId: 'connect-four.normal',
   },
   {
     id: 'fifteen',

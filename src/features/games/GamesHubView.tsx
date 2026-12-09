@@ -66,7 +66,7 @@ export default function GamesHubView() {
 
       {leaderboardGame && (
         <LeaderboardModal
-          gameId={leaderboardGame.id}
+          gameId={leaderboardGame.boardId ?? leaderboardGame.id}
           title={t(leaderboardGame.titleKey)}
           onClose={() => setLeaderboardGame(null)}
         />

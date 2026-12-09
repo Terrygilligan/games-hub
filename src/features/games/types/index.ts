@@ -7,6 +7,9 @@ export interface GameMetadata {
   icon: string
   status: GameStatus
   route?: string
+  // Leaderboard id when it differs from `id` — games that submit under
+  // variant boards (e.g. 'connect-four.normal') point this at the default.
+  boardId?: string
 }
 
 export interface LeaderboardEntry {

@@ -47,7 +47,7 @@ export default function VictoryModal({
           <p className="text-sm font-semibold text-amber-400">{t('games.minesweeper.newBest')}</p>
         )}
 
-        {isNewBest && !submitted && (
+        {!submitted && (
           <>
             <NicknameGate
               gameId="minesweeper"

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { X } from 'lucide-react'
+import { Trophy, X } from 'lucide-react'
 import type { LeaderboardEntry } from '../types'
 import { fetchTopScores } from '../services/leaderboardService'
+import { getBoardBest } from '../services/personalBest'
 import { useTranslation } from '../../../i18n'
 import ScoreBoard from './ScoreBoard'
 
@@ -15,6 +16,7 @@ export default function LeaderboardModal({ gameId, title, onClose }: Leaderboard
   const { t } = useTranslation()
   const [entries, setEntries] = useState<LeaderboardEntry[]>([])
   const [loading, setLoading] = useState(true)
+  const personalBest = getBoardBest(gameId)
 
   useEffect(() => {
     let cancelled = false
@@ -61,6 +63,12 @@ export default function LeaderboardModal({ gameId, title, onClose }: Leaderboard
             <X size={18} />
           </button>
         </div>
+        {personalBest !== null && (
+          <p className="mb-3 inline-flex items-center gap-1.5 rounded-lg bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
+            <Trophy size={12} />
+            {t('games.scores.yourBest')}: {personalBest.toLocaleString()}
+          </p>
+        )}
         <ScoreBoard entries={entries} loading={loading} />
       </div>
     </div>

@@ -44,7 +44,7 @@ export default function VictoryModal({
           <p className="text-sm font-semibold text-amber-400">{t('games.memory.newBest')}</p>
         )}
 
-        {isNewBest && !submitted && (
+        {!submitted && (
           <>
             <NicknameGate
               gameId="memory"

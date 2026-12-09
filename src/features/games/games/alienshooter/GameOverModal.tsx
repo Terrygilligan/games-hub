@@ -36,7 +36,7 @@ export default function GameOverModal({
           <p className="text-sm font-semibold text-amber-400">{t('games.aliens.newBest')}</p>
         )}
 
-        {isNewBest && !submitted && (
+        {!submitted && (
           <NicknameGate
             gameId="alien-shooter"
             defaultNickname={defaultNickname}

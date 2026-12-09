@@ -381,6 +381,7 @@ export default function Twenty48Game() {
             <GameOverModal
               score={score}
               isNewBest={isNewBest}
+              gameId={`2048${daily ? '-daily' : ''}`}
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}

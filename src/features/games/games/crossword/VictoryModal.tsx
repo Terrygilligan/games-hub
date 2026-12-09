@@ -45,7 +45,7 @@ export default function VictoryModal({
           <p className="text-sm font-semibold text-amber-400">{t('games.crossword.newBest')}</p>
         )}
 
-        {isNewBest && !submitted && (
+        {!submitted && (
           <>
             <NicknameGate
               gameId="crossword"

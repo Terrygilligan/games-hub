@@ -45,7 +45,7 @@ export default function VictoryModal({
           <p className="text-sm font-semibold text-amber-400">{t('games.wordladder.newBest')}</p>
         )}
 
-        {isNewBest && !submitted && (
+        {!submitted && (
           <>
             <NicknameGate
               gameId="word-ladder"

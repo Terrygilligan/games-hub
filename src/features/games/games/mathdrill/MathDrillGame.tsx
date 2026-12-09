@@ -345,6 +345,7 @@ export default function MathDrillGame() {
             <GameOverModal
               score={score}
               isNewBest={isNewBest}
+              gameId={`math-drill${daily ? '-daily' : ''}.${mode}`}
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}

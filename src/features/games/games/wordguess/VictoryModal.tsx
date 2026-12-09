@@ -49,7 +49,7 @@ export default function VictoryModal({
           <p className="text-sm font-semibold text-amber-400">{t('games.wordguess.newBest')}</p>
         )}
 
-        {win && isNewBest && !submitted && (
+        {win && !submitted && (
           <>
             <NicknameGate
               gameId="word-guess"

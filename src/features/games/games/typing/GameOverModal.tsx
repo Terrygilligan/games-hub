@@ -44,7 +44,7 @@ export default function GameOverModal({
         <p className="text-sm font-semibold text-amber-400">{t('games.typing.newBest')}</p>
       )}
 
-      {isNewBest && !submitted && (
+      {!submitted && (
         <NicknameGate
           gameId="typing"
           defaultNickname={defaultNickname}

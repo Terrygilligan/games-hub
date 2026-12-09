@@ -36,7 +36,7 @@ export default function GameOverModal({
           <p className="text-sm font-semibold text-amber-400">{t('games.reaction.newBest')}</p>
         )}
 
-        {isNewBest && !submitted && (
+        {!submitted && (
           <NicknameGate
             gameId="reaction"
             defaultNickname={defaultNickname}

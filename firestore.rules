@@ -71,21 +71,50 @@ service cloud.firestore {
 
     // === games-hub additions (anonymous, zero-auth) ===
 
-    // Anonymous game leaderboards: public read, create-only write with
-    // strict field validation. No auth — playerId is a client-generated UUID.
+    // Anonymous game leaderboards: public read, one doc per player per board
+    // (doc id `${gameId}_${playerId}`). Create fully validated; update allowed
+    // only to raise the same player's score on the same board — nickname may
+    // change with it, nothing else. No auth — playerId is a client UUID.
     match /games_leaderboards/{entryId} {
       allow read: if true;
+
+      function validShape() {
+        return request.resource.data.keys().hasOnly(
+                  ['gameId', 'playerId', 'nickname', 'score', 'createdAt'])
+               && request.resource.data.gameId is string
+               && request.resource.data.gameId.size() <= 64
+               && request.resource.data.playerId is string
+               && request.resource.data.playerId.size() <= 64
+               && request.resource.data.nickname is string
+               && request.resource.data.nickname.size() <= 24
+               && request.resource.data.score is number
+               && request.resource.data.score >= 0
+               && request.resource.data.score <= 1000000000
+               && request.resource.data.createdAt is timestamp;
+      }
+
+      allow create: if validShape();
+      allow update: if validShape()
+                    && request.resource.data.gameId == resource.data.gameId
+                    && request.resource.data.playerId == resource.data.playerId
+                    && request.resource.data.score > resource.data.score;
+      allow delete: if false;
+    }
+
+    // Nickname claims: one doc per claimed name per board
+    // (`${gameId}_${lowercase nickname}`). Create-only = atomic claim —
+    // the first create wins, later creates are denied by the rules engine.
+    match /games_nicknames/{claimId} {
+      allow read: if true;
       allow create: if request.resource.data.keys().hasOnly(
-                        ['gameId', 'playerId', 'nickname', 'score', 'createdAt'])
+                        ['gameId', 'playerId', 'nickname', 'createdAt'])
                     && request.resource.data.gameId is string
                     && request.resource.data.gameId.size() <= 64
                     && request.resource.data.playerId is string
                     && request.resource.data.playerId.size() <= 64
                     && request.resource.data.nickname is string
+                    && request.resource.data.nickname.size() > 0
                     && request.resource.data.nickname.size() <= 24
-                    && request.resource.data.score is number
-                    && request.resource.data.score >= 0
-                    && request.resource.data.score <= 1000000000
                     && request.resource.data.createdAt is timestamp;
       allow update, delete: if false;
     }

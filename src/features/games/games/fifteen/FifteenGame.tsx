@@ -326,6 +326,7 @@ export default function FifteenGame() {
             <GameOverModal
               score={score}
               isNewBest={isNewBest}
+              gameId={gameId}
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}

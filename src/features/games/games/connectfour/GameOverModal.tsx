@@ -6,6 +6,7 @@ interface GameOverModalProps {
   score: number
   result: 'win' | 'lose' | 'draw' | null
   isNewBest: boolean
+  gameId: string
   submitting: boolean
   submitted: boolean
   defaultNickname: string
@@ -18,6 +19,7 @@ export default function GameOverModal({
   score,
   result,
   isNewBest,
+  gameId,
   submitting,
   submitted,
   defaultNickname,
@@ -47,9 +49,9 @@ export default function GameOverModal({
           <p className="text-sm font-semibold text-amber-400">{t('games.connect-four.newBest')}</p>
         )}
 
-        {result === 'win' && isNewBest && !submitted && (
+        {result === 'win' && !submitted && (
           <NicknameGate
-            gameId="connect-four"
+            gameId={gameId}
             defaultNickname={defaultNickname}
             submitting={submitting}
             submitLabel={t('games.connect-four.submitScore')}

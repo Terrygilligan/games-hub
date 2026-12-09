@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 import type { GameMetadata } from '../types'
 import { useTranslation } from '../../../i18n'
 import { isFavorite, toggleFavorite } from '../favorites'
+import { getPersonalBest } from '../services/personalBest'
 import { WHATS_NEW, whatsNewActive } from '../whatsNew'
 
 export const ICONS: Record<string, LucideIcon> = {
@@ -38,6 +39,7 @@ export default function GameCard({ game, onShowLeaderboard }: GameCardProps) {
   const playable = game.status === 'available' && Boolean(game.route)
   const fav = isFavorite(game.id)
   const isNew = whatsNewActive() && WHATS_NEW.gameIds.includes(game.id)
+  const best = getPersonalBest(game.id)
 
   return (
     <div className="group relative flex flex-col rounded-2xl border border-slate-200 bg-white transition hover:border-slate-600 hover:bg-slate-200/70 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800/60">
@@ -67,6 +69,12 @@ export default function GameCard({ game, onShowLeaderboard }: GameCardProps) {
         <p className="mt-1 flex-1 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
           {t(game.descriptionKey)}
         </p>
+        {best !== null && (
+          <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-amber-600 dark:text-amber-400">
+            <Trophy size={12} />
+            {t('games.scores.yourBest')}: {best.toLocaleString()}
+          </p>
+        )}
         <div className="mt-4 flex items-center gap-2">
           {playable && game.route ? (
             <>

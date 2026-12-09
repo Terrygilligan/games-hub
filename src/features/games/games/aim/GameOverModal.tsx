@@ -7,6 +7,7 @@ interface GameOverModalProps {
   hits: number
   accuracy: number
   isNewBest: boolean
+  gameId: string
   submitting: boolean
   submitted: boolean
   defaultNickname: string
@@ -20,6 +21,7 @@ export default function GameOverModal({
   hits,
   accuracy,
   isNewBest,
+  gameId,
   submitting,
   submitted,
   defaultNickname,
@@ -45,9 +47,9 @@ export default function GameOverModal({
           <p className="text-sm font-semibold text-amber-400">{t('games.aim.newBest')}</p>
         )}
 
-        {isNewBest && !submitted && (
+        {!submitted && (
           <NicknameGate
-            gameId="aim"
+            gameId={gameId}
             defaultNickname={defaultNickname}
             submitting={submitting}
             submitLabel={t('games.aim.submitScore')}

@@ -18,7 +18,7 @@ Browser (React SPA + PWA service worker)
   └─ lazy → Firestore REST (games_leaderboards: read top-10 / create score)
 ```
 
-- **No server code, no Cloud Functions, no Auth.** Writes are validated purely by `firestore.rules` (create-only, field-shape enforced, no update/delete — spam-resistant by shape, not by identity).
+- **No server code, no Cloud Functions, no Auth.** Writes are validated purely by `firestore.rules` (validated create + score-increase-only update, no delete — spam-resistant by shape, not by identity).
 - **Anonymous identity:** `games-hub.playerId` = `crypto.randomUUID()` and `games-hub.nickname`, both in localStorage only (`src/features/games/services/playerIdentity.ts`).
 - **Firestore is lazily loaded** via scoped `@firebase/app` + `@firebase/firestore` — absent env config → `getDb()` → `null` → services no-op gracefully (leaderboard shows empty, submissions drop).
 
@@ -33,8 +33,20 @@ Browser (React SPA + PWA service worker)
 | `createdAt` | timestamp | `serverTimestamp()` |
 
 - Queries: `where gameId == X, orderBy score desc, createdAt asc, limit 10` → composite index in `firestore.indexes.json` (required — deploy indexes before first leaderboard use or queries fail with a missing-index link).
-- Rules: `firestore.rules` — public read, validated create, no update/delete, deny-all fallback.
-- Doc IDs are auto-generated; there is no dedupe — one doc per submission (a player can hold multiple rows).
+- Rules: `firestore.rules` — public read, validated create, **update allowed only to raise the same player's score on the same board** (score strictly increasing), no delete, deny-all fallback.
+- Doc IDs are deterministic `${gameId}_${playerId}` — **one entry per player per board**; submitting a higher score updates the player's existing row (decision: 2026-12-09, "players can't update it" fix).
+
+## Firestore schema — `games_nicknames`
+
+| field | type | notes |
+|---|---|---|
+| `gameId` | string ≤64 | board id the name is claimed on |
+| `playerId` | string ≤64 | claimant's anon UUID |
+| `nickname` | string ≤24 | display name (original casing) |
+| `createdAt` | timestamp | `serverTimestamp()` |
+
+- Doc id = `${gameId}_${lowercase nickname}` — create-only → the claim itself enforces per-board nickname uniqueness atomically (transaction in `claimNickname`).
+- Claims are permanent: no release path yet (v1).
 
 ## Local setup (Windows)
 
