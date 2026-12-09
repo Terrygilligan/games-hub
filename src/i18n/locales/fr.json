@@ -155,6 +155,8 @@
       "simon": { "name": "Simon", "description": "Reproduis la séquence grandissante de lumières et de sons." },
       "breakout": { "name": "Casse-briques", "description": "Garde la balle en jeu, casse toutes les briques et passe les niveaux." },
       "typing": { "name": "Vitesse de frappe", "description": "Trois phrases contre la montre — la vitesse compte, la précision double." },
+      "typing-course": { "name": "Dactylographie", "description": "Un cours guidé à dix doigts — de la rangée de repos au plein régime. QWERTY anglais." },
+      "typing-course-bg": { "name": "Dactylographie — Bulgare", "description": "Apprenez la dactylo bulgare phonétique — la même méthode à dix doigts." },
       "connect-four": { "name": "Puissance 4", "description": "Lâche tes jetons et aligne quatre avant l'ordinateur." },
       "fifteen": { "name": "Taquin", "description": "Remets les tuiles dans l'ordre en un minimum de coups." },
       "aim": { "name": "Tir de précision", "description": "Touche un maximum de cibles en 30 secondes." },
@@ -738,6 +740,42 @@
         "Le rythme bat la vitesse à chaque essai.",
         "Aujourd'hui est un bon jour pour apprendre."
       ]
+    },
+    "course": {
+      "backToCourse": "Retour au cours",
+      "lesson": "Leçon",
+      "passNeed": "Il faut au moins 90 % de précision pour réussir",
+      "progress": "Progression du cours",
+      "stars": "étoiles",
+      "submitProgress": "Envoyer la progression",
+      "submitting": "Envoi…",
+      "submitHint": "Partagez votre total d'étoiles au classement :",
+      "typeHere": "Tapez ici",
+      "retry": "Réessayer",
+      "nextLesson": "Leçon suivante",
+      "finished": "Leçon terminée !",
+      "highScores": "Meilleurs scores",
+      "shift": "Maj",
+      "note": {
+        "en": "Apprenez la dactylo à dix doigts sur le clavier anglais QWERTY — idéal avec un clavier physique.",
+        "bg": "Apprenez la dactylo bulgare sur la disposition phonétique — passez votre clavier en bulgare avant de commencer."
+      },
+      "fingers": {
+        "lp": "Auriculaire",
+        "lr": "Annulaire",
+        "lm": "Majeur",
+        "li": "Index",
+        "th": "Pouce"
+      },
+      "stages": {
+        "home": "Rangée de repos",
+        "top": "Rangée supérieure",
+        "bottom": "Rangée inférieure",
+        "fluency": "Fluidité",
+        "caps": "Majuscules et ponctuation",
+        "numbers": "Chiffres",
+        "grad": "Symboles et diplôme"
+      }
     },
     "connect-four": {
       "instructions": "Lâche tes jetons dans une colonne et aligne quatre jetons — horizontalement, verticalement ou en diagonale — avant l'ordinateur.",

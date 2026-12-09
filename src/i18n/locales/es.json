@@ -155,6 +155,8 @@
       "simon": { "name": "Simón", "description": "Repite la creciente secuencia de luces y tonos." },
       "breakout": { "name": "Breakout", "description": "Mantén la bola en juego, rompe todos los ladrillos y supera los niveles." },
       "typing": { "name": "Velocidad de escritura", "description": "Tres frases contrarreloj — la velocidad cuenta y la precisión el doble." },
+      "typing-course": { "name": "Mecanografía", "description": "Un curso guiado a diez dedos — de la fila central a toda velocidad. QWERTY inglés." },
+      "typing-course-bg": { "name": "Mecanografía — Búlgaro", "description": "Aprende mecanografía búlgara fonética — el mismo método a diez dedos." },
       "connect-four": { "name": "Conecta cuatro", "description": "Suelta fichas y conecta cuatro antes que la máquina." },
       "fifteen": { "name": "Puzle 15", "description": "Ordena las fichas con el menor número de jugadas." },
       "aim": { "name": "Puntería", "description": "Acierta tantos objetivos como puedas en 30 segundos." },
@@ -714,6 +716,42 @@
         "El ritmo gana a la velocidad en cada intento.",
         "Hoy es un buen día para aprender algo nuevo."
       ]
+    },
+    "course": {
+      "backToCourse": "Volver al curso",
+      "lesson": "Lección",
+      "passNeed": "Para aprobar necesitas al menos un 90 % de precisión",
+      "progress": "Progreso del curso",
+      "stars": "estrellas",
+      "submitProgress": "Enviar progreso",
+      "submitting": "Enviando…",
+      "submitHint": "Comparte tu total de estrellas en la clasificación:",
+      "typeHere": "Escribe aquí",
+      "retry": "Reintentar",
+      "nextLesson": "Siguiente lección",
+      "finished": "¡Lección completada!",
+      "highScores": "Puntuaciones",
+      "shift": "Mayús",
+      "note": {
+        "en": "Aprende mecanografía a diez dedos en el teclado inglés QWERTY — mejor con un teclado físico.",
+        "bg": "Aprende mecanografía búlgara con la disposición fonética — cambia tu teclado a búlgaro antes de empezar."
+      },
+      "fingers": {
+        "lp": "Meñique",
+        "lr": "Anular",
+        "lm": "Corazón",
+        "li": "Índice",
+        "th": "Pulgar"
+      },
+      "stages": {
+        "home": "Fila central",
+        "top": "Fila superior",
+        "bottom": "Fila inferior",
+        "fluency": "Fluidez",
+        "caps": "Mayúsculas y puntuación",
+        "numbers": "Números",
+        "grad": "Símbolos y graduación"
+      }
     },
     "connect-four": {
       "instructions": "Suelta tus fichas en una columna y conecta cuatro en línea — horizontal, vertical o diagonal — antes que la máquina.",

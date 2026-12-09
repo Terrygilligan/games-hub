@@ -155,6 +155,8 @@
       "simon": { "name": "Simon", "description": "Repeat the growing sequence of lights and tones." },
       "breakout": { "name": "Breakout", "description": "Keep the ball in play, smash every brick, clear the levels." },
       "typing": { "name": "Typing Speed", "description": "Three sentences on the clock — speed counts, accuracy counts twice." },
+      "typing-course": { "name": "Touch Typing", "description": "A guided ten-finger typing course — home row to full speed. English QWERTY." },
+      "typing-course-bg": { "name": "Touch Typing — Български", "description": "Learn Bulgarian phonetic touch typing — the same ten-finger method." },
       "connect-four": { "name": "Connect Four", "description": "Drop discs, connect four before the computer does." },
       "fifteen": { "name": "15 Puzzle", "description": "Slide the tiles into order — fewest moves wins." },
       "aim": { "name": "Aim Trainer", "description": "Hit as many targets as you can in 30 seconds." },
@@ -719,6 +721,42 @@
         "Write it down before the idea slips away.",
         "Patience and rhythm beat speed every single time."
       ]
+    },
+    "course": {
+      "backToCourse": "Back to course",
+      "lesson": "Lesson",
+      "passNeed": "Pass needs at least 90% accuracy",
+      "progress": "Course progress",
+      "stars": "stars",
+      "submitProgress": "Submit progress",
+      "submitting": "Submitting…",
+      "submitHint": "Share your star total on the leaderboard:",
+      "typeHere": "Type here",
+      "retry": "Retry",
+      "nextLesson": "Next lesson",
+      "finished": "Lesson complete!",
+      "highScores": "High scores",
+      "shift": "Shift",
+      "note": {
+        "en": "Learn ten-finger touch typing on the English QWERTY layout — best on a physical keyboard.",
+        "bg": "Learn Bulgarian touch typing on the phonetic layout — switch your keyboard to Bulgarian before starting."
+      },
+      "fingers": {
+        "lp": "Pinky",
+        "lr": "Ring",
+        "lm": "Middle",
+        "li": "Index",
+        "th": "Thumb"
+      },
+      "stages": {
+        "home": "Home row",
+        "top": "Top row",
+        "bottom": "Bottom row",
+        "fluency": "Fluency",
+        "caps": "Capitals & punctuation",
+        "numbers": "Numbers",
+        "grad": "Symbols & graduation"
+      }
     },
     "connect-four": {
       "instructions": "Drop your discs into a column and connect four in a row — horizontally, vertically or diagonally — before the computer does.",

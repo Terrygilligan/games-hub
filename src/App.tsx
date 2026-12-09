@@ -17,6 +17,7 @@ const MathDrillGame = lazy(() => import('./features/games/games/mathdrill/MathDr
 const SimonGame = lazy(() => import('./features/games/games/simon/SimonGame'))
 const BreakoutGame = lazy(() => import('./features/games/games/breakout/BreakoutGame'))
 const TypingGame = lazy(() => import('./features/games/games/typing/TypingGame'))
+const TypingCourse = lazy(() => import('./features/games/games/typer/TypingCourse'))
 const ConnectFourGame = lazy(() => import('./features/games/games/connectfour/ConnectFourGame'))
 const FifteenGame = lazy(() => import('./features/games/games/fifteen/FifteenGame'))
 const AimTrainerGame = lazy(() => import('./features/games/games/aim/AimTrainerGame'))
@@ -52,6 +53,8 @@ export default function App() {
           <Route path="games/simon" element={lazyEl(<SimonGame />)} />
           <Route path="games/breakout" element={lazyEl(<BreakoutGame />)} />
           <Route path="games/typing" element={lazyEl(<TypingGame />)} />
+          <Route path="games/typing-course" element={lazyEl(<TypingCourse layoutId="en" />)} />
+          <Route path="games/typing-course-bg" element={lazyEl(<TypingCourse layoutId="bg" />)} />
           <Route path="games/connect-four" element={lazyEl(<ConnectFourGame />)} />
           <Route path="games/fifteen" element={lazyEl(<FifteenGame />)} />
           <Route path="games/aim" element={lazyEl(<AimTrainerGame />)} />

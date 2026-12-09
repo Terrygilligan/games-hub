@@ -118,6 +118,22 @@ export const GAME_REGISTRY: GameMetadata[] = [
     route: '/games/typing',
   },
   {
+    id: 'typing-course',
+    titleKey: 'games.titles.typing-course.name',
+    descriptionKey: 'games.titles.typing-course.description',
+    icon: 'graduation-cap',
+    status: 'available',
+    route: '/games/typing-course',
+  },
+  {
+    id: 'typing-course-bg',
+    titleKey: 'games.titles.typing-course-bg.name',
+    descriptionKey: 'games.titles.typing-course-bg.description',
+    icon: 'graduation-cap',
+    status: 'available',
+    route: '/games/typing-course-bg',
+  },
+  {
     id: 'connect-four',
     titleKey: 'games.titles.connect-four.name',
     descriptionKey: 'games.titles.connect-four.description',

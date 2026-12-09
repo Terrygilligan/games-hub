@@ -155,6 +155,8 @@
       "simon": { "name": "Simon", "description": "Herhaal de groeiende reeks lichten en tonen." },
       "breakout": { "name": "Breakout", "description": "Houd de bal in het spel, breek alle stenen en speel de levels vrij." },
       "typing": { "name": "Typsnelheid", "description": "Drie zinnen tegen de klok — snelheid telt, nauwkeurigheid dubbel." },
+      "typing-course": { "name": "Blindtypen", "description": "Een begeleide tien-vinger-cursus — van basisrij tot volle snelheid. Engelse QWERTY." },
+      "typing-course-bg": { "name": "Blindtypen — Bulgaars", "description": "Leer Bulgaars fonetisch blindtypen — dezelfde tien-vinger-methode." },
       "connect-four": { "name": "Vier op een rij", "description": "Laat schijven vallen en maak vier op een rij vóór de computer." },
       "fifteen": { "name": "Schuifpuzzel", "description": "Schuif de tegels in volgorde — zo min mogelijk zetten." },
       "aim": { "name": "Doeltrainer", "description": "Raak zoveel mogelijk doelen in 30 seconden." },
@@ -762,6 +764,42 @@
         "Ritme verslaat snelheid, elke keer weer.",
         "Vandaag is een goede dag om iets te leren."
       ]
+    },
+    "course": {
+      "backToCourse": "Terug naar cursus",
+      "lesson": "Les",
+      "passNeed": "Slagen vereist minstens 90% nauwkeurigheid",
+      "progress": "Cursusvoortgang",
+      "stars": "sterren",
+      "submitProgress": "Voortgang versturen",
+      "submitting": "Versturen…",
+      "submitHint": "Deel je sterrentotaal op het scorebord:",
+      "typeHere": "Typ hier",
+      "retry": "Opnieuw",
+      "nextLesson": "Volgende les",
+      "finished": "Les voltooid!",
+      "highScores": "Highscores",
+      "shift": "Shift",
+      "note": {
+        "en": "Leer tien-vinger-typen op de Engelse QWERTY-indeling — het beste op een fysiek toetsenbord.",
+        "bg": "Leer Bulgaars blindtypen op de fonetische indeling — zet je toetsenbord eerst op Bulgaars."
+      },
+      "fingers": {
+        "lp": "Pink",
+        "lr": "Ringvinger",
+        "lm": "Middelvinger",
+        "li": "Wijsvinger",
+        "th": "Duim"
+      },
+      "stages": {
+        "home": "Basisrij",
+        "top": "Bovenste rij",
+        "bottom": "Onderste rij",
+        "fluency": "Vloeiendheid",
+        "caps": "Hoofdletters & leestekens",
+        "numbers": "Cijfers",
+        "grad": "Symbolen & afsluiting"
+      }
     },
     "connect-four": {
       "instructions": "Laat je schijven in een kolom vallen en maak vier op een rij — horizontaal, verticaal of diagonaal — vóór de computer.",

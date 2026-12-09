@@ -155,6 +155,8 @@
       "simon": { "name": "Simon", "description": "Wiederhole die wachsende Folge aus Licht und Tönen." },
       "breakout": { "name": "Breakout", "description": "Halte den Ball im Spiel, zertrümmere alle Steine, räume die Levels ab." },
       "typing": { "name": "Tippgeschwindigkeit", "description": "Drei Sätze gegen die Uhr — Tempo zählt, Genauigkeit doppelt." },
+      "typing-course": { "name": "Zehnfingerschreiben", "description": "Ein geführter Zehnfinger-Kurs — von der Grundreihe bis zum vollen Tempo. Englisches QWERTY." },
+      "typing-course-bg": { "name": "Zehnfingerschreiben — Bulgarisch", "description": "Lerne bulgarisches phonetisches Tippen — dieselbe Zehnfinger-Methode." },
       "connect-four": { "name": "Vier gewinnt", "description": "Wirf Steine ein und verbinde vier, bevor es der Computer tut." },
       "fifteen": { "name": "15-Puzzle", "description": "Schiebe die Kacheln in die richtige Reihenfolge — wenigste Züge gewinnen." },
       "aim": { "name": "Zieltrainer", "description": "Triff in 30 Sekunden so viele Ziele wie möglich." },
@@ -729,6 +731,42 @@
         "Rhythmus schlägt Tempo, jedes einzelne Mal.",
         "Der kürzeste Weg ist oft der gerade Satz."
       ]
+    },
+    "course": {
+      "backToCourse": "Zurück zum Kurs",
+      "lesson": "Lektion",
+      "passNeed": "Zum Bestehen brauchst du mindestens 90 % Genauigkeit",
+      "progress": "Kursfortschritt",
+      "stars": "Sterne",
+      "submitProgress": "Fortschritt senden",
+      "submitting": "Wird gesendet…",
+      "submitHint": "Teile deine Sternezahl in der Bestenliste:",
+      "typeHere": "Hier tippen",
+      "retry": "Wiederholen",
+      "nextLesson": "Nächste Lektion",
+      "finished": "Lektion geschafft!",
+      "highScores": "Bestenliste",
+      "shift": "Umschalt",
+      "note": {
+        "en": "Lerne Zehnfingerschreiben auf dem englischen QWERTY-Layout — am besten mit einer echten Tastatur.",
+        "bg": "Lerne bulgarisches Zehnfingerschreiben auf der phonetischen Belegung — stelle deine Tastatur vorher auf Bulgarisch."
+      },
+      "fingers": {
+        "lp": "Kleiner Finger",
+        "lr": "Ringfinger",
+        "lm": "Mittelfinger",
+        "li": "Zeigefinger",
+        "th": "Daumen"
+      },
+      "stages": {
+        "home": "Grundreihe",
+        "top": "Obere Reihe",
+        "bottom": "Untere Reihe",
+        "fluency": "Flüssigkeit",
+        "caps": "Großbuchstaben & Satzzeichen",
+        "numbers": "Zahlen",
+        "grad": "Symbole & Abschluss"
+      }
     },
     "connect-four": {
       "instructions": "Wirf deine Steine in eine Spalte und verbinde vier in einer Reihe — waagerecht, senkrecht oder diagonal — bevor es der Computer tut.",
