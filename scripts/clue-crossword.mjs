@@ -162,13 +162,32 @@ async function define(word) {
 
 const kept = []
 const missing = []
+const ERR_ABORT = 3 // >= this many error-words = real outage, abort
+let errorWords = 0
 for (const p of puzzles) {
   const answers = Object.keys(p.clues)
   const clues = {}
   const bad = []
   for (const w of answers) {
-    const d = await define(w)
-    if (d === 'error') { log(`lookup error on ${w} — API trouble, aborting`); process.exit(3) }
+    let d = await define(w)
+    if (d === 'error') {
+      // Transient blip vs real outage: wait a minute, clear the cached
+      // 'error', and retry the word once before giving up on it.
+      log(`lookup error on ${w} — retrying in 60s`)
+      await sleep(60000)
+      DEF_CACHE.delete(w)
+      d = await define(w)
+    }
+    if (d === 'error') {
+      errorWords++
+      log(`lookup error on ${w} (${errorWords}/${ERR_ABORT} error-words)`)
+      if (errorWords >= ERR_ABORT) {
+        log(`aborting: ${errorWords} words errored across all sources — dictionary API outage`)
+        process.exit(3)
+      }
+      bad.push(w) // treat like unclueable — drops this puzzle, keeps the run
+      continue
+    }
     if (!d) { bad.push(w) }
     else clues[w] = d
     await sleep(300) // be polite to the free API
