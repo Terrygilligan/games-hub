@@ -111,7 +111,9 @@ export default function FifteenGame() {
   }, [armTimer, seconds])
 
   const start = useCallback(() => {
-    const g = shuffled(dailyRef.current ? mulberry32(dailySeed()) : Math.random)
+    const rng = dailyRef.current ? mulberry32(dailySeed()) : Math.random
+    let g = shuffled(rng)
+    while (g.every((v, i) => v === (i + 1) % (N * N))) g = shuffled(rng)
     setGrid(g)
     setEmpty(g.indexOf(0))
     setMoves(0)
@@ -141,14 +143,22 @@ export default function FifteenGame() {
   const slide = useCallback(
     (idx: number) => {
       if (phaseRef.current !== 'playing' || pausedRef.current) return
+      if (idx < 0 || idx >= N * N) return
       const e = grid.indexOf(0)
-      if (!legalSlides(e).includes(idx)) return
+      const sameRow = Math.floor(idx / N) === Math.floor(e / N)
+      const sameCol = idx % N === e % N
+      // Tap any tile in the gap's row/column — it (and everything between) slides into the gap.
+      const step = sameRow ? (idx < e ? -1 : 1) : sameCol ? (idx < e ? -N : N) : 0
+      if (!step || idx === e) return
       const next = [...grid]
-      next[e] = next[idx]
+      let m = moves
+      for (let p = e; p !== idx; p += step) {
+        next[p] = next[p + step]
+        m += 1
+      }
       next[idx] = 0
       setGrid(next)
       setEmpty(idx)
-      const m = moves + 1
       setMoves(m)
       if (next.every((v, i) => v === (i + 1) % (N * N))) {
         const sec = Math.round((performance.now() - startAtRef.current) / 1000)
@@ -177,10 +187,10 @@ export default function FifteenGame() {
       }
       if (phaseRef.current !== 'playing' || pausedRef.current) return
       const deltas: Record<string, number> = {
-        ArrowLeft: -1,
-        ArrowRight: 1,
-        ArrowUp: -N,
-        ArrowDown: N,
+        ArrowLeft: 1,
+        ArrowRight: -1,
+        ArrowUp: N,
+        ArrowDown: -N,
       }
       const d = deltas[e.key]
       if (d === undefined) return
@@ -301,14 +311,14 @@ export default function FifteenGame() {
             <div className="grid aspect-square w-full grid-cols-4 gap-2 rounded-2xl bg-slate-200 p-2 dark:bg-slate-900 sm:gap-3 sm:p-3">
               {grid.map((v, i) =>
                 v === 0 ? (
-                  <span key={i} className="rounded-xl bg-slate-300/50 dark:bg-slate-800/50" />
+                  <span key="empty" className="rounded-xl bg-slate-300/50 dark:bg-slate-800/50" />
                 ) : (
                   <button
                     key={v}
                     type="button"
                     onClick={() => slide(i)}
                     className={`rounded-xl text-xl font-bold text-white transition sm:text-2xl ${
-                      legalSlides(empty).includes(i)
+                      i % N === empty % N || Math.floor(i / N) === Math.floor(empty / N)
                         ? 'bg-sky-700 hover:bg-sky-600'
                         : 'bg-slate-600 dark:bg-slate-700'
                     }`}
