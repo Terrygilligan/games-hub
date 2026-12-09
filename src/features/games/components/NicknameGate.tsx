@@ -27,20 +27,35 @@ export default function NicknameGate({
   const { lang, t } = useTranslation()
   const [nickname, setNickname] = useState(defaultNickname)
   const [infoOpen, setInfoOpen] = useState(false)
+  const [promptOpen, setPromptOpen] = useState(false)
+  const [promptName, setPromptName] = useState('')
   const [checking, setChecking] = useState(false)
   const [taken, setTaken] = useState(false)
 
-  const canSubmit = nickname.trim().length > 0 && !submitting && !checking
+  const busy = submitting || checking
   const steps = getDict(lang).games.nickname.infoSteps as string[]
 
-  const attemptSubmit = async () => {
-    const name = nickname.trim()
-    if (!name || submitting || checking) return
+  const claimAndSubmit = async (name: string) => {
     setChecking(true)
     const result = await claimNickname(gameId, name, getPlayerId())
     setChecking(false)
     if (result === 'taken') setTaken(true)
-    else onSubmit(name) // 'claimed' or 'error' (offline → permissive)
+    else {
+      setTaken(false)
+      setPromptOpen(false)
+      setNickname(name)
+      onSubmit(name) // 'claimed' or 'error' (offline → permissive)
+    }
+  }
+
+  const attemptSubmit = () => {
+    const name = nickname.trim()
+    if (!name) {
+      setPromptName('')
+      setPromptOpen(true) // "after submit" — ask for a nickname in a popup
+      return
+    }
+    void claimAndSubmit(name)
   }
 
   return (
@@ -88,12 +103,75 @@ export default function NicknameGate({
 
       <button
         type="button"
-        disabled={!canSubmit}
-        onClick={() => void attemptSubmit()}
+        disabled={busy}
+        onClick={attemptSubmit}
         className="h-11 w-full rounded-lg bg-sky-700 text-sm font-medium text-white transition hover:bg-sky-600 disabled:opacity-40"
       >
         {checking ? t('games.nickname.checking') : submitting ? submittingLabel : submitLabel}
       </button>
+
+      {promptOpen && (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/70 p-4"
+          onClick={() => setPromptOpen(false)}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-6 text-left text-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <p className="text-base font-semibold">{t('games.nickname.prompt')}</p>
+              <button
+                type="button"
+                onClick={() => setPromptOpen(false)}
+                aria-label={t('footer.close')}
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-800"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <p className="mt-1 text-xs text-slate-400">{t('games.nickname.required')}</p>
+            <input
+              type="text"
+              autoFocus
+              value={promptName}
+              onChange={(e) => {
+                setPromptName(e.target.value)
+                setTaken(false)
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && promptName.trim()) void claimAndSubmit(promptName.trim())
+              }}
+              maxLength={MAX_NICKNAME_LENGTH}
+              placeholder={t('games.nickname.placeholder')}
+              aria-label={t('games.nickname.label')}
+              className="mt-3 h-11 w-full rounded-lg border border-slate-600 bg-slate-800 px-3 text-center text-sm text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
+            />
+            {taken && (
+              <p className="mt-2 text-xs font-medium text-amber-400">
+                {t('games.nickname.nameTaken')}
+              </p>
+            )}
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setPromptOpen(false)}
+                className="h-11 flex-1 rounded-lg bg-slate-700 text-sm font-medium text-white transition hover:bg-slate-600"
+              >
+                {t('games.nickname.cancel')}
+              </button>
+              <button
+                type="button"
+                disabled={!promptName.trim() || busy}
+                onClick={() => void claimAndSubmit(promptName.trim())}
+                className="h-11 flex-1 rounded-lg bg-sky-700 text-sm font-medium text-white transition hover:bg-sky-600 disabled:opacity-40"
+              >
+                {checking ? t('games.nickname.checking') : t('games.nickname.save')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {infoOpen && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/70 p-4">
