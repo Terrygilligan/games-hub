@@ -98,7 +98,10 @@
       "submit": "Score indienen",
       "submitted": "Score ingediend!",
       "empty": "Nog geen scores — wees de eerste!",
-      "error": "Scores konden nu niet worden geladen."
+      "error": "Scores konden nu niet worden geladen.",
+      "submitBest": "Beste score insturen",
+      "submitting": "Versturen…",
+      "submitFailed": "Versturen mislukt — probeer opnieuw"
     },
     "actions": {
       "backToHub": "Terug naar Games Hub",

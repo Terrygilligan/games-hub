@@ -98,7 +98,10 @@
       "submit": "Envoyer le score",
       "submitted": "Score envoyé !",
       "empty": "Pas encore de scores — soyez le premier !",
-      "error": "Les scores n'ont pas pu être chargés pour le moment."
+      "error": "Les scores n'ont pas pu être chargés pour le moment.",
+      "submitBest": "Envoyer votre record",
+      "submitting": "Envoi…",
+      "submitFailed": "Échec de l'envoi — réessayez"
     },
     "actions": {
       "backToHub": "Retour au Games Hub",

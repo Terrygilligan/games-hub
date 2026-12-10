@@ -69,6 +69,11 @@ export default function NicknameGate({
             setTaken(false)
           }}
           maxLength={MAX_NICKNAME_LENGTH}
+          autoComplete="nickname"
+          autoCorrect="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          enterKeyHint="done"
           placeholder={t('games.nickname.placeholder')}
           aria-label={t('games.nickname.label')}
           className="h-11 flex-1 rounded-lg border border-slate-600 bg-slate-800 px-3 text-center text-sm text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"
@@ -140,9 +145,22 @@ export default function NicknameGate({
                 setTaken(false)
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && promptName.trim()) void claimAndSubmit(promptName.trim())
+                if (
+                  e.key === 'Enter' &&
+                  !e.nativeEvent.isComposing &&
+                  e.nativeEvent.keyCode !== 229 &&
+                  promptName.trim()
+                ) {
+                  e.preventDefault()
+                  void claimAndSubmit(promptName.trim())
+                }
               }}
               maxLength={MAX_NICKNAME_LENGTH}
+              autoComplete="nickname"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="done"
               placeholder={t('games.nickname.placeholder')}
               aria-label={t('games.nickname.label')}
               className="mt-3 h-11 w-full rounded-lg border border-slate-600 bg-slate-800 px-3 text-center text-sm text-white placeholder:text-slate-500 focus:border-sky-500 focus:outline-none"

@@ -8,15 +8,11 @@ import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
 import MinesweeperBoard from './MinesweeperBoard'
 import type { InputMode, MineCell } from './MinesweeperBoard'
+import { DIFFICULTY, calcScore } from './scoring'
+import type { Mode } from './scoring'
 import ControlsHeader from './ControlsHeader'
 import VictoryModal from './VictoryModal'
 
-const DIFFICULTY = {
-  easy: { rows: 8, cols: 8, mines: 10, base: 600, par: 45 },
-  medium: { rows: 12, cols: 12, mines: 20, base: 1400, par: 120 },
-  hard: { rows: 16, cols: 16, mines: 40, base: 3000, par: 300 },
-} as const
-type Mode = keyof typeof DIFFICULTY
 type Phase = 'ready' | 'playing' | 'won' | 'lost'
 
 const bestKey = (mode: Mode) => `games-hub.best.minesweeper.${mode}`
@@ -80,8 +76,6 @@ const placeMines = (firstIdx: number, cfg: (typeof DIFFICULTY)[Mode]): MineCell[
   return cells
 }
 
-const calcScore = (base: number, par: number, seconds: number): number =>
-  Math.round(base * Math.min(4, par / Math.max(1, seconds)))
 
 export default function MinesweeperGame() {
   const { t } = useTranslation()

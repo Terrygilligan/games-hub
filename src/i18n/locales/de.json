@@ -98,7 +98,10 @@
       "submit": "Punktestand einreichen",
       "submitted": "Punktestand eingereicht!",
       "empty": "Noch keine Punktzahlen — sei der Erste!",
-      "error": "Punktzahlen konnten gerade nicht geladen werden."
+      "error": "Punktzahlen konnten gerade nicht geladen werden.",
+      "submitBest": "Bestleistung einreichen",
+      "submitting": "Wird gesendet…",
+      "submitFailed": "Senden fehlgeschlagen — erneut versuchen"
     },
     "actions": {
       "backToHub": "Zurück zum Games Hub",

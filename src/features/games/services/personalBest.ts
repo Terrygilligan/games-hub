@@ -1,3 +1,6 @@
+import { DIFFICULTY, calcScore } from '../games/minesweeper/scoring'
+import type { Mode } from '../games/minesweeper/scoring'
+
 const BEST_PREFIX = 'games-hub.best.'
 const DAILY_SUFFIX = '.daily'
 
@@ -55,6 +58,29 @@ export function getBoardBest(boardId: string): number | null {
       if (v !== null) return v
     }
     return scanPrefix(BEST_PREFIX + id, LOWER_IS_BETTER.has(id), daily)
+  } catch {
+    return null
+  }
+}
+
+// Score value suitable for submitting to a board — for most games the stored
+// best IS the submitted score, but minesweeper stores raw seconds per mode
+// while its board scores are normalized via calcScore, so the stored best is
+// converted (best normalized score across modes wins).
+export function getSubmittableScore(boardId: string): number | null {
+  try {
+    if (boardId === 'minesweeper') {
+      let best: number | null = null
+      for (const mode of Object.keys(DIFFICULTY) as Mode[]) {
+        const sec = read(BEST_PREFIX + 'minesweeper.' + mode)
+        if (sec === null) continue
+        const c = DIFFICULTY[mode]
+        const sc = calcScore(c.base, c.par, sec)
+        if (best === null || sc > best) best = sc
+      }
+      return best
+    }
+    return getBoardBest(boardId)
   } catch {
     return null
   }

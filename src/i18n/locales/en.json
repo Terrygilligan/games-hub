@@ -98,7 +98,10 @@
       "submit": "Submit score",
       "submitted": "Score submitted!",
       "empty": "No scores yet — be the first!",
-      "error": "Scores couldn't be loaded right now."
+      "error": "Scores couldn't be loaded right now.",
+      "submitBest": "Submit your best",
+      "submitting": "Submitting…",
+      "submitFailed": "Couldn't submit — try again"
     },
     "actions": {
       "backToHub": "Back to Games Hub",

@@ -98,7 +98,10 @@
       "submit": "Enviar puntuación",
       "submitted": "¡Puntuación enviada!",
       "empty": "Aún no hay puntuaciones — ¡sé el primero!",
-      "error": "No se pudieron cargar las puntuaciones en este momento."
+      "error": "No se pudieron cargar las puntuaciones en este momento.",
+      "submitBest": "Enviar tu mejor marca",
+      "submitting": "Enviando…",
+      "submitFailed": "No se pudo enviar — inténtalo de nuevo"
     },
     "actions": {
       "backToHub": "Volver a Games Hub",
