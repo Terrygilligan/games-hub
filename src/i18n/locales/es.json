@@ -599,7 +599,8 @@
       "submitting": "Enviando…",
       "highScores": "Clasificación",
       "newPuzzle": "Nuevo reto",
-      "enterLetter": "Escribe una letra"
+      "enterLetter": "Escribe una letra",
+      "clues": "Pistas"
     },
     "2048": {
       "score": "Puntos",

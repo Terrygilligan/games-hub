@@ -647,7 +647,8 @@
       "submitting": "Indienen…",
       "highScores": "Ranglijst",
       "newPuzzle": "Nieuwe puzzel",
-      "enterLetter": "Typ een letter"
+      "enterLetter": "Typ een letter",
+      "clues": "Aanwijzingen"
     },
     "2048": {
       "score": "Score",

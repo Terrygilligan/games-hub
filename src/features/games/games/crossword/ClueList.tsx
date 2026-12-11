@@ -25,6 +25,7 @@ export default function ClueList({ across, down, activeClue, solved, onPick }: C
             <li key={key}>
               <button
                 type="button"
+                data-active={active || undefined}
                 onClick={() => onPick(cl)}
                 className={`w-full rounded px-2 py-1 text-left text-sm transition ${
                   active

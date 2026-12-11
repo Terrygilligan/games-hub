@@ -614,7 +614,8 @@
       "submitting": "Wird eingereicht…",
       "highScores": "Bestenliste",
       "newPuzzle": "Neues Rätsel",
-      "enterLetter": "Buchstabe eingeben"
+      "enterLetter": "Buchstabe eingeben",
+      "clues": "Hinweise"
     },
     "2048": {
       "score": "Punkte",

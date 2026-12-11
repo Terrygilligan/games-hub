@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CheckCheck, ChevronLeft, ChevronRight, Dices, Lightbulb, Pause, Play, Trophy } from 'lucide-react'
+import { ArrowLeft, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Dices, Lightbulb, Pause, Play, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
@@ -74,6 +74,7 @@ export default function CrosswordGame() {
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [cluesOpen, setCluesOpen] = useState(false)
   const [pendingSave, setPendingSave] = useState<CrossSave | null>(() =>
     loadGame<CrossSave>(saveId(lang)),
   )
@@ -81,6 +82,8 @@ export default function CrosswordGame() {
 
   const inputRef = useRef<HTMLInputElement>(null)
   const gridWrapRef = useRef<HTMLDivElement>(null)
+  const clueBarRef = useRef<HTMLDivElement>(null)
+  const cluePanelRef = useRef<HTMLDivElement>(null)
   const lastClickRef = useRef(-1)
   const startRef = useRef<number | null>(null)
   const scoreRef = useRef(0)
@@ -118,6 +121,7 @@ export default function CrosswordGame() {
     setWrong(new Set())
     lastClickRef.current = -1
     setHints(0)
+    setCluesOpen(false)
     setPhase('playing')
     setElapsed(0)
     startRef.current = null
@@ -135,6 +139,27 @@ export default function CrosswordGame() {
   useEffect(() => {
     deal()
   }, [deal])
+
+  // Clue dropdown: light-dismiss (outside pointerdown / Escape), and scroll
+  // the active clue into view on open.
+  useEffect(() => {
+    if (!cluesOpen) return
+    cluePanelRef.current
+      ?.querySelector('[data-active="true"]')
+      ?.scrollIntoView({ block: 'nearest' })
+    const onPointerDown = (e: PointerEvent) => {
+      if (!clueBarRef.current?.contains(e.target as Node)) setCluesOpen(false)
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setCluesOpen(false)
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [cluesOpen])
 
   useEffect(() => {
     if (phase !== 'playing' || paused) return
@@ -493,32 +518,62 @@ export default function CrosswordGame() {
         </div>
 
         {activeClue && (
-          <div className="mb-3 flex items-center gap-2 rounded-lg bg-sky-500/10 px-3 py-2 text-sm">
-            <button
-              type="button"
-              onClick={() => cycleClue(-1)}
-              aria-label="previous clue"
-              className="rounded p-1 text-sky-700 transition hover:bg-sky-500/15 dark:text-sky-300"
-            >
-              <ChevronLeft size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={toggleDir}
-              title={`${dirLabel} — Space/Enter`}
-              className="min-w-0 flex-1 truncate rounded px-1 text-left transition hover:bg-sky-500/10"
-            >
-              <span className="mr-1 font-bold">{activeClue.num} {dirLabel}:</span>
-              {activeClue.text} <span className="text-slate-400 dark:text-slate-500">({activeClue.len})</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => cycleClue(1)}
-              aria-label="next clue"
-              className="rounded p-1 text-sky-700 transition hover:bg-sky-500/15 dark:text-sky-300"
-            >
-              <ChevronRight size={15} />
-            </button>
+          <div ref={clueBarRef} className="relative mb-3">
+            <div className="flex items-center gap-2 rounded-lg bg-sky-500/10 px-3 py-2 text-sm">
+              <button
+                type="button"
+                onClick={() => cycleClue(-1)}
+                aria-label="previous clue"
+                className="rounded p-1 text-sky-700 transition hover:bg-sky-500/15 dark:text-sky-300"
+              >
+                <ChevronLeft size={15} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setCluesOpen((o) => !o)}
+                aria-expanded={cluesOpen}
+                aria-controls="clue-dropdown"
+                aria-haspopup="dialog"
+                title={`${dirLabel} — ${t('games.crossword.clues')}`}
+                className="flex min-w-0 flex-1 items-center rounded px-1 text-left transition hover:bg-sky-500/10"
+              >
+                <span className="min-w-0 flex-1 truncate">
+                  <span className="mr-1 font-bold">{activeClue.num} {dirLabel}:</span>
+                  {activeClue.text} <span className="text-slate-400 dark:text-slate-500">({activeClue.len})</span>
+                </span>
+                <ChevronDown
+                  size={15}
+                  className={`ml-1 shrink-0 text-slate-400 transition-transform dark:text-slate-500 ${cluesOpen ? 'rotate-180' : ''}`}
+                />
+              </button>
+              <button
+                type="button"
+                onClick={() => cycleClue(1)}
+                aria-label="next clue"
+                className="rounded p-1 text-sky-700 transition hover:bg-sky-500/15 dark:text-sky-300"
+              >
+                <ChevronRight size={15} />
+              </button>
+            </div>
+            {cluesOpen && built && (
+              <div
+                ref={cluePanelRef}
+                id="clue-dropdown"
+                className="absolute inset-x-0 top-full z-40 mt-1 max-h-[55vh] overflow-y-auto rounded-xl border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-700 dark:bg-slate-900"
+              >
+                <ClueList
+                  across={built.across}
+                  down={built.down}
+                  activeClue={activeClue}
+                  solved={solved}
+                  onPick={(cl) => {
+                    if (cl === activeClue) toggleDir()
+                    else pickClue(cl)
+                    setCluesOpen(false)
+                  }}
+                />
+              </div>
+            )}
           </div>
         )}
 

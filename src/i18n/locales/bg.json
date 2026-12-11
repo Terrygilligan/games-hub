@@ -650,7 +650,8 @@
       "submitting": "Изпращане…",
       "highScores": "Класация",
       "newPuzzle": "Нова задача",
-      "enterLetter": "Въведи буква"
+      "enterLetter": "Въведи буква",
+      "clues": "Подсказки"
     },
     "2048": {
       "score": "Точки",

@@ -623,7 +623,8 @@
       "submitting": "Envoi…",
       "highScores": "Classement",
       "newPuzzle": "Nouveau défi",
-      "enterLetter": "Tape une lettre"
+      "enterLetter": "Tape une lettre",
+      "clues": "Indices"
     },
     "2048": {
       "score": "Score",

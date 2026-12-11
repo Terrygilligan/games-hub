@@ -604,7 +604,8 @@
       "submitting": "Submitting…",
       "highScores": "High scores",
       "newPuzzle": "New puzzle",
-      "enterLetter": "Type a letter"
+      "enterLetter": "Type a letter",
+      "clues": "Clues"
     },
     "2048": {
       "score": "Score",
