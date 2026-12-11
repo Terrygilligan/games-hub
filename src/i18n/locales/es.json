@@ -206,6 +206,10 @@
       "submitScore": "Enviar puntuación",
       "submitting": "Enviando…",
       "highScores": "Clasificación",
+      "learning": "Aprendizaje",
+      "learningOff": "Desactivado",
+      "wordsFound": "Palabras aprendidas",
+      "listen": "Escuchar pronunciación",
       "words": [
         ["sol", "luna"],
         ["candado", "llave"],

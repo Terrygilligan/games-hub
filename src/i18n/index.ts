@@ -5,16 +5,17 @@
 // dispatches LANG_EVENT on window and useTranslation() re-renders subscribers.
 import { useSyncExternalStore } from 'react'
 import en from './locales/en.json'
+import enUs from './locales/en-us.json'
 import bg from './locales/bg.json'
 import de from './locales/de.json'
 import es from './locales/es.json'
 import fr from './locales/fr.json'
 import nl from './locales/nl.json'
 
-export type Lang = 'en' | 'bg' | 'de' | 'es' | 'fr' | 'nl'
+export type Lang = 'en' | 'en-us' | 'bg' | 'de' | 'es' | 'fr' | 'nl'
 export type LangPref = Lang | 'auto'
 
-export const LANGS: Lang[] = ['en', 'bg', 'de', 'es', 'fr', 'nl']
+export const LANGS: Lang[] = ['en', 'en-us', 'bg', 'de', 'es', 'fr', 'nl']
 const SUPPORTED: Lang[] = ['bg', 'de', 'es', 'fr', 'nl']
 const LANG_KEY = 'utility-hub.lang'
 
@@ -33,8 +34,11 @@ export function getLangPref(): LangPref {
 const detect = (): Lang => {
   const prefs = navigator.languages ?? [navigator.language]
   for (const p of prefs) {
-    const short = p.slice(0, 2).toLowerCase() as Lang
+    const lower = p.toLowerCase()
+    if (lower === 'en-us' || lower.startsWith('en-us-')) return 'en-us'
+    const short = lower.slice(0, 2) as Lang
     if (SUPPORTED.includes(short)) return short
+    if (short === 'en') return 'en'
   }
   return 'en'
 }
@@ -49,7 +53,7 @@ export const LANG_EVENT = 'utility-hub:lang'
 export let LANG: Lang = resolveLang()
 
 const syncDocumentLang = () => {
-  document.documentElement.lang = LANG
+  document.documentElement.lang = LANG === 'en-us' ? 'en-US' : LANG
 }
 syncDocumentLang()
 
@@ -65,7 +69,7 @@ export function setLang(pref: LangPref) {
 }
 
 type Dict = typeof en
-const dicts: Record<Lang, Dict> = { en, bg, de, es, fr, nl }
+const dicts: Record<Lang, Dict> = { en, 'en-us': enUs, bg, de, es, fr, nl }
 
 // Non-string dictionary access (e.g. word-pair arrays) — t() only resolves
 // leaf strings, so structured game data is read straight from the dict.

@@ -16,7 +16,7 @@ export default function LangSelect() {
       </option>
       {LANGS.map((l) => (
         <option key={l} value={l}>
-          {l.toUpperCase()}
+          {l === 'en' ? 'EN-GB' : l.toUpperCase()}
         </option>
       ))}
     </select>

@@ -206,6 +206,10 @@
       "submitScore": "Score indienen",
       "submitting": "Indienen…",
       "highScores": "Ranglijst",
+      "learning": "Leren",
+      "learningOff": "Uit",
+      "wordsFound": "Geleerde woorden",
+      "listen": "Uitspraak afspelen",
       "words": [
         ["zon", "maan"],
         ["slot", "sleutel"],

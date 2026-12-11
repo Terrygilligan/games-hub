@@ -206,6 +206,10 @@
       "submitScore": "Envoyer le score",
       "submitting": "Envoi…",
       "highScores": "Classement",
+      "learning": "Apprentissage",
+      "learningOff": "Désactivé",
+      "wordsFound": "Mots appris",
+      "listen": "Écouter la prononciation",
       "words": [
         ["soleil", "lune"],
         ["serrure", "clé"],

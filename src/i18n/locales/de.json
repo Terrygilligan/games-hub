@@ -206,6 +206,10 @@
       "submitScore": "Punktestand einreichen",
       "submitting": "Wird eingereicht…",
       "highScores": "Bestenliste",
+      "learning": "Lernen",
+      "learningOff": "Aus",
+      "wordsFound": "Gelernte Wörter",
+      "listen": "Aussprache abspielen",
       "words": [
         ["Sonne", "Mond"],
         ["Schloss", "Schlüssel"],

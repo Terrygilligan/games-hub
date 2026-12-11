@@ -75,6 +75,7 @@ const DICT_KEYS: Record<Mode, 'fourLetter' | 'fiveLetter' | 'sixLetter'> = {
 // validation also accepts any real word of the right length per language.
 const WIDE: Record<Lang, Record<Mode, Set<string>>> = {
   en: { 4: new Set(enFour), 5: new Set(enFive), 6: new Set(enSix) },
+  'en-us': { 4: new Set(enFour), 5: new Set(enFive), 6: new Set(enSix) },
   bg: { 4: new Set(bgWords.four), 5: new Set(bgWords.five), 6: new Set(bgWords.six) },
   de: { 4: new Set(deWords.four), 5: new Set(deWords.five), 6: new Set(deWords.six) },
   es: { 4: new Set(esWords.four), 5: new Set(esWords.five), 6: new Set(esWords.six) },
@@ -215,11 +216,12 @@ export default function WordLadderGame() {
   }, [deal, mode])
 
   useEffect(() => {
-    if (phase !== 'playing' || paused || startRef.current === null) return
-    const id = window.setInterval(
-      () => setElapsed((Date.now() - (startRef.current ?? Date.now())) / 1000),
-      500,
-    )
+    if (phase !== 'playing' || paused) return
+    const id = window.setInterval(() => {
+      if (startRef.current !== null) {
+        setElapsed((Date.now() - startRef.current) / 1000)
+      }
+    }, 500)
     return () => window.clearInterval(id)
   }, [phase, paused])
 

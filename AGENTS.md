@@ -19,4 +19,4 @@ Start here every session. Read `HANDOVER.md` first — it is the canonical chang
 - Live: `https://games-hub-online.web.app` — deploy `firebase deploy --only hosting:games-hub` from THIS folder only.
 - Build gate: `npm run build` (tsc + vite). Install: `npm install --legacy-peer-deps`.
 - Shared Firestore: never delete farmfresh blocks in `firestore.rules`; never deploy `firestore:indexes` (see `.agents/rules.md`).
-- i18n: 6 locales in `src/i18n/locales/*.json`, `Dict` type enforces key parity — new UI text goes in all 6.
+- i18n: 7 locales in `src/i18n/locales/*.json` (`en` = British, `en-us` = American), `Dict` type enforces key parity — new UI text goes in all 7 (en-us usually just copies en).

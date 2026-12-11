@@ -206,6 +206,10 @@
       "submitScore": "Submit score",
       "submitting": "Submitting…",
       "highScores": "High scores",
+      "learning": "Learning",
+      "learningOff": "Off",
+      "wordsFound": "Words learned",
+      "listen": "Play pronunciation",
       "words": [
         ["sun", "moon"],
         ["lock", "key"],

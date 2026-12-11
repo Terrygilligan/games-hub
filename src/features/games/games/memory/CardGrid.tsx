@@ -4,15 +4,21 @@ export interface MemoryCard {
   word: string
   up: boolean
   matched: boolean
+  /** learning mode: this card carries the target-language word (badge + TTS) */
+  target?: boolean
+  /** learning mode: the translation shown on the partner card / found strip */
+  partner?: string
 }
 
 interface CardGridProps {
   cards: MemoryCard[]
   cols: number
   onFlip: (id: number) => void
+  /** learning mode: lang code badged onto target cards (e.g. 'BG') */
+  learnLang?: string | null
 }
 
-export default function CardGrid({ cards, cols, onFlip }: CardGridProps) {
+export default function CardGrid({ cards, cols, onFlip, learnLang }: CardGridProps) {
   return (
     <div className={`grid gap-2 ${cols === 6 ? 'grid-cols-6' : 'grid-cols-4'}`}>
       {cards.map((card) => {
@@ -45,6 +51,11 @@ export default function CardGrid({ cards, cols, onFlip }: CardGridProps) {
                 >
                   {card.word}
                 </span>
+                {card.target && learnLang && (
+                  <span className="absolute right-1 top-1 text-[8px] font-bold uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                    {learnLang === 'en' ? 'EN-GB' : learnLang.toUpperCase()}
+                  </span>
+                )}
               </div>
             </div>
           </button>

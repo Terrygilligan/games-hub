@@ -137,11 +137,12 @@ export default function CrosswordGame() {
   }, [deal])
 
   useEffect(() => {
-    if (phase !== 'playing' || paused || startRef.current === null) return
-    const id = window.setInterval(
-      () => setElapsed((Date.now() - (startRef.current ?? Date.now())) / 1000),
-      500,
-    )
+    if (phase !== 'playing' || paused) return
+    const id = window.setInterval(() => {
+      if (startRef.current !== null) {
+        setElapsed((Date.now() - startRef.current) / 1000)
+      }
+    }, 500)
     return () => window.clearInterval(id)
   }, [phase, paused])
 
