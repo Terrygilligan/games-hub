@@ -116,6 +116,12 @@
       "resume": "Resume",
       "tapToResume": "Tap to resume"
     },
+    "resume": {
+      "title": "Saved game found",
+      "body": "Pick up where you left off, or start a new game.",
+      "resume": "Resume",
+      "newGame": "New game"
+    },
     "whatsNew": {
       "title": "What's new",
       "pause": "Pause is live on every timed game — tap the pause button (top right) mid-game. The board stays hidden until you resume.",

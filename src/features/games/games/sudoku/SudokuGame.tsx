@@ -4,8 +4,10 @@ import { ArrowLeft, Dices, Pause, Play, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
+import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
+import ResumePrompt from '../../components/ResumePrompt'
 import SudokuGrid from './SudokuGrid'
 import NumberPad from './NumberPad'
 import VictoryModal from './VictoryModal'
@@ -45,6 +47,21 @@ const loadMode = (): ModeKey => {
 const fmt = (sec: number) =>
   `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
 
+const saveId = (m: ModeKey) => `sudoku.${m}`
+
+interface SudokuSave {
+  mode: ModeKey
+  puzzle: number[]
+  entries: number[]
+  solution: number[]
+  notes: [number, number[]][]
+  notesMode: boolean
+  wrong: number[]
+  mistakes: number
+  elapsed: number
+  paused: boolean
+}
+
 export default function SudokuGame() {
   const { t } = useTranslation()
   const [mode, setMode] = useState<ModeKey>(loadMode)
@@ -65,12 +82,66 @@ export default function SudokuGame() {
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [pendingSave, setPendingSave] = useState<SudokuSave | null>(() => {
+    for (const m of MODES) {
+      const s = loadGame<SudokuSave>(saveId(m.key))
+      if (s) return s
+    }
+    return null
+  })
+  const pendingSaveRef = useRef(pendingSave !== null)
+  const skipDealRef = useRef(false)
 
   const startRef = useRef<number | null>(null)
   const scoreRef = useRef(0)
   const pausedRef = useRef(false)
 
   const cfg = MODES.find((m) => m.key === mode) as (typeof MODES)[number]
+
+  useAutoSave(() => {
+    if (phase !== 'playing' || startRef.current === null) return
+    const sec = pausedRef.current ? elapsed : (Date.now() - startRef.current) / 1000
+    saveGame<SudokuSave>(saveId(mode), {
+      mode,
+      puzzle,
+      entries,
+      solution,
+      notes: [...notes].map(([k, s]) => [k, [...s]]),
+      notesMode,
+      wrong: [...wrong],
+      mistakes,
+      elapsed: sec,
+      paused: pausedRef.current,
+    })
+  })
+
+  const resumeSave = (s: SudokuSave) => {
+    pendingSaveRef.current = false
+    if (s.mode !== mode) {
+      skipDealRef.current = true
+      setMode(s.mode)
+      setBest(loadNum(BEST_PREFIX + s.mode))
+    }
+    setPuzzle(s.puzzle)
+    setSolution(s.solution)
+    setEntries(s.entries)
+    setNotes(new Map(s.notes.map(([k, v]) => [k, new Set(v)])))
+    setNotesMode(s.notesMode)
+    setWrong(new Set(s.wrong))
+    setMistakes(s.mistakes)
+    setElapsed(s.elapsed)
+    startRef.current = Date.now() - s.elapsed * 1000
+    pausedRef.current = s.paused
+    setPaused(s.paused)
+    setPhase('playing')
+    setPendingSave(null)
+  }
+
+  const discardSave = () => {
+    for (const m of MODES) clearGame(saveId(m.key))
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
 
   const deal = useCallback((m: ModeKey) => {
     const c = MODES.find((x) => x.key === m) as (typeof MODES)[number]
@@ -94,9 +165,14 @@ export default function SudokuGame() {
     setBest(loadNum(BEST_PREFIX + m))
     pausedRef.current = false
     setPaused(false)
+    if (!pendingSaveRef.current) clearGame(saveId(m))
   }, [])
 
   useEffect(() => {
+    if (skipDealRef.current) {
+      skipDealRef.current = false
+      return
+    }
     deal(mode)
   }, [deal, mode])
 
@@ -183,6 +259,7 @@ export default function SudokuGame() {
         setIsNewBest(true)
       }
       setPhase('won')
+      clearGame(saveId(mode))
     }
   }
 
@@ -200,6 +277,7 @@ export default function SudokuGame() {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (pendingSave) return
       if (e.key.toLowerCase() === 'p') {
         togglePause()
         return
@@ -323,6 +401,11 @@ export default function SudokuGame() {
           </div>
 
           <PauseOverlay open={paused} onResume={togglePause} />
+          <ResumePrompt
+            open={pendingSave !== null}
+            onResume={() => pendingSave && resumeSave(pendingSave)}
+            onNew={discardSave}
+          />
 
           {phase === 'won' && (
             <VictoryModal

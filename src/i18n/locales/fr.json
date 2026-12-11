@@ -116,6 +116,12 @@
       "resume": "Reprendre",
       "tapToResume": "Touchez pour reprendre"
     },
+    "resume": {
+      "title": "Partie sauvegardée",
+      "body": "Reprenez là où vous en étiez ou commencez une nouvelle partie.",
+      "resume": "Reprendre",
+      "newGame": "Nouvelle partie"
+    },
     "whatsNew": {
       "title": "Nouveautés",
       "pause": "La pause est disponible dans tous les jeux chronométrés — touchez le bouton pause (en haut à droite) pendant la partie. Le plateau reste masqué jusqu’à la reprise.",

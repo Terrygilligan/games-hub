@@ -11,8 +11,10 @@ import * as nlWords from '../../../../i18n/dictionaries/nlWords'
 import type { Lang } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
+import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
+import ResumePrompt from '../../components/ResumePrompt'
 import LadderChain from './LadderChain'
 import WordInput from './WordInput'
 import VictoryModal from './VictoryModal'
@@ -22,6 +24,20 @@ type Phase = 'playing' | 'won'
 
 const MODES = [4, 5, 6] as const
 type Mode = (typeof MODES)[number]
+
+const saveId = (lang: string, m: Mode) => `word-ladder.${lang}.${m}`
+
+interface LadderSave {
+  mode: Mode
+  ladder: string[]
+  target: string
+  optimal: number
+  input: string
+  elapsed: number
+  hints: number
+  started: boolean
+  paused: boolean
+}
 
 const MODE_KEY = 'games-hub.wordladder.mode'
 const BEST_PREFIX = 'games-hub.best.word-ladder.'
@@ -100,6 +116,15 @@ export default function WordLadderGame() {
   })
 
   const [paused, setPaused] = useState(false)
+  const [pendingSave, setPendingSave] = useState<LadderSave | null>(() => {
+    for (const m of MODES) {
+      const s = loadGame<LadderSave>(saveId(lang, m))
+      if (s) return s
+    }
+    return null
+  })
+  const pendingSaveRef = useRef(pendingSave !== null)
+  const skipDealRef = useRef(false)
 
   const startRef = useRef<number | null>(null)
   const scoreRef = useRef(0)
@@ -134,11 +159,58 @@ export default function WordLadderGame() {
       setBest(loadNum(BEST_PREFIX + m))
       pausedRef.current = false
       setPaused(false)
+      if (!pendingSaveRef.current) clearGame(saveId(lang, m))
     },
     [lang],
   )
 
+  useAutoSave(() => {
+    if (phase !== 'playing' || startRef.current === null) return
+    const sec = pausedRef.current ? elapsed : (Date.now() - startRef.current) / 1000
+    saveGame<LadderSave>(saveId(lang, mode), {
+      mode,
+      ladder,
+      target,
+      optimal,
+      input,
+      elapsed: sec,
+      hints,
+      started: true,
+      paused: pausedRef.current,
+    })
+  })
+
+  const resumeSave = (s: LadderSave) => {
+    pendingSaveRef.current = false
+    if (s.mode !== mode) {
+      skipDealRef.current = true
+      setMode(s.mode)
+      setBest(loadNum(BEST_PREFIX + s.mode))
+    }
+    setLadder(s.ladder)
+    setTarget(s.target)
+    setOptimal(s.optimal)
+    setInput(s.input)
+    setHints(s.hints)
+    setElapsed(s.elapsed)
+    startRef.current = s.started ? Date.now() - s.elapsed * 1000 : null
+    pausedRef.current = s.paused
+    setPaused(s.paused)
+    setPhase('playing')
+    setPendingSave(null)
+  }
+
+  const discardSave = () => {
+    for (const m of MODES) clearGame(saveId(lang, m))
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
+
   useEffect(() => {
+    if (skipDealRef.current) {
+      skipDealRef.current = false
+      return
+    }
     deal(mode)
   }, [deal, mode])
 
@@ -221,6 +293,7 @@ export default function WordLadderGame() {
         setIsNewBest(true)
       }
       setPhase('won')
+      clearGame(saveId(lang, mode))
     }
   }
 
@@ -384,6 +457,11 @@ export default function WordLadderGame() {
           </p>
 
           <PauseOverlay open={paused} onResume={togglePause} />
+          <ResumePrompt
+            open={pendingSave !== null}
+            onResume={() => pendingSave && resumeSave(pendingSave)}
+            onNew={discardSave}
+          />
 
           {phase === 'won' && (
             <VictoryModal

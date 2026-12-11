@@ -5,7 +5,9 @@ import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import { dailyLabel, dailySeed, mulberry32 } from '../../services/daily'
+import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import ResumePrompt from '../../components/ResumePrompt'
 import Board2048 from './Board2048'
 import GameOverModal from './GameOverModal'
 
@@ -24,6 +26,15 @@ export type Tile = {
   gone?: boolean
 }
 type Phase = 'playing' | 'won' | 'over'
+
+const saveId = (daily: boolean) => `2048${daily ? '.daily' : ''}`
+
+interface GameSave {
+  tiles: Tile[]
+  score: number
+  nextId: number
+  won: boolean
+}
 
 const DIRS: Record<string, Vec> = {
   up: { x: 0, y: -1 },
@@ -157,6 +168,52 @@ export default function Twenty48Game() {
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
   const [daily, setDaily] = useState(false)
+  const [pendingSave, setPendingSave] = useState<{ daily: boolean; s: GameSave } | null>(() => {
+    const d = loadGame<GameSave>(saveId(true), dailyLabel())
+    if (d) return { daily: true, s: d }
+    const n = loadGame<GameSave>(saveId(false))
+    return n ? { daily: false, s: n } : null
+  })
+  const pendingSaveRef = useRef(pendingSave !== null)
+
+  useAutoSave(() => {
+    // 'won' still counts — the player may keep going after the 2048 overlay
+    if (phaseRef.current === 'over') return
+    const live = tilesRef.current.filter((tile) => !tile.gone)
+    if (live.length <= 2 && scoreRef.current === 0 && !wonRef.current) return // untouched deal
+    saveGame<GameSave>(
+      saveId(dailyRef.current),
+      {
+        tiles: live.map((tile) => ({ ...tile, merged: false, spawned: false })),
+        score: scoreRef.current,
+        nextId: nextIdRef.current,
+        won: wonRef.current,
+      },
+      dailyRef.current ? dailyLabel() : undefined,
+    )
+  })
+
+  const resumeSave = (p: { daily: boolean; s: GameSave }) => {
+    dailyRef.current = p.daily
+    setDaily(p.daily)
+    setBest(loadBest(p.daily))
+    rngRef.current = p.daily ? mulberry32(dailySeed()) : Math.random
+    nextIdRef.current = p.s.nextId
+    scoreRef.current = p.s.score
+    setScore(p.s.score)
+    wonRef.current = p.s.won
+    setBoard(p.s.tiles)
+    setPhaseSync('playing')
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
+
+  const discardSave = () => {
+    clearGame(saveId(true))
+    clearGame(saveId(false))
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
 
   const setPhaseSync = useCallback((p: Phase) => {
     phaseRef.current = p
@@ -180,6 +237,7 @@ export default function Twenty48Game() {
 
   const restart = useCallback(() => {
     window.clearTimeout(cleanupRef.current)
+    if (!pendingSaveRef.current) clearGame(saveId(dailyRef.current))
     rngRef.current = dailyRef.current ? mulberry32(dailySeed()) : Math.random
     wonRef.current = false
     scoreRef.current = 0
@@ -207,11 +265,12 @@ export default function Twenty48Game() {
       setIsNewBest(true)
     }
     setPhaseSync('over')
+    clearGame(saveId(dailyRef.current))
   }, [setPhaseSync])
 
   const handleMove = useCallback(
     (dir: Vec) => {
-      if (phaseRef.current !== 'playing') return
+      if (phaseRef.current !== 'playing' || pendingSave !== null) return
       const result = computeMove(tilesRef.current, dir)
       if (!result.moved) return
       const next = spawnIn(result.tiles, nextId, rngRef.current)
@@ -226,7 +285,7 @@ export default function Twenty48Game() {
       }
       scheduleCleanup()
     },
-    [finish, nextId, scheduleCleanup, setBoard, setPhaseSync],
+    [finish, nextId, scheduleCleanup, setBoard, setPhaseSync, pendingSave],
   )
 
   useEffect(() => {
@@ -339,6 +398,11 @@ export default function Twenty48Game() {
 
         <div className="relative mx-auto w-full max-w-[480px]">
           <Board2048 tiles={tiles} onMove={handleMove} />
+          <ResumePrompt
+            open={pendingSave !== null}
+            onResume={() => pendingSave && resumeSave(pendingSave)}
+            onNew={discardSave}
+          />
 
           {showHelp && (
             <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-slate-950 p-5">

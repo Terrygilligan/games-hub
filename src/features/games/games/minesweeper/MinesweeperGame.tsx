@@ -4,8 +4,10 @@ import { ArrowLeft, Pause, Play, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
+import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
+import ResumePrompt from '../../components/ResumePrompt'
 import MinesweeperBoard from './MinesweeperBoard'
 import type { InputMode, MineCell } from './MinesweeperBoard'
 import { DIFFICULTY, calcScore } from './scoring'
@@ -16,6 +18,15 @@ import VictoryModal from './VictoryModal'
 type Phase = 'ready' | 'playing' | 'won' | 'lost'
 
 const bestKey = (mode: Mode) => `games-hub.best.minesweeper.${mode}`
+const saveId = (mode: Mode) => `minesweeper.${mode}`
+
+interface MineSave {
+  mode: Mode
+  cells: MineCell[]
+  flagsPlaced: number
+  elapsed: number
+  paused: boolean
+}
 
 const loadBest = (mode: Mode): number => {
   try {
@@ -93,6 +104,14 @@ export default function MinesweeperGame() {
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [pendingSave, setPendingSave] = useState<MineSave | null>(() => {
+    for (const m of Object.keys(DIFFICULTY) as Mode[]) {
+      const s = loadGame<MineSave>(saveId(m))
+      if (s) return s
+    }
+    return null
+  })
+  const pendingSaveRef = useRef(pendingSave !== null)
 
   const startRef = useRef(0)
   const scoreRef = useRef(0)
@@ -102,7 +121,42 @@ export default function MinesweeperGame() {
   const minesLeft = cfg.mines - flagsPlaced
   const dead = phase === 'won' || phase === 'lost'
 
+  useAutoSave(() => {
+    if (phase !== 'playing') return
+    const sec = pausedRef.current
+      ? elapsed
+      : Math.floor((Date.now() - startRef.current) / 1000)
+    saveGame<MineSave>(saveId(mode), {
+      mode,
+      cells,
+      flagsPlaced,
+      elapsed: sec,
+      paused: pausedRef.current,
+    })
+  })
+
+  const resumeSave = (s: MineSave) => {
+    pendingSaveRef.current = false
+    setMode(s.mode)
+    setBest(loadBest(s.mode))
+    setCells(s.cells)
+    setFlagsPlaced(s.flagsPlaced)
+    setElapsed(s.elapsed)
+    startRef.current = Date.now() - s.elapsed * 1000
+    pausedRef.current = s.paused
+    setPaused(s.paused)
+    setPhase('playing')
+    setPendingSave(null)
+  }
+
+  const discardSave = () => {
+    for (const m of Object.keys(DIFFICULTY) as Mode[]) clearGame(saveId(m))
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
+
   const reset = useCallback((m: Mode) => {
+    if (!pendingSaveRef.current) clearGame(saveId(m))
     const c = DIFFICULTY[m]
     setCells(freshCells(c.rows * c.cols))
     setFlagsPlaced(0)
@@ -159,6 +213,7 @@ export default function MinesweeperGame() {
         setIsNewBest(true)
       }
       setPhase('won')
+      clearGame(saveId(currentMode))
     },
     [],
   )
@@ -181,6 +236,7 @@ export default function MinesweeperGame() {
       setCells(next)
       setElapsed(Math.floor((Date.now() - startRef.current) / 1000))
       setPhase('lost')
+      clearGame(saveId(mode))
       return
     }
 
@@ -313,6 +369,11 @@ export default function MinesweeperGame() {
           )}
 
           <PauseOverlay open={paused} onResume={togglePause} />
+          <ResumePrompt
+            open={pendingSave !== null}
+            onResume={() => pendingSave && resumeSave(pendingSave)}
+            onNew={discardSave}
+          />
 
           {phase === 'won' && (
             <VictoryModal

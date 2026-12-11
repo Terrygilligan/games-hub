@@ -5,14 +5,25 @@ import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
 import { dailyLabel, dailySeed, mulberry32 } from '../../services/daily'
+import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
+import ResumePrompt from '../../components/ResumePrompt'
 import GameOverModal from './GameOverModal'
 
 const N = 4
 const BEST_KEY = 'games-hub.best.fifteen'
 
 type Phase = 'ready' | 'playing' | 'over'
+
+const saveId = (daily: boolean) => `fifteen${daily ? '.daily' : ''}`
+
+interface FifteenSave {
+  grid: number[]
+  moves: number
+  seconds: number
+  paused: boolean
+}
 
 const solved = () => Array.from({ length: N * N }, (_, i) => (i + 1) % (N * N))
 
@@ -82,6 +93,13 @@ export default function FifteenGame() {
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
   const pausedRef = useRef(false)
+  const [pendingSave, setPendingSave] = useState<{ daily: boolean; s: FifteenSave } | null>(() => {
+    const d = loadGame<FifteenSave>(saveId(true), dailyLabel())
+    if (d) return { daily: true, s: d }
+    const n = loadGame<FifteenSave>(saveId(false))
+    return n ? { daily: false, s: n } : null
+  })
+  const pendingSaveRef = useRef(pendingSave !== null)
 
   const setPhaseSync = useCallback((p: Phase) => {
     phaseRef.current = p
@@ -127,6 +145,7 @@ export default function FifteenGame() {
     startAtRef.current = performance.now()
     setPhaseSync('playing')
     armTimer()
+    if (!pendingSaveRef.current) clearGame(saveId(dailyRef.current))
   }, [armTimer, setPhaseSync])
 
   const toggleDaily = useCallback(() => {
@@ -139,6 +158,42 @@ export default function FifteenGame() {
     setPaused(false)
     setPhaseSync('ready')
   }, [setPhaseSync])
+
+  useAutoSave(() => {
+    if (phaseRef.current !== 'playing') return
+    const sec = pausedRef.current
+      ? seconds
+      : Math.round((performance.now() - startAtRef.current) / 1000)
+    saveGame<FifteenSave>(
+      saveId(dailyRef.current),
+      { grid, moves, seconds: sec, paused: pausedRef.current },
+      dailyRef.current ? dailyLabel() : undefined,
+    )
+  })
+
+  const resumeSave = (p: { daily: boolean; s: FifteenSave }) => {
+    dailyRef.current = p.daily
+    setDaily(p.daily)
+    setBest(loadBest(p.daily))
+    setGrid(p.s.grid)
+    setEmpty(p.s.grid.indexOf(0))
+    setMoves(p.s.moves)
+    setSeconds(p.s.seconds)
+    startAtRef.current = performance.now() - p.s.seconds * 1000
+    pausedRef.current = p.s.paused
+    setPaused(p.s.paused)
+    setPhaseSync('playing')
+    if (!p.s.paused) armTimer()
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
+
+  const discardSave = () => {
+    clearGame(saveId(true))
+    clearGame(saveId(false))
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
 
   const slide = useCallback(
     (idx: number) => {
@@ -173,6 +228,7 @@ export default function FifteenGame() {
           setIsNewBest(true)
         }
         setPhaseSync('over')
+        clearGame(saveId(dailyRef.current))
       }
     },
     [grid, moves, setPhaseSync],
@@ -331,6 +387,11 @@ export default function FifteenGame() {
           )}
 
           <PauseOverlay open={paused} onResume={togglePause} />
+          <ResumePrompt
+            open={pendingSave !== null}
+            onResume={() => pendingSave && resumeSave(pendingSave)}
+            onNew={discardSave}
+          />
 
           {phase === 'over' && (
             <GameOverModal

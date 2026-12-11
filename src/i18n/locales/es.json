@@ -116,6 +116,12 @@
       "resume": "Reanudar",
       "tapToResume": "Toca para reanudar"
     },
+    "resume": {
+      "title": "Partida guardada",
+      "body": "Continúa donde lo dejaste o empieza una partida nueva.",
+      "resume": "Reanudar",
+      "newGame": "Partida nueva"
+    },
     "whatsNew": {
       "title": "Novedades",
       "pause": "Ya puedes pausar todos los juegos contrarreloj: toca el botón de pausa (arriba a la derecha) durante la partida. El tablero queda oculto hasta que reanudes.",

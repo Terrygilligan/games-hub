@@ -4,8 +4,10 @@ import { ArrowLeft, Pause, Play, Trophy } from 'lucide-react'
 import { getDict, useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
+import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
+import ResumePrompt from '../../components/ResumePrompt'
 import CardGrid from './CardGrid'
 import type { MemoryCard } from './CardGrid'
 import ScoreBoard from './ScoreBoard'
@@ -23,6 +25,19 @@ const MISS_MS = 900
 const WIN_DELAY_MS = 600
 
 const bestKey = (mode: Mode) => `games-hub.best.memory.${mode}`
+const saveId = (mode: Mode) => `memory.${mode}`
+
+interface MemorySave {
+  mode: Mode
+  cards: MemoryCard[]
+  moves: number
+  found: number
+  combo: number
+  maxCombo: number
+  elapsed: number
+  paused: boolean
+}
+
 
 const loadBest = (mode: Mode): number => {
   try {
@@ -73,6 +88,14 @@ export default function MemoryGame() {
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [pendingSave, setPendingSave] = useState<MemorySave | null>(() => {
+    for (const m of Object.keys(MODES) as Mode[]) {
+      const s = loadGame<MemorySave>(saveId(m))
+      if (s) return s
+    }
+    return null
+  })
+  const pendingSaveRef = useRef(pendingSave !== null)
 
   const lockRef = useRef(false)
   const pausedRef = useRef(false)
@@ -126,7 +149,51 @@ export default function MemoryGame() {
     }
   }, [phase, elapsed])
 
+  useAutoSave(() => {
+    if (phase !== 'playing' || moves === 0) return
+    const sec = pausedRef.current
+      ? elapsed
+      : Math.floor((Date.now() - startRef.current) / 1000)
+    saveGame<MemorySave>(saveId(mode), {
+      mode,
+      cards,
+      moves,
+      found,
+      combo,
+      maxCombo: maxComboRef.current,
+      elapsed: sec,
+      paused: pausedRef.current,
+    })
+  })
+
+  const resumeSave = (s: MemorySave) => {
+    pendingSaveRef.current = false
+    setMode(s.mode)
+    setBest(loadBest(s.mode))
+    // unpaired open cards go face-down — the flip-back timeout died on unmount
+    setCards(s.cards.map((c) => (c.matched ? c : { ...c, up: false })))
+    setMoves(s.moves)
+    setFound(s.found)
+    setCombo(s.combo)
+    maxComboRef.current = s.maxCombo
+    setElapsed(s.elapsed)
+    startRef.current = Date.now() - s.elapsed * 1000
+    pausedRef.current = s.paused
+    setPaused(s.paused)
+    lockRef.current = false
+    roundRef.current += 1
+    setPhase('playing')
+    setPendingSave(null)
+  }
+
+  const discardSave = () => {
+    for (const m of Object.keys(MODES) as Mode[]) clearGame(saveId(m))
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
+
   const start = useCallback(() => {
+    if (!pendingSaveRef.current) clearGame(saveId(mode))
     roundRef.current += 1
     lockRef.current = false
     pausedRef.current = false
@@ -164,6 +231,7 @@ export default function MemoryGame() {
         setIsNewBest(true)
       }
       setPhase('won')
+      clearGame(saveId(currentMode))
     },
     [],
   )
@@ -307,6 +375,11 @@ export default function MemoryGame() {
           )}
 
           <PauseOverlay open={paused} onResume={togglePause} />
+          <ResumePrompt
+            open={pendingSave !== null}
+            onResume={() => pendingSave && resumeSave(pendingSave)}
+            onNew={discardSave}
+          />
 
           {phase === 'won' && (
             <VictoryModal

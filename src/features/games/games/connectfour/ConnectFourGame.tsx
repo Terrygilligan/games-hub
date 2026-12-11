@@ -4,7 +4,9 @@ import { ArrowLeft, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
+import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import ResumePrompt from '../../components/ResumePrompt'
 import GameOverModal from './GameOverModal'
 import type { Board } from './engine'
 import { COLS, chooseMove, dropRow, emptyBoard, isFull, play, winner, winningCells } from './engine'
@@ -12,6 +14,15 @@ import { COLS, chooseMove, dropRow, emptyBoard, isFull, play, winner, winningCel
 const BEST_KEY = 'games-hub.best.connect-four'
 
 type Difficulty = 'easy' | 'normal' | 'hard'
+
+const saveId = (d: Difficulty) => `connect-four.${d}`
+
+interface ConnectFourSave {
+  difficulty: Difficulty
+  board: Board
+  turn: 1 | 2
+  moves: number
+}
 const DEPTHS: Record<Difficulty, number> = { easy: 3, normal: 5, hard: 7 }
 
 type Phase = 'ready' | 'playing' | 'over'
@@ -57,6 +68,14 @@ export default function ConnectFourGame() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [pendingSave, setPendingSave] = useState<ConnectFourSave | null>(() => {
+    for (const d of ['easy', 'normal', 'hard'] as Difficulty[]) {
+      const s = loadGame<ConnectFourSave>(saveId(d))
+      if (s) return s
+    }
+    return null
+  })
+  const pendingSaveRef = useRef(pendingSave !== null)
 
   const setPhaseSync = useCallback((p: Phase) => {
     phaseRef.current = p
@@ -78,6 +97,7 @@ export default function ConnectFourGame() {
           setIsNewBest(true)
         }
       }
+      clearGame(saveId(difficulty))
       // hold the board for a beat so the player sees the winning move
       timerRef.current = window.setTimeout(() => setPhaseSync('over'), 900)
     },
@@ -118,9 +138,42 @@ export default function ConnectFourGame() {
     [aiMove, board, endGame, turn],
   )
 
+  useAutoSave(() => {
+    if (phaseRef.current !== 'playing' || resultRef.current !== null || movesRef.current === 0) return
+    saveGame<ConnectFourSave>(saveId(difficulty), {
+      difficulty,
+      board,
+      turn,
+      moves: movesRef.current,
+    })
+  })
+
+  const resumeSave = (s: ConnectFourSave) => {
+    depthRef.current = DEPTHS[s.difficulty]
+    setDifficulty(s.difficulty)
+    movesRef.current = s.moves
+    setMoves(s.moves)
+    resultRef.current = null
+    setResult(null)
+    setWinLine([])
+    setBoard(s.board)
+    setTurn(s.turn)
+    setPhaseSync('playing')
+    pendingSaveRef.current = false
+    setPendingSave(null)
+    if (s.turn === 2) aiMove(s.board)
+  }
+
+  const discardSave = () => {
+    for (const d of ['easy', 'normal', 'hard'] as Difficulty[]) clearGame(saveId(d))
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
+
   const start = useCallback(
     (d: Difficulty) => {
       window.clearTimeout(timerRef.current)
+      if (!pendingSaveRef.current) clearGame(saveId(d))
       depthRef.current = DEPTHS[d]
       setDifficulty(d)
       movesRef.current = 0
@@ -142,8 +195,9 @@ export default function ConnectFourGame() {
 
   const back = useCallback(() => {
     window.clearTimeout(timerRef.current)
+    if (!pendingSaveRef.current) clearGame(saveId(difficulty))
     setPhaseSync('ready')
-  }, [setPhaseSync])
+  }, [setPhaseSync, difficulty])
 
   useEffect(() => () => window.clearTimeout(timerRef.current), [])
 
@@ -270,6 +324,12 @@ export default function ConnectFourGame() {
               ))}
             </div>
           )}
+
+          <ResumePrompt
+            open={pendingSave !== null}
+            onResume={() => pendingSave && resumeSave(pendingSave)}
+            onNew={discardSave}
+          />
 
           {phase === 'over' && (
             <GameOverModal

@@ -116,6 +116,12 @@
       "resume": "Hervatten",
       "tapToResume": "Tik om te hervatten"
     },
+    "resume": {
+      "title": "Opgeslagen spel gevonden",
+      "body": "Ga verder waar je was gebleven of start een nieuw spel.",
+      "resume": "Hervatten",
+      "newGame": "Nieuw spel"
+    },
     "whatsNew": {
       "title": "Nieuw",
       "pause": "Je kunt nu elk spel op tijd pauzeren — tik op de pauzeknop (rechtsboven) tijdens het spel. Het bord blijft verborgen tot je hervat.",

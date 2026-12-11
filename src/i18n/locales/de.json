@@ -116,6 +116,12 @@
       "resume": "Fortsetzen",
       "tapToResume": "Zum Fortsetzen tippen"
     },
+    "resume": {
+      "title": "Gespeichertes Spiel gefunden",
+      "body": "Setze dort fort, wo du aufgehört hast, oder starte neu.",
+      "resume": "Fortsetzen",
+      "newGame": "Neues Spiel"
+    },
     "whatsNew": {
       "title": "Neu",
       "pause": "Pause gibt es jetzt in allen Spielen gegen die Zeit — tippe während des Spiels auf die Pausentaste (oben rechts). Das Spielfeld bleibt verborgen, bis du weiterspielst.",

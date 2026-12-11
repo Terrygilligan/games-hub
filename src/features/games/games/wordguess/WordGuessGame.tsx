@@ -4,7 +4,9 @@ import { ArrowLeft, HelpCircle, Lightbulb, Trophy } from 'lucide-react'
 import { getDict, useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
+import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import ResumePrompt from '../../components/ResumePrompt'
 import GuessGrid from './GuessGrid'
 import type { LetterState } from './GuessGrid'
 import { MAX_GUESSES, WORD_LEN } from './GuessGrid'
@@ -14,6 +16,18 @@ import RulesModal from './RulesModal'
 import { fetchHint } from './hintService'
 
 type Phase = 'playing' | 'won' | 'lost'
+
+const saveId = (lang: string) => `word-guess.${lang}`
+
+interface WordGuessSave {
+  target: string
+  guesses: string[]
+  states: LetterState[][]
+  current: string
+  letterStates: Record<string, LetterState>
+  hintUsed: boolean
+  hint: string | null
+}
 
 const BEST_KEY = 'games-hub.best.word-guess'
 const STREAK_KEY = 'games-hub.wordguess.streak'
@@ -94,7 +108,43 @@ export default function WordGuessGame() {
   const [hintUsed, setHintUsed] = useState(false)
   const [hint, setHint] = useState<string | null>(null)
   const [hintLoading, setHintLoading] = useState(false)
+  const [pendingSave, setPendingSave] = useState<WordGuessSave | null>(() =>
+    loadGame<WordGuessSave>(saveId(lang)),
+  )
+  const pendingSaveRef = useRef(pendingSave !== null)
   const scoreRef = useRef(0)
+
+  useAutoSave(() => {
+    if (phase !== 'playing' || guesses.length === 0) return
+    saveGame<WordGuessSave>(saveId(lang), {
+      target,
+      guesses,
+      states,
+      current,
+      letterStates,
+      hintUsed,
+      hint,
+    })
+  })
+
+  const resumeSave = (s: WordGuessSave) => {
+    setTarget(s.target)
+    setGuesses(s.guesses)
+    setStates(s.states)
+    setCurrent(s.current)
+    setLetterStates(s.letterStates)
+    setHintUsed(s.hintUsed)
+    setHint(s.hint)
+    setPhase('playing')
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
+
+  const discardSave = () => {
+    clearGame(saveId(lang))
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
 
   const newGame = useCallback(() => {
     const pool = getDict(lang).games.dictionary.fiveLetter.filter((w) => w.length === WORD_LEN)
@@ -113,6 +163,7 @@ export default function WordGuessGame() {
     setHintUsed(false)
     setHint(null)
     setHintLoading(false)
+    if (!pendingSaveRef.current) clearGame(saveId(lang))
   }, [lang])
 
   useEffect(() => {
@@ -162,12 +213,14 @@ export default function WordGuessGame() {
         setIsNewBest(true)
       }
       setPhase('won')
+      clearGame(saveId(lang))
     } else if (newGuesses.length >= MAX_GUESSES) {
       setStreak(0)
       saveNum(STREAK_KEY, 0)
       setPhase('lost')
+      clearGame(saveId(lang))
     }
-  }, [phase, current, dictSet, t, target, guesses, streak, hintUsed])
+  }, [phase, current, dictSet, t, target, guesses, streak, hintUsed, lang])
 
   const useHint = useCallback(() => {
     if (hintLoading || hint) return
@@ -184,7 +237,7 @@ export default function WordGuessGame() {
   }, [hintLoading, hint, lang, target, t])
 
   useEffect(() => {
-    if (phase !== 'playing') return
+    if (phase !== 'playing' || pendingSave) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Enter') submit()
       else if (e.key === 'Backspace') backspace()
@@ -195,7 +248,7 @@ export default function WordGuessGame() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [phase, submit, backspace, addLetter, keySet])
+  }, [phase, submit, backspace, addLetter, keySet, pendingSave])
 
   const handleSubmit = async (nickname: string) => {
     const name = nickname.trim()
@@ -265,6 +318,11 @@ export default function WordGuessGame() {
 
         <div className="relative mx-auto w-full max-w-[420px]">
           <GuessGrid guesses={guesses} states={states} current={current} errorRow={error !== null} />
+          <ResumePrompt
+            open={pendingSave !== null}
+            onResume={() => pendingSave && resumeSave(pendingSave)}
+            onNew={discardSave}
+          />
           {error && (
             <p className="mt-2 text-center text-sm font-medium text-red-500">{error}</p>
           )}
@@ -287,6 +345,12 @@ export default function WordGuessGame() {
               onBackspace={backspace}
             />
           </div>
+
+          <ResumePrompt
+            open={pendingSave !== null}
+            onResume={() => pendingSave && resumeSave(pendingSave)}
+            onNew={discardSave}
+          />
 
           {phase !== 'playing' && (
             <VictoryModal

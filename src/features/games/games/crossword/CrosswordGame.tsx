@@ -4,8 +4,10 @@ import { ArrowLeft, CheckCheck, ChevronLeft, ChevronRight, Dices, Lightbulb, Pau
 import { useTranslation } from '../../../../i18n'
 import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
 import { submitScore } from '../../services/leaderboardService'
+import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
+import ResumePrompt from '../../components/ResumePrompt'
 import CrosswordGrid from './CrosswordGrid'
 import ClueList from './ClueList'
 import VictoryModal from './VictoryModal'
@@ -14,7 +16,19 @@ import { buildPuzzle, cellsOf, type Built, type Clue } from './crossword'
 type Phase = 'playing' | 'won'
 
 const bestKey = (size: number) => `games-hub.best.crossword.${size}`
+const saveId = (lang: string) => `crossword.${lang}`
 const LETTER_RE = /[A-Za-zÀ-ÿĀ-ſЀ-ӿ]/u
+
+interface CrossSave {
+  built: Built
+  entries: string[]
+  activeCell: number
+  activeClueIdx: number
+  wrong: number[]
+  hints: number
+  elapsed: number
+  paused: boolean
+}
 
 interface RawPuzzle {
   grid: string[]
@@ -60,6 +74,10 @@ export default function CrosswordGame() {
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
+  const [pendingSave, setPendingSave] = useState<CrossSave | null>(() =>
+    loadGame<CrossSave>(saveId(lang)),
+  )
+  const pendingSaveRef = useRef(pendingSave !== null)
 
   const inputRef = useRef<HTMLInputElement>(null)
   const gridWrapRef = useRef<HTMLDivElement>(null)
@@ -111,7 +129,8 @@ export default function CrosswordGame() {
     setBest(loadBest(b.size))
     pausedRef.current = false
     setPaused(false)
-  }, [pack, puzzleIdx])
+    if (!pendingSaveRef.current) clearGame(saveId(lang))
+  }, [pack, puzzleIdx, lang])
 
   useEffect(() => {
     deal()
@@ -142,6 +161,44 @@ export default function CrosswordGame() {
     }
   }, [phase, elapsed])
 
+  useAutoSave(() => {
+    if (phase !== 'playing' || startRef.current === null || !built) return
+    const sec = pausedRef.current ? elapsed : (Date.now() - startRef.current) / 1000
+    saveGame<CrossSave>(saveId(lang), {
+      built,
+      entries,
+      activeCell,
+      activeClueIdx: activeClue ? built.all.indexOf(activeClue) : 0,
+      wrong: [...wrong],
+      hints,
+      elapsed: sec,
+      paused: pausedRef.current,
+    })
+  })
+
+  const resumeSave = (s: CrossSave) => {
+    setBuilt(s.built)
+    setEntries(s.entries)
+    setActiveClue(s.built.all[s.activeClueIdx] ?? s.built.across[0] ?? null)
+    setActiveCell(s.activeCell)
+    setWrong(new Set(s.wrong))
+    setHints(s.hints)
+    setElapsed(s.elapsed)
+    startRef.current = Date.now() - s.elapsed * 1000
+    pausedRef.current = s.paused
+    setPaused(s.paused)
+    setBest(loadBest(s.built.size))
+    setPhase('playing')
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
+
+  const discardSave = () => {
+    clearGame(saveId(lang))
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
+
   const focusInput = () => inputRef.current?.focus({ preventScroll: true })
   const focusCell = (idx: number) =>
     gridWrapRef.current?.querySelector<HTMLElement>(`[data-cell="${idx}"]`)?.focus({ preventScroll: true })
@@ -160,6 +217,7 @@ export default function CrosswordGame() {
       setIsNewBest(true)
     }
     setPhase('won')
+    clearGame(saveId(lang))
   }
 
   const slotsAt = (idx: number): Clue[] => {
@@ -312,7 +370,7 @@ export default function CrosswordGame() {
   }
 
   const check = () => {
-    if (!built || pausedRef.current) return
+    if (!built || pausedRef.current || pendingSave) return
     const bad = new Set<number>()
     built.all.forEach((cl) => {
       cellsOf(cl, built.size).forEach((i, p) => {
@@ -323,7 +381,7 @@ export default function CrosswordGame() {
   }
 
   const reveal = () => {
-    if (phase !== 'playing' || pausedRef.current || !activeClue || !built) return
+    if (phase !== 'playing' || pausedRef.current || pendingSave || !activeClue || !built) return
     const cells = cellsOf(activeClue, built.size)
     const pos = cells.indexOf(activeCell)
     const next = entries.slice()
@@ -514,6 +572,11 @@ export default function CrosswordGame() {
           </div>
 
           <PauseOverlay open={paused} onResume={togglePause} />
+          <ResumePrompt
+            open={pendingSave !== null}
+            onResume={() => pendingSave && resumeSave(pendingSave)}
+            onNew={discardSave}
+          />
 
           {phase === 'won' && (
             <VictoryModal
