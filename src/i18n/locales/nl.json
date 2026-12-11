@@ -208,6 +208,7 @@
       "highScores": "Ranglijst",
       "learning": "Leren",
       "learningOff": "Uit",
+      "voiceMissing": "Geen stem voor deze taal op dit apparaat — alleen tekst, geen geluid.",
       "wordsFound": "Geleerde woorden",
       "listen": "Uitspraak afspelen",
       "words": [

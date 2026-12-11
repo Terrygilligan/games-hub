@@ -208,6 +208,7 @@
       "highScores": "High scores",
       "learning": "Learning",
       "learningOff": "Off",
+      "voiceMissing": "No voice for this language on this device — text only, no sound.",
       "wordsFound": "Words learned",
       "listen": "Play pronunciation",
       "words": [

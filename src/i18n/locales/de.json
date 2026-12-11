@@ -208,6 +208,7 @@
       "highScores": "Bestenliste",
       "learning": "Lernen",
       "learningOff": "Aus",
+      "voiceMissing": "Keine Stimme für diese Sprache auf diesem Gerät — nur Text, kein Ton.",
       "wordsFound": "Gelernte Wörter",
       "listen": "Aussprache abspielen",
       "words": [

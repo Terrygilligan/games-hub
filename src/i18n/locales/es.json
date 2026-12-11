@@ -208,6 +208,7 @@
       "highScores": "Clasificación",
       "learning": "Aprendizaje",
       "learningOff": "Desactivado",
+      "voiceMissing": "Sin voz para este idioma en este dispositivo — solo texto, sin sonido.",
       "wordsFound": "Palabras aprendidas",
       "listen": "Escuchar pronunciación",
       "words": [

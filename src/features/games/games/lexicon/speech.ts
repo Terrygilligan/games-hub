@@ -14,15 +14,30 @@ if (ttsSupported) {
   window.speechSynthesis.onvoiceschanged = refreshVoices
 }
 
+const normLang = (s: string) => s.toLowerCase().replace('_', '-')
+
+const allVoices = () =>
+  cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices()
+
+// True once getVoices() has populated (async on some platforms). A false
+// result means "still loading or none", so callers shouldn't warn yet.
+export const voicesReady = () =>
+  ttsSupported && (cachedVoices.length > 0 || window.speechSynthesis.getVoices().length > 0)
+
+export const voiceFor = (lang: string): SpeechSynthesisVoice | undefined => {
+  if (!ttsSupported) return undefined
+  const target = normLang(lang)
+  return allVoices().find((v) => normLang(v.lang).startsWith(target))
+}
+
 export function speak(text: string, lang: string) {
   if (!ttsSupported) return
   window.speechSynthesis.cancel()
+  // Chrome can leave the queue stuck paused after cancel()
+  window.speechSynthesis.resume()
   const utter = new SpeechSynthesisUtterance(text)
   utter.lang = lang
-  const voices = cachedVoices.length
-    ? cachedVoices
-    : window.speechSynthesis.getVoices()
-  const voice = voices.find((v) => v.lang.toLowerCase().startsWith(lang))
+  const voice = voiceFor(lang)
   if (voice) utter.voice = voice
   window.speechSynthesis.speak(utter)
 }

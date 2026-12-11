@@ -208,6 +208,7 @@
       "highScores": "Classement",
       "learning": "Apprentissage",
       "learningOff": "Désactivé",
+      "voiceMissing": "Aucune voix pour cette langue sur cet appareil — texte seul, pas de son.",
       "wordsFound": "Mots appris",
       "listen": "Écouter la prononciation",
       "words": [

@@ -14,7 +14,7 @@ import type { MemoryCard } from './CardGrid'
 import FoundPairs from './FoundPairs'
 import ScoreBoard from './ScoreBoard'
 import VictoryModal from './VictoryModal'
-import { speak, speakWhenIdle } from '../lexicon/speech'
+import { speak, speakWhenIdle, ttsSupported, voiceFor, voicesReady } from '../lexicon/speech'
 
 const MODES = {
   classic: { cols: 4, pairs: 8 },
@@ -125,25 +125,31 @@ export default function MemoryGame() {
   const cols = MODES[mode].cols
   const learnLang = learn !== null && learn !== lang ? learn : null
 
+  // False only when voices have loaded AND none matches the learn lang —
+  // hides the hint while getVoices() is still async-populating.
+  const [voiceMissing, setVoiceMissing] = useState(false)
+  useEffect(() => {
+    if (!learnLang || !ttsSupported) {
+      setVoiceMissing(!ttsSupported && learnLang !== null)
+      return
+    }
+    const check = () => setVoiceMissing(voicesReady() && !voiceFor(learnLang))
+    check()
+    window.speechSynthesis.addEventListener('voiceschanged', check)
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', check)
+  }, [learnLang])
+
   const dealCards = useCallback(
     (m: Mode): MemoryCard[] => {
       const words = getDict(lang).games.memory.words.filter((p) => p.length >= 2)
-      const picked = shuffle(words).slice(0, MODES[m].pairs)
-      if (learnLang) {
-        const nativeFlat = words.flat()
-        const targetFlat = getDict(learnLang).games.memory.words.flat()
-        const picks = shuffle([...nativeFlat.keys()]).slice(0, MODES[m].pairs)
-        return shuffle(
-          picks.flatMap((wi, pairId) => [
-            { id: pairId * 2, pairId, word: nativeFlat[wi], partner: targetFlat[wi] ?? nativeFlat[wi], up: false, matched: false },
-            { id: pairId * 2 + 1, pairId, word: targetFlat[wi] ?? nativeFlat[wi], partner: nativeFlat[wi], target: true, up: false, matched: false },
-          ]),
-        )
-      }
+      const targetWords = learnLang
+        ? getDict(learnLang).games.memory.words.filter((p) => p.length >= 2)
+        : null
+      const picks = shuffle([...words.keys()]).slice(0, MODES[m].pairs)
       return shuffle(
-        picked.flatMap((pair, pairId) => [
-          { id: pairId * 2, pairId, word: pair[0], up: false, matched: false },
-          { id: pairId * 2 + 1, pairId, word: pair[1], up: false, matched: false },
+        picks.flatMap((wi, pairId) => [
+          { id: pairId * 2, pairId, word: words[wi]![0], partner: targetWords?.[wi]?.[0], up: false, matched: false },
+          { id: pairId * 2 + 1, pairId, word: words[wi]![1], partner: targetWords?.[wi]?.[1], up: false, matched: false },
         ]),
       )
     },
@@ -285,7 +291,7 @@ export default function MemoryGame() {
     if (!target || target.up || target.matched) return
     const next = cards.map((c) => (c.id === id ? { ...c, up: true } : c))
     setCards(next)
-    if (learnLang && target.target) speak(target.word, learnLang)
+    if (learnLang && target.partner) speak(target.partner, learnLang)
     const open = next.filter((c) => c.up && !c.matched)
     if (open.length < 2) return
 
@@ -295,7 +301,10 @@ export default function MemoryGame() {
     const round = roundRef.current
 
     if (a.pairId === b.pairId) {
-      if (learnLang) speakWhenIdle((a.target ? a : b).word, learnLang)
+      if (learnLang) {
+        if (a.partner) speakWhenIdle(a.partner, learnLang)
+        if (b.partner) speakWhenIdle(b.partner, learnLang)
+      }
       const newCombo = combo + 1
       setCombo(newCombo)
       maxComboRef.current = Math.max(maxComboRef.current, newCombo)
@@ -327,20 +336,11 @@ export default function MemoryGame() {
     }
   }
 
-  const foundRows = (() => {
-    if (!learnLang) return []
-    const byPair = new Map<number, MemoryCard[]>()
-    for (const c of cards) {
-      if (c.matched) byPair.set(c.pairId, [...(byPair.get(c.pairId) ?? []), c])
-    }
-    return [...byPair.entries()]
-      .sort((a, b) => a[0] - b[0])
-      .flatMap(([, cs]) => {
-        if (cs.length < 2) return []
-        const [a, b] = [cs[0], cs[1]] as const
-        return [a.target ? { target: a.word, native: b.word } : { target: b.word, native: a.word }]
-      })
-  })()
+  const foundRows = learnLang
+    ? cards
+        .filter((c) => c.matched && c.partner)
+        .map((c) => ({ target: c.partner!, native: c.word }))
+    : []
 
   const handleSubmit = async (nickname: string) => {
     const name = nickname.trim()
@@ -399,30 +399,37 @@ export default function MemoryGame() {
           best={best}
         />
 
-        <div className="mt-3 flex items-center justify-end gap-2 text-xs">
-          <label
-            htmlFor="memory-learn"
-            className="font-medium text-slate-500 dark:text-slate-400"
-          >
-            {t('games.memory.learning')}
-          </label>
-          <select
-            id="memory-learn"
-            value={learnLang ?? ''}
-            onChange={(e) => pickLearn(e.target.value === '' ? null : (e.target.value as Lang))}
-            className="h-8 rounded-lg border border-slate-300 bg-white px-1.5 font-semibold text-slate-700 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
-          >
-            <option value="">{t('games.memory.learningOff')}</option>
-            {LANGS.filter((l) => l !== lang).map((l) => (
-              <option key={l} value={l}>
-                {langLabel(l)}
-              </option>
-            ))}
-          </select>
+        <div className="mt-3 flex flex-col items-end gap-1 text-xs">
+          <div className="flex items-center gap-2">
+            <label
+              htmlFor="memory-learn"
+              className="font-medium text-slate-500 dark:text-slate-400"
+            >
+              {t('games.memory.learning')}
+            </label>
+            <select
+              id="memory-learn"
+              value={learnLang ?? ''}
+              onChange={(e) => pickLearn(e.target.value === '' ? null : (e.target.value as Lang))}
+              className="h-8 rounded-lg border border-slate-300 bg-white px-1.5 font-semibold text-slate-700 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <option value="">{t('games.memory.learningOff')}</option>
+              {LANGS.filter((l) => l !== lang).map((l) => (
+                <option key={l} value={l}>
+                  {langLabel(l)}
+                </option>
+              ))}
+            </select>
+          </div>
+          {voiceMissing && (
+            <p role="status" className="text-right text-amber-600 dark:text-amber-400">
+              {t('games.memory.voiceMissing')}
+            </p>
+          )}
         </div>
 
         <div className="relative mx-auto mt-4 w-full max-w-[480px]">
-          <CardGrid cards={cards} cols={cols} onFlip={flip} learnLang={learnLang} />
+          <CardGrid cards={cards} cols={cols} onFlip={flip} />
 
           {phase === 'ready' && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-2xl bg-slate-950/70 p-4 text-center backdrop-blur-sm">
