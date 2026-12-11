@@ -125,18 +125,25 @@ export default function MemoryGame() {
   const cols = MODES[mode].cols
   const learnLang = learn !== null && learn !== lang ? learn : null
 
-  // False only when voices have loaded AND none matches the learn lang —
-  // hides the hint while getVoices() is still async-populating.
+  // Hint when TTS can't work: no speech engine (Android WebView), an engine
+  // with zero voices after a grace period (WebView2/DDG), or no voice matching
+  // the learn lang. `voiceschanged` re-checks so a late-arriving list clears it.
   const [voiceMissing, setVoiceMissing] = useState(false)
   useEffect(() => {
     if (!learnLang || !ttsSupported) {
-      setVoiceMissing(!ttsSupported && learnLang !== null)
+      setVoiceMissing(learnLang !== null && !ttsSupported)
       return
     }
     const check = () => setVoiceMissing(voicesReady() && !voiceFor(learnLang))
     check()
+    const timer = window.setTimeout(() => {
+      setVoiceMissing(!voicesReady() || !voiceFor(learnLang))
+    }, 1500)
     window.speechSynthesis.addEventListener('voiceschanged', check)
-    return () => window.speechSynthesis.removeEventListener('voiceschanged', check)
+    return () => {
+      window.clearTimeout(timer)
+      window.speechSynthesis.removeEventListener('voiceschanged', check)
+    }
   }, [learnLang])
 
   const dealCards = useCallback(
