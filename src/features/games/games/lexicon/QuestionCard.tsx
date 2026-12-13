@@ -7,6 +7,7 @@ interface QuestionCardProps {
   reveal: boolean
   picked: number | null
   ttsOn: boolean
+  underlay?: string | null
   onPick: (idx: number) => void
   onSpeakWord: () => void
 }
@@ -16,24 +17,30 @@ export default function QuestionCard({
   reveal,
   picked,
   ttsOn,
+  underlay,
   onPick,
   onSpeakWord,
 }: QuestionCardProps) {
   const { t } = useTranslation()
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-2xl font-bold tracking-tight">{question.word}</h2>
-        {ttsOn && (
-          <button
-            type="button"
-            onClick={onSpeakWord}
-            aria-label={t('games.lexicon.speak')}
-            title={t('games.lexicon.speak')}
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
-          >
-            <Volume2 size={18} />
-          </button>
+      <div className="flex flex-col items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 px-4 py-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center gap-2">
+          <h2 className="text-2xl font-bold tracking-tight">{question.word}</h2>
+          {ttsOn && (
+            <button
+              type="button"
+              onClick={onSpeakWord}
+              aria-label={t('games.lexicon.speak')}
+              title={t('games.lexicon.speak')}
+              className="flex h-9 w-9 items-center justify-center rounded-lg text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
+            >
+              <Volume2 size={18} />
+            </button>
+          )}
+        </div>
+        {underlay && (
+          <p className="mt-1 text-sm font-medium text-sky-700 dark:text-sky-300">{underlay}</p>
         )}
       </div>
 

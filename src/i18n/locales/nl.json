@@ -187,6 +187,13 @@
       "submitting": "Indienen…",
       "highScores": "Ranglijst"
     },
+    "learn": {
+      "label": "Leren",
+      "off": "Uit",
+      "voiceMissing": "Geen stem voor deze taal op dit apparaat — alleen tekst, geen geluid.",
+      "speak": "Zeg hardop",
+      "next": "Volgend woord"
+    },
     "memory": {
       "moves": "Zetten",
       "time": "Tijd",

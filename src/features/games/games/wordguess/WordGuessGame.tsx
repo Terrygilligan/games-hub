@@ -14,6 +14,7 @@ import Keyboard from './Keyboard'
 import VictoryModal from './VictoryModal'
 import RulesModal from './RulesModal'
 import { fetchHint } from './hintService'
+import { lookup, useLearnLang } from '../../services/learning'
 
 type Phase = 'playing' | 'won' | 'lost'
 
@@ -108,6 +109,9 @@ export default function WordGuessGame() {
   const [hintUsed, setHintUsed] = useState(false)
   const [hint, setHint] = useState<string | null>(null)
   const [hintLoading, setHintLoading] = useState(false)
+  const [learn] = useLearnLang()
+  const learnLang = learn !== null && learn !== lang ? learn : null
+  const [reveal, setReveal] = useState<{ from: string; to: string } | null>(null)
   const [pendingSave, setPendingSave] = useState<WordGuessSave | null>(() =>
     loadGame<WordGuessSave>(saveId(lang)),
   )
@@ -250,6 +254,19 @@ export default function WordGuessGame() {
     return () => window.removeEventListener('keydown', onKey)
   }, [phase, submit, backspace, addLetter, keySet, pendingSave])
 
+  // Post-game vocab reveal: target word's learn-lang translation on corpus hit.
+  useEffect(() => {
+    setReveal(null)
+    if (phase === 'playing' || !learnLang || !target) return
+    let live = true
+    void lookup(target, lang, learnLang).then((r) => {
+      if (live && r) setReveal({ from: r.from, to: r.to })
+    })
+    return () => {
+      live = false
+    }
+  }, [phase, target, lang, learnLang])
+
   const handleSubmit = async (nickname: string) => {
     const name = nickname.trim()
     if (!name || submitting) return
@@ -360,6 +377,8 @@ export default function WordGuessGame() {
               isNewBest={isNewBest}
               submitting={submitting}
               submitted={submitted}
+              reveal={reveal}
+              revealLang={learnLang}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={newGame}

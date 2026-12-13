@@ -7,6 +7,7 @@ import { getNickname, getPlayerId, setNickname } from '../../services/playerIden
 import { submitScore } from '../../services/leaderboardService'
 import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
+import LearnSelect from '../../components/LearnSelect'
 import PauseOverlay from '../../components/PauseOverlay'
 import ResumePrompt from '../../components/ResumePrompt'
 import CardGrid from './CardGrid'
@@ -14,7 +15,8 @@ import type { MemoryCard } from './CardGrid'
 import FoundPairs from './FoundPairs'
 import ScoreBoard from './ScoreBoard'
 import VictoryModal from './VictoryModal'
-import { speak, speakWhenIdle, ttsSupported, voiceFor, voicesReady } from '../lexicon/speech'
+import { speak, speakWhenIdle } from '../lexicon/speech'
+import { useLearnLang } from '../../services/learning'
 
 const MODES = {
   classic: { cols: 4, pairs: 8 },
@@ -29,18 +31,6 @@ const WIN_DELAY_MS = 600
 
 const bestKey = (mode: Mode) => `games-hub.best.memory.${mode}`
 const saveId = (mode: Mode) => `memory.${mode}`
-const LEARN_KEY = 'games-hub.memory.learn'
-
-const loadLearn = (): Lang | null => {
-  try {
-    const v = localStorage.getItem(LEARN_KEY)
-    return (LANGS as string[]).includes(v ?? '') ? (v as Lang) : null
-  } catch {
-    return null
-  }
-}
-
-const langLabel = (l: Lang) => (l === 'en' ? 'EN-GB' : l.toUpperCase())
 
 interface MemorySave {
   mode: Mode
@@ -91,7 +81,7 @@ export default function MemoryGame() {
   const { lang, t } = useTranslation()
 
   const [mode, setMode] = useState<Mode>('classic')
-  const [learn, setLearn] = useState<Lang | null>(loadLearn)
+  const [learn, setLearn] = useLearnLang()
   const [phase, setPhase] = useState<Phase>('ready')
   const [cards, setCards] = useState<MemoryCard[]>([])
   const [moves, setMoves] = useState(0)
@@ -124,27 +114,6 @@ export default function MemoryGame() {
   const pairCount = MODES[mode].pairs
   const cols = MODES[mode].cols
   const learnLang = learn !== null && learn !== lang ? learn : null
-
-  // Hint when TTS can't work: no speech engine (Android WebView), an engine
-  // with zero voices after a grace period (WebView2/DDG), or no voice matching
-  // the learn lang. `voiceschanged` re-checks so a late-arriving list clears it.
-  const [voiceMissing, setVoiceMissing] = useState(false)
-  useEffect(() => {
-    if (!learnLang || !ttsSupported) {
-      setVoiceMissing(learnLang !== null && !ttsSupported)
-      return
-    }
-    const check = () => setVoiceMissing(voicesReady() && !voiceFor(learnLang))
-    check()
-    const timer = window.setTimeout(() => {
-      setVoiceMissing(!voicesReady() || !voiceFor(learnLang))
-    }, 1500)
-    window.speechSynthesis.addEventListener('voiceschanged', check)
-    return () => {
-      window.clearTimeout(timer)
-      window.speechSynthesis.removeEventListener('voiceschanged', check)
-    }
-  }, [learnLang])
 
   const dealCards = useCallback(
     (m: Mode): MemoryCard[] => {
@@ -238,12 +207,6 @@ export default function MemoryGame() {
 
   const pickLearn = (l: Lang | null) => {
     setLearn(l)
-    try {
-      if (l) localStorage.setItem(LEARN_KEY, l)
-      else localStorage.removeItem(LEARN_KEY)
-    } catch {
-      // storage unavailable
-    }
     setPhase('ready')
     setBest(loadBest(mode))
   }
@@ -407,32 +370,15 @@ export default function MemoryGame() {
         />
 
         <div className="mt-3 flex flex-col items-end gap-1 text-xs">
-          <div className="flex items-center gap-2">
-            <label
-              htmlFor="memory-learn"
-              className="font-medium text-slate-500 dark:text-slate-400"
-            >
-              {t('games.memory.learning')}
-            </label>
-            <select
-              id="memory-learn"
-              value={learnLang ?? ''}
-              onChange={(e) => pickLearn(e.target.value === '' ? null : (e.target.value as Lang))}
-              className="h-8 rounded-lg border border-slate-300 bg-white px-1.5 font-semibold text-slate-700 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
-            >
-              <option value="">{t('games.memory.learningOff')}</option>
-              {LANGS.filter((l) => l !== lang).map((l) => (
-                <option key={l} value={l}>
-                  {langLabel(l)}
-                </option>
-              ))}
-            </select>
-          </div>
-          {voiceMissing && (
-            <p role="status" className="text-right text-amber-600 dark:text-amber-400">
-              {t('games.memory.voiceMissing')}
-            </p>
-          )}
+          <LearnSelect
+            id="memory-learn"
+            learn={learnLang}
+            options={LANGS.filter((l) => l !== lang)}
+            onChange={pickLearn}
+            labelKey="games.memory.learning"
+            offKey="games.memory.learningOff"
+            hintKey="games.memory.voiceMissing"
+          />
         </div>
 
         <div className="relative mx-auto mt-4 w-full max-w-[480px]">

@@ -187,6 +187,13 @@
       "submitting": "Envoi…",
       "highScores": "Classement"
     },
+    "learn": {
+      "label": "Apprentissage",
+      "off": "Désactivé",
+      "voiceMissing": "Aucune voix pour cette langue sur cet appareil — texte seul, pas de son.",
+      "speak": "Écouter",
+      "next": "Mot suivant"
+    },
     "memory": {
       "moves": "Coups",
       "time": "Temps",

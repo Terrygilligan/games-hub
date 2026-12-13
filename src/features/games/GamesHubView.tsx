@@ -5,6 +5,7 @@ import { GAME_REGISTRY } from './games'
 import { useTranslation } from '../../i18n'
 import GameCard from './components/GameCard'
 import LeaderboardModal from './components/LeaderboardModal'
+import LearnChip from './components/LearnChip'
 import WhatsNewBanner from './components/WhatsNewBanner'
 import { useFavorites } from './favorites'
 
@@ -37,6 +38,8 @@ export default function GamesHubView() {
           {t('games.hub.tagline')}
         </p>
       </div>
+
+      <LearnChip />
 
       <WhatsNewBanner />
 

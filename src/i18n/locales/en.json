@@ -187,6 +187,13 @@
       "submitting": "Submitting…",
       "highScores": "High scores"
     },
+    "learn": {
+      "label": "Learn",
+      "off": "Off",
+      "voiceMissing": "No voice for this language on this device — text only, no sound.",
+      "speak": "Say it aloud",
+      "next": "Next word"
+    },
     "memory": {
       "moves": "Moves",
       "time": "Time",

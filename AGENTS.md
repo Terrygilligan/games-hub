@@ -20,3 +20,4 @@ Start here every session. Read `HANDOVER.md` first — it is the canonical chang
 - Build gate: `npm run build` (tsc + vite). Install: `npm install --legacy-peer-deps`.
 - Shared Firestore: never delete farmfresh blocks in `firestore.rules`; never deploy `firestore:indexes` (see `.agents/rules.md`).
 - i18n: 7 locales in `src/i18n/locales/*.json` (`en` = British, `en-us` = American), `Dict` type enforces key parity — new UI text goes in all 7 (en-us usually just copies en).
+- `src/i18n/vocab/pairs.json` is a GENERATED artifact from shared-i18n (`node pipeline/vocab-pairs.cjs` there) — never hand-edit; regenerated + committed on each corpus update. Learn surfaces read it via `services/learning.ts`.

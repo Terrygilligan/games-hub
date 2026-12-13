@@ -187,6 +187,13 @@
       "submitting": "Wird eingereicht…",
       "highScores": "Bestenliste"
     },
+    "learn": {
+      "label": "Lernen",
+      "off": "Aus",
+      "voiceMissing": "Keine Stimme für diese Sprache auf diesem Gerät — nur Text, kein Ton.",
+      "speak": "Vorlesen",
+      "next": "Nächstes Wort"
+    },
     "memory": {
       "moves": "Züge",
       "time": "Zeit",

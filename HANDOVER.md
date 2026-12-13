@@ -126,3 +126,27 @@ Session plans for this project live in plans/ (moved from .devin/plans 2026-11-0
 2026-12-11 (4th): **Memory Match "Learning mode" — bilingual cards + TTS (v2).** Tester use-case: NL speaker learning Bulgarian. New always-visible "Learning" select between ScoreBoard and the grid (Off + 6 locales ≠ UI lang, persisted `games-hub.memory.learn`, change → back to ready). When set, the game stays the classic association match (sun↔moon in UI language) but every card face shows the word **plus the target-language translation underneath** (`MemoryCard.partner`) — flip "huis" → `huis / къща` + TTS speaks къща. Uses the positionally-aligned `games.memory.words` lists across 7 locales (verified semantically aligned) — zero new data. TTS via `lexicon/speech.ts`: `speak()` the partner on flip, `speakWhenIdle()` both partners on match — exempt from `games-hub.muted`. `FoundPairs.tsx` strip under the board lists each matched card `target — native` with Volume2 replay. `MemorySave.learn` persists mode through save/resume. Same `memory.<mode>` boards/best keys. i18n `games.memory.{learning,learningOff,wordsFound,listen}` ×7. Card partner text uses visual-only truncation (`truncate`) per Modern Web Guidance — full word stays in DOM + found strip. v2 rework replaced the first cut (mixed-language translation pairs — tester feedback: "don't like the mix of words"). TTS robustness pass (same day, tester reported silence): `speak()` now calls `speechSynthesis.resume()` after `cancel()` (Chrome can leave the queue stuck), voice matching normalized (`en-us`↔`en_US`), and Memory shows an amber "No voice for this language on this device" hint when `voiceFor(learnLang)` finds no installed voice after `voiceschanged` — distinguishes missing-OS-voice (silence, esp. Cyrillic on a device without a bg voice) from a code bug. DDG-browser follow-up (same day): DuckDuckGo mobile = Android WebView (no `speechSynthesis` — hint covers it), DDG desktop = WebView2 which exposes the API but often returns an empty voice list — added a 1.5 s grace timer so zero-voices-forever also raises the hint; `voiceschanged` self-corrects late arrivals. TTS degrades to text-only there — no fix possible client-side. Build clean, deployed hosting:games-hub.
 
 2026-12-11 (5th): **Crossword clue dropdown in the banner.** The active-clue banner's center button now opens a non-modal dropdown (was `toggleDir`) showing the full `ClueList` (Across + Down) overlaid on the grid — no more scrolling below the board to browse clues. `aria-expanded`/`aria-haspopup="dialog"`/`aria-controls`, ChevronDown rotates; light-dismiss via document `pointerdown` + Escape (MWG fallback pattern — plain panel, not `<dialog>`); scrolls the active clue (`data-active` attr added to ClueList rows) into view on open; max-h-55vh scrollable. Picking a clue selects + focuses input + closes; tapping the already-active clue toggles direction (preserves the lost touch affordance — Space/Enter on grid also still toggles). Panel closes on new deal. i18n `games.crossword.clues` ×7. The below-grid ClueList is unchanged. Build clean (CrosswordGame 17.7 kB), deployed hosting:games-hub. Follow-up flag: word list is still 24 pairs/locale — a later pass can expand the aligned lists to ~120/locale via generation script (indices must stay aligned).
+
+2026-12-13: **Passive vocab layer — "learn without trying" (phase 1, en→bg + nl→bg).**
+Tester goal: absorb a new language through play, not study. Corpus comes from shared-i18n:
+3,359 curated seed words → eTranslation fills → `src/i18n/vocab/pairs.json` (~152 KB lazy
+chunk, generated — DO NOT EDIT; `_generated` marker; concept shape `{enUs?, bg, nl, reviewed[]}`
+keyed by en-GB word). Regenerate via `node pipeline/vocab-pairs.cjs` in C:\SaaS-projects\shared-i18n.
+New `services/learning.ts`: `useLearnLang()` shared pref `games-hub.learn` (migrates
+`games-hub.memory.learn`), lazy `loadPairs()`, accent/case-insensitive `lookup(word, from, to)`,
+seeded-shuffle `currentPair`/`advanceCursor` rotation (cursor `games-hub.learn.cursor`, per-user
+seed `games-hub.learn.seed`), `learnLangsFor` auto-filters learn targets to corpus coverage.
+Extracted `components/LearnSelect.tsx` — label+select+voiceMissing hint lifted from MemoryGame
+(now parameterized by i18n keys; Memory passes its `games.memory.*` keys, hub uses `games.learn.*`).
+Surfaces: **LearnChip** on the hub home (slim strip: LearnSelect + rotating `word → translation`
+tap-to-advance + Volume2 replay — new pair each visit, the core passive surface); **word-guess**
+end modal shows `target → translation` + speaker on corpus hits (VictoryModal `reveal`/`revealLang`
+props, silent on miss); **Lexicon Blitz** question card gets a sky underlay under the word on
+corpus hit + speaks the translation on reveal (gated by the game's sound toggle); **Memory**
+migrated to the shared pref (its 24-pair dicts unchanged — still works for all 7 langs).
+Corpus v1 coverage: bg 100%, nl 100% (3,359/3,359);
+de/es/fr collected but excluded from the export this round (en-bg + nl-bg scope).
+MT noise ships in unreviewed entries (`dog`→dog, `boast`→гладък) — tester CSV review loop
+in shared-i18n (`reviews/vocab-seed-{bg,nl}.csv` → `vocab-fix`) marks `reviewed`; surfaces
+can filter later. i18n `games.learn.{label,off,voiceMissing,speak,next}` ×7. Build clean
+(tsc+vite, pairs lazy chunk), deployed hosting:games-hub.

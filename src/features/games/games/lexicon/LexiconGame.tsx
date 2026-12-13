@@ -9,6 +9,7 @@ import QuestionCard from './QuestionCard'
 import RoundHUD from './RoundHUD'
 import RoundOverModal from './RoundOverModal'
 import { speak, speakWhenIdle, stopSpeaking, ttsSupported } from './speech'
+import { lookup, useLearnLang } from '../../services/learning'
 
 export interface LexiconQuestion {
   word: string
@@ -85,6 +86,9 @@ export default function LexiconGame() {
   const [submitting, setSubmitting] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [learn] = useLearnLang()
+  const learnLang = learn !== null && learn !== lang ? learn : null
+  const [underlay, setUnderlay] = useState<string | null>(null)
 
   const shownAtRef = useRef(0)
   const scoreRef = useRef(0)
@@ -151,6 +155,7 @@ export default function LexiconGame() {
         setStreak(0)
       }
       setPicked(idx)
+      if (underlay && soundOn && learnLang) speakWhenIdle(underlay, learnLang)
       const round = roundRef.current
       const lastQ = qIdx === questions.length - 1
       window.setTimeout(() => {
@@ -164,8 +169,22 @@ export default function LexiconGame() {
         }
       }, FEEDBACK_MS)
     },
-    [finish, lang, phase, picked, qIdx, questions, soundOn, streak],
+    [finish, lang, learnLang, phase, picked, qIdx, questions, soundOn, streak, underlay],
   )
+
+  // Learn underlay: the question word's learn-lang translation (corpus hit only).
+  useEffect(() => {
+    setUnderlay(null)
+    const q = questions[qIdx]
+    if (phase !== 'playing' || !q || !learnLang) return
+    let live = true
+    void lookup(q.word, lang, learnLang).then((r) => {
+      if (live && r) setUnderlay(r.to)
+    })
+    return () => {
+      live = false
+    }
+  }, [phase, qIdx, questions, lang, learnLang])
 
   // Auto-speak the word when a new question appears (sound on, TTS available).
   // Deferred via speakWhenIdle so a still-playing spoken answer isn't cut off.
@@ -251,6 +270,7 @@ export default function LexiconGame() {
               reveal={picked !== null}
               picked={picked}
               ttsOn={ttsSupported && soundOn}
+              underlay={underlay}
               onPick={pick}
               onSpeakWord={() => speak(question.word, lang)}
             />

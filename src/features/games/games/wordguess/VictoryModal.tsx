@@ -1,6 +1,8 @@
-import { Play, Trophy } from 'lucide-react'
+import { Play, Trophy, Volume2 } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
+import type { Lang } from '../../../../i18n'
 import NicknameGate from '../../components/NicknameGate'
+import { speak } from '../lexicon/speech'
 
 interface VictoryModalProps {
   score: number
@@ -9,6 +11,8 @@ interface VictoryModalProps {
   isNewBest: boolean
   submitting: boolean
   submitted: boolean
+  reveal?: { from: string; to: string } | null
+  revealLang?: Lang | null
   defaultNickname: string
   onSubmit: (nickname: string) => void
   onPlayAgain: () => void
@@ -22,6 +26,8 @@ export default function VictoryModal({
   isNewBest,
   submitting,
   submitted,
+  reveal,
+  revealLang,
   defaultNickname,
   onSubmit,
   onPlayAgain,
@@ -47,6 +53,21 @@ export default function VictoryModal({
         )}
         {isNewBest && win && (
           <p className="text-sm font-semibold text-amber-400">{t('games.wordguess.newBest')}</p>
+        )}
+        {reveal && revealLang && (
+          <p className="flex items-center justify-center gap-2 text-sm text-slate-300">
+            {reveal.from} <span className="text-slate-500">→</span>{' '}
+            <span className="font-semibold text-sky-300">{reveal.to}</span>
+            <button
+              type="button"
+              onClick={() => speak(reveal.to, revealLang)}
+              aria-label={t('games.learn.speak')}
+              title={t('games.learn.speak')}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-sky-400 transition hover:bg-sky-500/10"
+            >
+              <Volume2 size={15} />
+            </button>
+          </p>
         )}
 
         {win && !submitted && (
