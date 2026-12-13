@@ -1,0 +1,74 @@
+{
+  "_generated": "shared-i18n pipeline/vocab-pairs.cjs — 2026-12-13 — DO NOT EDIT downstream",
+  "pairs": {
+    "also": {
+      "bg": "също",
+      "nl": "ook"
+    },
+    "although": {
+      "bg": "въпреки че",
+      "nl": "hoewel"
+    },
+    "and": {
+      "bg": "и",
+      "nl": "en"
+    },
+    "as": {
+      "bg": "като",
+      "nl": "als"
+    },
+    "because": {
+      "bg": "защото",
+      "nl": "omdat"
+    },
+    "but": {
+      "bg": "но",
+      "nl": "maar"
+    },
+    "either": {
+      "bg": "или",
+      "nl": "hetzij"
+    },
+    "however": {
+      "bg": "въпреки това",
+      "nl": "echter"
+    },
+    "if": {
+      "bg": "ако",
+      "nl": "als"
+    },
+    "neither": {
+      "bg": "нито",
+      "nl": "noch"
+    },
+    "or": {
+      "bg": "или",
+      "de": "oder",
+      "es": "or",
+      "fr": "ou",
+      "nl": "of",
+      "ro": "sau"
+    },
+    "so": {
+      "bg": "така",
+      "nl": "dus"
+    },
+    "than": {
+      "bg": "от",
+      "nl": "dan"
+    },
+    "therefore": {
+      "bg": "следователно",
+      "nl": "daarom"
+    },
+    "when": {
+      "bg": "кога",
+      "nl": "wanneer"
+    },
+    "while": {
+      "bg": "докато",
+      "es": "mientras",
+      "nl": "terwijl"
+    }
+  }
+}

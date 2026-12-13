@@ -1,0 +1,88 @@
+{
+  "_generated": "shared-i18n pipeline/vocab-pairs.cjs — 2026-12-13 — DO NOT EDIT downstream",
+  "pairs": {
+    "I don't speak Bulgarian": {
+      "bg": "Не говоря български",
+      "nl": "Ik spreek geen Bulgaars"
+    },
+    "I don't understand": {
+      "bg": "Не разбирам",
+      "nl": "Ik begrijp het niet"
+    },
+    "I speak a little Bulgarian": {
+      "bg": "Говоря малко български",
+      "nl": "Ik spreek een beetje Bulgaars"
+    },
+    "can you repeat that": {
+      "bg": "можете ли да повторите това",
+      "nl": "Kun je dat herhalen?"
+    },
+    "do you speak English": {
+      "bg": "Говорите ли английски",
+      "nl": "Spreek je Engels"
+    },
+    "excuse me": {
+      "bg": "извинете ме",
+      "nl": "excuseer mij"
+    },
+    "no": {
+      "bg": "не",
+      "nl": "nee"
+    },
+    "no problem": {
+      "bg": "няма проблем",
+      "nl": "geen probleem"
+    },
+    "of course": {
+      "bg": "разбира се",
+      "nl": "natuurlijk",
+      "reviewed": [
+        "bg"
+      ]
+    },
+    "okay": {
+      "bg": "добре",
+      "nl": "oke"
+    },
+    "please": {
+      "bg": "моля",
+      "es": "porfavor",
+      "fr": "svp",
+      "nl": "aub"
+    },
+    "slowly, please": {
+      "bg": "бавно, моля",
+      "nl": "langzaam, alstublieft"
+    },
+    "sorry": {
+      "bg": "извинявай",
+      "es": "disculpen",
+      "nl": "sorry"
+    },
+    "thank you": {
+      "bg": "благодаря ви",
+      "nl": "dank u"
+    },
+    "thank you very much": {
+      "bg": "много ви благодаря",
+      "nl": "heel erg bedankt"
+    },
+    "what does this mean": {
+      "bg": "какво означава това",
+      "nl": "wat betekent dit"
+    },
+    "yes": {
+      "bg": "да",
+      "es": "sí",
+      "nl": "ja"
+    },
+    "you're welcome": {
+      "bg": "моля",
+      "nl": "graag gedaan",
+      "reviewed": [
+        "nl",
+        "bg"
+      ]
+    }
+  }
+}

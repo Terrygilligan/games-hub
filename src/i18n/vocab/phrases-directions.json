@@ -1,0 +1,89 @@
+{
+  "_generated": "shared-i18n pipeline/vocab-pairs.cjs — 2026-12-13 — DO NOT EDIT downstream",
+  "pairs": {
+    "I'm lost": {
+      "bg": "Изгубен съм.",
+      "nl": "Ik ben verdwaald"
+    },
+    "a ticket, please": {
+      "bg": "Билет, моля",
+      "nl": "een ticket, alstublieft"
+    },
+    "airport": {
+      "bg": "летище",
+      "nl": "luchthaven"
+    },
+    "bus stop": {
+      "bg": "автобусна спирка",
+      "nl": "bushalte"
+    },
+    "city centre": {
+      "bg": "центъра на града",
+      "nl": "centrum van de stad"
+    },
+    "far": {
+      "bg": "далеч",
+      "de": "weit",
+      "es": "lejos",
+      "fr": "loin",
+      "nl": "ver"
+    },
+    "here": {
+      "bg": "тук",
+      "es": "aquí",
+      "fr": "ici",
+      "nl": "hier"
+    },
+    "how do I get to the centre": {
+      "bg": "Как да стигна до центъра",
+      "nl": "Hoe kom ik in het centrum"
+    },
+    "is it far from here": {
+      "bg": "Далеч ли е от тук",
+      "nl": "Is het ver van hier"
+    },
+    "left": {
+      "bg": "наляво",
+      "es": "izquierda",
+      "fr": "gauche",
+      "nl": "links",
+      "reviewed": [
+        "nl",
+        "bg"
+      ]
+    },
+    "near": {
+      "bg": "близко",
+      "es": "cerca",
+      "fr": "proche",
+      "nl": "in de buurt"
+    },
+    "right": {
+      "bg": "дясно",
+      "es": "derecho",
+      "fr": "droit",
+      "nl": "rechts"
+    },
+    "straight ahead": {
+      "bg": "право напред",
+      "nl": "rechtdoor"
+    },
+    "there": {
+      "bg": "там",
+      "es": "allí",
+      "nl": "daar"
+    },
+    "train station": {
+      "bg": "жп гара",
+      "nl": "treinstation"
+    },
+    "where is the station": {
+      "bg": "Къде е гарата",
+      "nl": "Waar is het station"
+    },
+    "where is the toilet": {
+      "bg": "Къде е тоалетната",
+      "nl": "Waar is het toilet"
+    }
+  }
+}

@@ -169,7 +169,8 @@
       "connect-four": { "name": "Vier gewinnt", "description": "Wirf Steine ein und verbinde vier, bevor es der Computer tut." },
       "fifteen": { "name": "15-Puzzle", "description": "Schiebe die Kacheln in die richtige Reihenfolge — wenigste Züge gewinnen." },
       "aim": { "name": "Zieltrainer", "description": "Triff in 30 Sekunden so viele Ziele wie möglich." },
-      "alien-shooter": {"name":"Alien-Shooter","description":"Zerschieße den herabsteigenden Schwarm, bevor er dein Schiff erreicht."}
+      "alien-shooter": {"name":"Alien-Shooter","description":"Zerschieße den herabsteigenden Schwarm, bevor er dein Schiff erreicht."},
+      "alphabet": { "name": "Bulgarisches Alphabet", "description": "Tippe auf einen kyrillischen Buchstaben, um das Wort zu hören." }
     },
     "snake": {
       "score": "Punkte",
@@ -192,7 +193,41 @@
       "off": "Aus",
       "voiceMissing": "Keine Stimme für diese Sprache auf diesem Gerät — nur Text, kein Ton.",
       "speak": "Vorlesen",
-      "next": "Nächstes Wort"
+      "next": "Nächstes Wort",
+      "sectionTitle": "Bulgarisch lernen",
+      "locked": "Gesperrt",
+      "learnMore": "Noch {n} lernen zum Freischalten",
+      "smallWords": "Kleine Wörter",
+      "smallWordsDesc": "Pronomen, Präpositionen und Konjunktionen — die Bindewörter.",
+      "phrases": "Redewendungen",
+      "phrasesDesc": "Alltags-Survival-Sätze, Thema für Thema.",
+      "verbs": "Verben",
+      "verbsDesc": "Konjugationstabellen der meistgenutzten Verben.",
+      "comingSoon": "Demnächst",
+      "pronouns": "Pronomen",
+      "prepositions": "Präpositionen",
+      "conjunctions": "Konjunktionen",
+      "tapToHear": "Tippe auf eine Zeile, um sie zu hören.",
+      "greetings": "Begrüßungen",
+      "essentials": "Grundlagen",
+      "food": "Essen & Trinken",
+      "directions": "Unterwegs",
+      "shopping": "Einkaufen",
+      "emergency": "Notfall",
+      "tapToReveal": "Tippe auf einen Satz, um die Übersetzung zu sehen.",
+      "verbsHint": "Tippe auf ein Verb für die Präsenstabelle — Zeile tippen zum Anhören."
+    },
+    "storage": {
+      "title": "Fortschritt auf diesem Gerät speichern?",
+      "body": "Games Hub merkt sich gelernte Wörter, Spielfortschritt und deine Sprachwahl — nur auf diesem Laptop oder Handy. Nichts wird an uns gesendet oder auf unseren Servern gespeichert — es ist privat und sicher, ja zu sagen. Wenn du es nicht erlaubst, wird nichts behalten: Jeder Besuch beginnt neu und das Verlassen eines Spiels verliert deinen Platz.",
+      "allow": "Auf diesem Gerät speichern",
+      "deny": "Ohne Speichern fortfahren",
+      "note": "Ohne Speichern können wir uns deine Wahl nicht merken — wir fragen beim nächsten Besuch wieder."
+    },
+    "alphabet": {
+      "hint": "Tippe auf einen Buchstaben, um sein Wort zu sehen und zu hören.",
+      "markLearned": "Ich kenne diesen Buchstaben",
+      "learnedCount": "{done} von {total} gelernt"
     },
     "memory": {
       "moves": "Züge",

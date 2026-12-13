@@ -1,0 +1,138 @@
+{
+  "_generated": "shared-i18n pipeline/vocab-pairs.cjs — 2026-12-13 — DO NOT EDIT downstream",
+  "pairs": {
+    "everybody": {
+      "bg": "всички",
+      "nl": "iedereen"
+    },
+    "everything": {
+      "bg": "всичко",
+      "nl": "alles"
+    },
+    "he": {
+      "bg": "той",
+      "nl": "hij"
+    },
+    "her": {
+      "bg": "нея",
+      "nl": "haar"
+    },
+    "hers": {
+      "bg": "неин",
+      "nl": "hare"
+    },
+    "him": {
+      "bg": "него",
+      "es": "él",
+      "fr": "lui",
+      "nl": "hem"
+    },
+    "his": {
+      "bg": "неговият",
+      "es": "su",
+      "fr": "sa",
+      "nl": "zijn"
+    },
+    "i": {
+      "bg": "аз",
+      "nl": "ik",
+      "reviewed": [
+        "nl",
+        "bg"
+      ]
+    },
+    "it": {
+      "bg": "то",
+      "nl": "het"
+    },
+    "me": {
+      "bg": "мен",
+      "nl": "mij"
+    },
+    "mine": {
+      "bg": "моите",
+      "es": "mío",
+      "fr": "mienne",
+      "nl": "mijne"
+    },
+    "nobody": {
+      "bg": "никой",
+      "nl": "niemand"
+    },
+    "nothing": {
+      "bg": "нищо",
+      "nl": "niets"
+    },
+    "ours": {
+      "bg": "нашите",
+      "nl": "onze"
+    },
+    "she": {
+      "bg": "тя",
+      "nl": "zij"
+    },
+    "somebody": {
+      "bg": "някой",
+      "nl": "iemand"
+    },
+    "something": {
+      "bg": "нещо",
+      "nl": "iets"
+    },
+    "that": {
+      "bg": "че",
+      "nl": "dat"
+    },
+    "theirs": {
+      "bg": "техните",
+      "nl": "van hen"
+    },
+    "them": {
+      "bg": "ги",
+      "nl": "hen"
+    },
+    "these": {
+      "bg": "тези",
+      "nl": "deze"
+    },
+    "they": {
+      "bg": "те",
+      "nl": "zij"
+    },
+    "this": {
+      "bg": "това",
+      "nl": "dit"
+    },
+    "those": {
+      "bg": "тези",
+      "es": "esos",
+      "nl": "deze"
+    },
+    "us": {
+      "bg": "нас",
+      "nl": "ons"
+    },
+    "we": {
+      "bg": "ние",
+      "nl": "wij"
+    },
+    "what": {
+      "bg": "какво",
+      "nl": "wat"
+    },
+    "who": {
+      "bg": "кой",
+      "nl": "wie"
+    },
+    "you": {
+      "bg": "ти",
+      "de": "Sie",
+      "es": "tú",
+      "nl": "jij"
+    },
+    "yours": {
+      "bg": "твоя",
+      "nl": "uwe"
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "_generated": "shared-i18n pipeline/vocab-pairs.cjs — 2026-12-13 — DO NOT EDIT downstream",
+  "pairs": {
+    "I'm fine, thank you": {
+      "bg": "Добре съм, благодаря ти.",
+      "nl": "Ik ben in orde, dank je"
+    },
+    "and you": {
+      "bg": "и ти",
+      "nl": "en jij"
+    },
+    "good afternoon": {
+      "bg": "Добър ден",
+      "nl": "Goedemiddag"
+    },
+    "good evening": {
+      "bg": "Добър вечер",
+      "nl": "goedenavond"
+    },
+    "good morning": {
+      "bg": "Добро утро",
+      "nl": "Goedemorgen"
+    },
+    "good night": {
+      "bg": "лека нощ",
+      "nl": "welterusten"
+    },
+    "goodbye": {
+      "bg": "довиждане",
+      "nl": "tot ziens",
+      "reviewed": [
+        "nl",
+        "bg"
+      ]
+    },
+    "hello": {
+      "bg": "здравей",
+      "nl": "hallo"
+    },
+    "how are you": {
+      "bg": "Как сте вие",
+      "nl": "hoe gaat het met jou"
+    },
+    "my name is": {
+      "bg": "казвам се",
+      "nl": "mijn naam is",
+      "reviewed": [
+        "bg"
+      ]
+    },
+    "nice to meet you": {
+      "bg": "Приятно ми е да се запознаем",
+      "nl": "leuk je te ontmoeten"
+    },
+    "see you later": {
+      "bg": "ще се видим по-късно",
+      "nl": "tot ziens"
+    },
+    "see you tomorrow": {
+      "bg": "ще се видим утре",
+      "nl": "tot morgen"
+    },
+    "welcome": {
+      "bg": "добре дошли",
+      "es": "bienvenido",
+      "nl": "welkom"
+    },
+    "what's your name": {
+      "bg": "как се казваш",
+      "nl": "wat is je naam"
+    }
+  }
+}

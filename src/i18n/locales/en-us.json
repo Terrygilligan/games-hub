@@ -169,7 +169,8 @@
       "connect-four": { "name": "Connect Four", "description": "Drop discs, connect four before the computer does." },
       "fifteen": { "name": "15 Puzzle", "description": "Slide the tiles into order — fewest moves wins." },
       "aim": { "name": "Aim Trainer", "description": "Hit as many targets as you can in 30 seconds." },
-      "alien-shooter": {"name":"Alien Shooter","description":"Blast the descending swarm before it reaches your ship."}
+      "alien-shooter": {"name":"Alien Shooter","description":"Blast the descending swarm before it reaches your ship."},
+      "alphabet": { "name": "Bulgarian Alphabet", "description": "Tap each Cyrillic letter to hear its word." }
     },
     "snake": {
       "score": "Score",
@@ -192,7 +193,41 @@
       "off": "Off",
       "voiceMissing": "No voice for this language on this device — text only, no sound.",
       "speak": "Say it aloud",
-      "next": "Next word"
+      "next": "Next word",
+      "sectionTitle": "Learn Bulgarian",
+      "locked": "Locked",
+      "learnMore": "Learn {n} more to unlock",
+      "smallWords": "Small Words",
+      "smallWordsDesc": "Pronouns, prepositions and conjunctions — the glue words.",
+      "phrases": "Phrases",
+      "phrasesDesc": "Everyday survival phrases, theme by theme.",
+      "verbs": "Verbs",
+      "verbsDesc": "Conjugation tables for the most-used verbs.",
+      "comingSoon": "Coming soon",
+      "pronouns": "Pronouns",
+      "prepositions": "Prepositions",
+      "conjunctions": "Conjunctions",
+      "tapToHear": "Tap a row to hear it.",
+      "greetings": "Greetings",
+      "essentials": "Essentials",
+      "food": "Food & drink",
+      "directions": "Getting around",
+      "shopping": "Shopping",
+      "emergency": "Emergency",
+      "tapToReveal": "Tap a phrase to reveal it — tap again to hide.",
+      "verbsHint": "Tap a verb to open its present-tense table — tap a row to hear it."
+    },
+    "storage": {
+      "title": "Keep your progress on this device?",
+      "body": "Games Hub remembers learned words, game progress and your language — saved only on this laptop or phone. Nothing is sent to us or stored on our servers, so it's private and safe to say yes. If you don't allow it, nothing is kept: every visit starts fresh and leaving a game loses your place.",
+      "allow": "Save on this device",
+      "deny": "Continue without saving",
+      "note": "If you continue without saving, we can't remember that choice — we'll ask again next visit."
+    },
+    "alphabet": {
+      "hint": "Tap a letter to see and hear its word.",
+      "markLearned": "I know this letter",
+      "learnedCount": "{done} of {total} learned"
     },
     "memory": {
       "moves": "Moves",

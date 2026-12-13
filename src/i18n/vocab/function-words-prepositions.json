@@ -1,0 +1,164 @@
+{
+  "_generated": "shared-i18n pipeline/vocab-pairs.cjs — 2026-12-13 — DO NOT EDIT downstream",
+  "pairs": {
+    "about": {
+      "bg": "относно",
+      "nl": "over"
+    },
+    "above": {
+      "bg": "отгоре",
+      "de": "oben",
+      "es": "arriba",
+      "fr": "ci-dessus",
+      "nl": "boven"
+    },
+    "across": {
+      "bg": "между",
+      "de": "quer",
+      "es": "a través de",
+      "fr": "travers",
+      "nl": "dwars"
+    },
+    "after": {
+      "bg": "след",
+      "nl": "na"
+    },
+    "against": {
+      "bg": "срещу",
+      "nl": "tegen"
+    },
+    "around": {
+      "bg": "около",
+      "nl": "rond"
+    },
+    "at": {
+      "bg": "в",
+      "nl": "bij"
+    },
+    "before": {
+      "bg": "преди",
+      "nl": "voordat"
+    },
+    "behind": {
+      "bg": "зад",
+      "de": "hinter",
+      "es": "detrás",
+      "fr": "derrière",
+      "nl": "achter"
+    },
+    "below": {
+      "bg": "отдолу",
+      "de": "unten",
+      "es": "abajo",
+      "fr": "dessous",
+      "nl": "hieronder"
+    },
+    "beside": {
+      "bg": "до",
+      "nl": "naast"
+    },
+    "between": {
+      "bg": "между",
+      "nl": "tussen"
+    },
+    "by": {
+      "bg": "от",
+      "de": "durch",
+      "es": "by",
+      "fr": "par",
+      "nl": "door",
+      "ro": "de"
+    },
+    "during": {
+      "bg": "по време на",
+      "nl": "tijdens"
+    },
+    "for": {
+      "bg": "за",
+      "nl": "voor"
+    },
+    "from": {
+      "bg": "от",
+      "nl": "vanaf"
+    },
+    "in": {
+      "bg": "в",
+      "nl": "in"
+    },
+    "inside": {
+      "bg": "вътре",
+      "es": "dentro",
+      "fr": "intérieur",
+      "nl": "binnen"
+    },
+    "near": {
+      "bg": "близко",
+      "es": "cerca",
+      "fr": "proche",
+      "nl": "in de buurt"
+    },
+    "next to": {
+      "bg": "до",
+      "nl": "naast"
+    },
+    "of": {
+      "bg": "от",
+      "nl": "van"
+    },
+    "on": {
+      "bg": "върху",
+      "nl": "aan"
+    },
+    "outside": {
+      "bg": "отвън",
+      "es": "fuera",
+      "fr": "extérieur",
+      "nl": "buiten"
+    },
+    "over": {
+      "bg": "над",
+      "es": "más de",
+      "fr": "au-dessus",
+      "nl": "over"
+    },
+    "since": {
+      "bg": "тъй като",
+      "es": "desde",
+      "fr": "depuis",
+      "nl": "sinds"
+    },
+    "through": {
+      "bg": "чрез",
+      "es": "mediante",
+      "nl": "door"
+    },
+    "to": {
+      "bg": "към",
+      "nl": "naar"
+    },
+    "towards": {
+      "bg": "към",
+      "nl": "naar"
+    },
+    "under": {
+      "bg": "под",
+      "es": "bajo",
+      "nl": "onder"
+    },
+    "until": {
+      "bg": "до",
+      "es": "hasta",
+      "nl": "tot"
+    },
+    "with": {
+      "bg": "със",
+      "es": "con",
+      "nl": "met"
+    },
+    "without": {
+      "bg": "без",
+      "es": "sin",
+      "nl": "zonder"
+    }
+  }
+}

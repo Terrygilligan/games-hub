@@ -1,0 +1,66 @@
+{
+  "_generated": "shared-i18n pipeline/vocab-pairs.cjs — 2026-12-13 — DO NOT EDIT downstream",
+  "pairs": {
+    "I need a doctor": {
+      "bg": "Имам нужда от лекар",
+      "nl": "Ik heb een dokter nodig"
+    },
+    "I need help": {
+      "bg": "Имам нужда от помощ",
+      "nl": "Ik heb hulp nodig"
+    },
+    "I'm ill": {
+      "bg": "Аз съм болен",
+      "nl": "Ik ben ziek"
+    },
+    "I've lost my passport": {
+      "bg": "Загубих паспорта си.",
+      "nl": "Ik ben mijn paspoort kwijt"
+    },
+    "be careful": {
+      "bg": "Бъдете внимателни",
+      "nl": "Wees voorzichtig"
+    },
+    "call a doctor": {
+      "bg": "Обадете се на лекар",
+      "nl": "bel een arts"
+    },
+    "call the police": {
+      "bg": "Обадете се на полицията",
+      "nl": "bel de politie"
+    },
+    "fire": {
+      "bg": "пожар",
+      "de": "Feuer",
+      "es": "fuego",
+      "fr": "feu",
+      "nl": "brand",
+      "reviewed": [
+        "nl",
+        "bg"
+      ]
+    },
+    "help": {
+      "bg": "помощ",
+      "es": "ayuda",
+      "fr": "aide",
+      "nl": "hulp"
+    },
+    "it's an emergency": {
+      "bg": "това е спешен случай",
+      "nl": "het is een noodgeval"
+    },
+    "it's dangerous": {
+      "bg": "Опасно е",
+      "nl": "het is gevaarlijk"
+    },
+    "the hospital": {
+      "bg": "болницата",
+      "nl": "het ziekenhuis"
+    },
+    "the pharmacy": {
+      "bg": "аптеката",
+      "nl": "de apotheek"
+    }
+  }
+}

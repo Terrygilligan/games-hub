@@ -169,7 +169,8 @@
       "connect-four": { "name": "Puissance 4", "description": "Lâche tes jetons et aligne quatre avant l'ordinateur." },
       "fifteen": { "name": "Taquin", "description": "Remets les tuiles dans l'ordre en un minimum de coups." },
       "aim": { "name": "Tir de précision", "description": "Touche un maximum de cibles en 30 secondes." },
-      "alien-shooter": {"name":"Tir alien","description":"Détruisez l’essaim qui descend avant qu’il n’atteigne votre vaisseau."}
+      "alien-shooter": {"name":"Tir alien","description":"Détruisez l’essaim qui descend avant qu’il n’atteigne votre vaisseau."},
+      "alphabet": { "name": "Alphabet bulgare", "description": "Touchez chaque lettre cyrillique pour entendre son mot." }
     },
     "snake": {
       "score": "Score",
@@ -192,7 +193,41 @@
       "off": "Désactivé",
       "voiceMissing": "Aucune voix pour cette langue sur cet appareil — texte seul, pas de son.",
       "speak": "Écouter",
-      "next": "Mot suivant"
+      "next": "Mot suivant",
+      "sectionTitle": "Apprendre le bulgare",
+      "locked": "Verrouillé",
+      "learnMore": "Apprenez-en {n} de plus pour débloquer",
+      "smallWords": "Petits mots",
+      "smallWordsDesc": "Pronoms, prépositions et conjonctions — les mots de liaison.",
+      "phrases": "Phrases",
+      "phrasesDesc": "Phrases de survie du quotidien, thème par thème.",
+      "verbs": "Verbes",
+      "verbsDesc": "Tableaux de conjugaison des verbes les plus utilisés.",
+      "comingSoon": "Bientôt disponible",
+      "pronouns": "Pronoms",
+      "prepositions": "Prépositions",
+      "conjunctions": "Conjonctions",
+      "tapToHear": "Touchez une ligne pour l'entendre.",
+      "greetings": "Salutations",
+      "essentials": "Essentiel",
+      "food": "Cuisine et boissons",
+      "directions": "Se déplacer",
+      "shopping": "Achats",
+      "emergency": "Urgences",
+      "tapToReveal": "Touchez une phrase pour voir la traduction.",
+      "verbsHint": "Touchez un verbe pour voir sa conjugaison au présent — touchez une ligne pour l'entendre."
+    },
+    "storage": {
+      "title": "Conserver votre progression sur cet appareil ?",
+      "body": "Games Hub retient les mots appris, la progression des jeux et votre langue — uniquement sur cet ordinateur ou téléphone. Rien n'est envoyé ni stocké sur nos serveurs : il est donc privé et sûr d'accepter. Si vous refusez, rien n'est conservé : chaque visite repart de zéro et quitter un jeu perd votre place.",
+      "allow": "Enregistrer sur cet appareil",
+      "deny": "Continuer sans enregistrer",
+      "note": "Sans enregistrement, nous ne pouvons pas mémoriser votre choix — nous redemanderons à la prochaine visite."
+    },
+    "alphabet": {
+      "hint": "Touchez une lettre pour voir et entendre son mot.",
+      "markLearned": "Je connais cette lettre",
+      "learnedCount": "{done} sur {total} apprises"
     },
     "memory": {
       "moves": "Coups",

@@ -1,0 +1,86 @@
+{
+  "_generated": "shared-i18n pipeline/vocab-pairs.cjs — 2026-12-13 — DO NOT EDIT downstream",
+  "pairs": {
+    "I'm vegetarian": {
+      "bg": "Аз съм вегетарианец",
+      "nl": "Ik ben vegetariër"
+    },
+    "a table for two, please": {
+      "bg": "маса за двама, моля",
+      "nl": "een tafel voor twee, alstublieft"
+    },
+    "beer": {
+      "bg": "бира",
+      "de": "Bier",
+      "es": "cerveza",
+      "fr": "bière",
+      "nl": "bier"
+    },
+    "breakfast": {
+      "bg": "закуска",
+      "nl": "ontbijt"
+    },
+    "can I pay by card": {
+      "bg": "Мога ли да платя с карта",
+      "nl": "Kan ik met een kaart betalen?"
+    },
+    "cheers": {
+      "bg": "наздраве",
+      "nl": "proost"
+    },
+    "coffee": {
+      "bg": "кафе",
+      "de": "Kaffee",
+      "es": "café",
+      "fr": "café",
+      "nl": "koffie"
+    },
+    "dinner": {
+      "bg": "вечеря",
+      "de": "Abendessen",
+      "es": "cena",
+      "fr": "dîner",
+      "nl": "diner"
+    },
+    "enjoy your meal": {
+      "bg": "Наслаждавайте се на храната си",
+      "nl": "Geniet van je maaltijd"
+    },
+    "it's delicious": {
+      "bg": "вкусно е",
+      "nl": "het is heerlijk"
+    },
+    "lunch": {
+      "bg": "обед",
+      "es": "almuerzo",
+      "fr": "déjeuner",
+      "nl": "lunch"
+    },
+    "tea": {
+      "bg": "чай",
+      "es": "té",
+      "nl": "thee"
+    },
+    "the bill, please": {
+      "bg": "сметката, моля",
+      "nl": "de rekening, alstublieft"
+    },
+    "the menu, please": {
+      "bg": "Менюто, моля",
+      "nl": "het menu, alstublieft"
+    },
+    "water": {
+      "bg": "вода",
+      "es": "agua",
+      "nl": "water"
+    },
+    "wine": {
+      "bg": "вино",
+      "es": "vino",
+      "nl": "wijn",
+      "reviewed": [
+        "bg"
+      ]
+    }
+  }
+}

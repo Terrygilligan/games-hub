@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout'
+import StorageConsentGate from './components/StorageConsentGate'
 import GamesHubView from './features/games/GamesHubView'
 
 const SnakeGame = lazy(() => import('./features/games/games/snake/SnakeGame'))
@@ -22,6 +23,11 @@ const ConnectFourGame = lazy(() => import('./features/games/games/connectfour/Co
 const FifteenGame = lazy(() => import('./features/games/games/fifteen/FifteenGame'))
 const AimTrainerGame = lazy(() => import('./features/games/games/aim/AimTrainerGame'))
 const AlienShooterGame = lazy(() => import('./features/games/games/alienshooter/AlienShooterGame'))
+const AlphabetGame = lazy(() => import('./features/games/games/alphabet/AlphabetGame'))
+const LearnView = lazy(() => import('./features/games/learn/LearnView'))
+const SmallWordsView = lazy(() => import('./features/games/learn/SmallWordsView'))
+const PhrasesView = lazy(() => import('./features/games/learn/PhrasesView'))
+const VerbsView = lazy(() => import('./features/games/learn/VerbsView'))
 
 function Loading() {
   return (
@@ -59,10 +65,16 @@ export default function App() {
           <Route path="games/fifteen" element={lazyEl(<FifteenGame />)} />
           <Route path="games/aim" element={lazyEl(<AimTrainerGame />)} />
           <Route path="games/alien-shooter" element={lazyEl(<AlienShooterGame />)} />
+          <Route path="games/alphabet" element={lazyEl(<AlphabetGame />)} />
+          <Route path="learn" element={lazyEl(<LearnView />)} />
+          <Route path="learn/small-words" element={lazyEl(<SmallWordsView />)} />
+          <Route path="learn/phrases" element={lazyEl(<PhrasesView />)} />
+          <Route path="learn/verbs" element={lazyEl(<VerbsView />)} />
           <Route path="games" element={<Navigate to="/" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
+      <StorageConsentGate />
     </BrowserRouter>
   )
 }

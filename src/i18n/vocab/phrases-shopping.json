@@ -1,0 +1,80 @@
+{
+  "_generated": "shared-i18n pipeline/vocab-pairs.cjs — 2026-12-13 — DO NOT EDIT downstream",
+  "pairs": {
+    "I'm just looking": {
+      "bg": "само разглеждам",
+      "nl": "ik kijk alleen maar",
+      "reviewed": [
+        "nl",
+        "bg"
+      ]
+    },
+    "big": {
+      "bg": "голям",
+      "de": "groß",
+      "es": "grande",
+      "fr": "grand",
+      "nl": "groot"
+    },
+    "can I try it on": {
+      "bg": "мога ли да го пробвам",
+      "nl": "kan ik het proberen op"
+    },
+    "cheap": {
+      "bg": "евтин",
+      "de": "billig",
+      "es": "barato",
+      "fr": "bon marché",
+      "nl": "goedkoop"
+    },
+    "closed": {
+      "bg": "затворено",
+      "nl": "gesloten",
+      "reviewed": [
+        "bg"
+      ]
+    },
+    "how much does it cost": {
+      "bg": "колко струва",
+      "nl": "Hoeveel kost het"
+    },
+    "money": {
+      "bg": "пари",
+      "es": "dinero",
+      "fr": "argent",
+      "nl": "geld"
+    },
+    "open": {
+      "bg": "отворено",
+      "es": "abrir",
+      "fr": "ouvert",
+      "nl": "open",
+      "reviewed": [
+        "bg"
+      ]
+    },
+    "small": {
+      "bg": "малък",
+      "de": "klein",
+      "es": "diminuto",
+      "fr": "petit",
+      "nl": "minuscuul"
+    },
+    "that's too expensive": {
+      "bg": "това е твърде скъпо",
+      "nl": "dat is te duur"
+    },
+    "the market": {
+      "bg": "пазарът",
+      "nl": "de markt"
+    },
+    "the shop": {
+      "bg": "магазинът",
+      "nl": "de winkel"
+    },
+    "this one, please": {
+      "bg": "този, моля",
+      "nl": "deze, alstublieft"
+    }
+  }
+}

@@ -166,4 +166,12 @@ export const GAME_REGISTRY: GameMetadata[] = [
     status: 'available',
     route: '/games/aim',
   },
+  {
+    id: 'alphabet',
+    titleKey: 'games.titles.alphabet.name',
+    descriptionKey: 'games.titles.alphabet.description',
+    icon: 'a-large-small',
+    status: 'available',
+    route: '/games/alphabet',
+  },
 ]

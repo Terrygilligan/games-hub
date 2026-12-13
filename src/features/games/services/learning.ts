@@ -192,3 +192,56 @@ export function useLearnLang(): [Lang | null, (l: Lang | null) => void] {
   }, [])
   return [learn, setLearn]
 }
+
+// ── Learned-items store + progression gate ──────────────────────────────
+// Each learn page marks items learned (self-marked today; a quiz score-6
+// replaces the honor-system mark later). Topic N unlocks once the user has
+// ≥ LEARN_GATE learned marks in topic N-1 — "get a 6 before moving on".
+export const LEARN_TOPICS = ['alphabet', 'small-words', 'phrases', 'verbs'] as const
+export type LearnTopic = (typeof LEARN_TOPICS)[number]
+export const LEARN_GATE = 6
+
+const learnedKey = (t: LearnTopic) => `games-hub.learned.${t}`
+
+const loadLearned = (t: LearnTopic): Set<string> => {
+  try {
+    const arr: unknown = JSON.parse(localStorage.getItem(learnedKey(t)) ?? '[]')
+    return new Set(Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+
+export const learnedCount = (t: LearnTopic): number => loadLearned(t).size
+
+export const isUnlocked = (t: LearnTopic): boolean => neededToUnlock(t) === 0
+
+export const neededToUnlock = (t: LearnTopic): number => {
+  const i = LEARN_TOPICS.indexOf(t)
+  return i <= 0 ? 0 : Math.max(0, LEARN_GATE - learnedCount(LEARN_TOPICS[i - 1]!))
+}
+
+export function useLearnedSet(topic: LearnTopic): {
+  has: (item: string) => boolean
+  toggle: (item: string) => void
+  count: number
+} {
+  const [set, setSet] = useState(() => loadLearned(topic))
+  const toggle = useCallback(
+    (item: string) => {
+      setSet((prev) => {
+        const next = new Set(prev)
+        if (next.has(item)) next.delete(item)
+        else next.add(item)
+        try {
+          localStorage.setItem(learnedKey(topic), JSON.stringify([...next]))
+        } catch {
+          // storage unavailable — session-only progress
+        }
+        return next
+      })
+    },
+    [topic],
+  )
+  return { has: (item) => set.has(item), toggle, count: set.size }
+}

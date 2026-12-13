@@ -2234,8 +2234,12 @@
       "nl": "fir"
     },
     "fire": {
-      "bg": "огън",
-      "nl": "vuur"
+      "bg": "пожар",
+      "nl": "brand",
+      "reviewed": [
+        "nl",
+        "bg"
+      ]
     },
     "firm": {
       "bg": "твърд",
@@ -4335,8 +4339,12 @@
       "nl": "bloedzuiger"
     },
     "left": {
-      "bg": "ляв",
-      "nl": "linkse"
+      "bg": "наляво",
+      "nl": "links",
+      "reviewed": [
+        "nl",
+        "bg"
+      ]
     },
     "leg": {
       "bg": "крак",
@@ -5618,8 +5626,11 @@
       "nl": "ooze"
     },
     "open": {
-      "bg": "отвори",
-      "nl": "open"
+      "bg": "отворено",
+      "nl": "open",
+      "reviewed": [
+        "bg"
+      ]
     },
     "operate": {
       "bg": "работи",
@@ -13038,8 +13049,11 @@
       "nl": "winderig"
     },
     "wine": {
-      "bg": "виното",
-      "nl": "wijn"
+      "bg": "вино",
+      "nl": "wijn",
+      "reviewed": [
+        "bg"
+      ]
     },
     "wing": {
       "bg": "крило",

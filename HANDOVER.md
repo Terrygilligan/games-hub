@@ -150,3 +150,79 @@ MT noise ships in unreviewed entries (`dog`→dog, `boast`→гладък) — t
 in shared-i18n (`reviews/vocab-seed-{bg,nl}.csv` → `vocab-fix`) marks `reviewed`; surfaces
 can filter later. i18n `games.learn.{label,off,voiceMissing,speak,next}` ×7. Build clean
 (tsc+vite, pairs lazy chunk), deployed hosting:games-hub.
+
+2026-12-13 (2nd): **New learning surface: Bulgarian Alphabet /games/alphabet — standalone,
+not a game.** Owner ask: kids'-primer letter learning — tap a Cyrillic letter, see the
+primer word + emoji, TTS reads it aloud (bg voice). 30-letter азбука in
+games/alphabet/alphabetData.ts (upper/lower/word/emoji; authored — emoji is the agreed v1
+placeholder for real illustrations; Ь uses medial-only бульон since it never starts a word).
+AlphabetGame.tsx: detail card (big emoji + Яя + word + Volume2) above a 5-6 col letter grid;
+tap selects + speaks via lexicon/speech.ts; same zero-voice detection pattern as LearnSelect
+(amber hint reuses games.learn.voiceMissing). Registered as game id `alphabet` (icon
+'a-large-small' → ALargeSmall added to GameCard ICONS), nav under Word Games, route
+/games/alphabet. i18n games.titles.alphabet + games.alphabet.hint ×7 (scripts/add-alphabet-keys.mjs).
+Extending to another script later = new data file + a lang picker on the page.
+Build clean (tsc+vite, 4.7 kB lazy chunk), deployed hosting:games-hub.
+
+2026-12-13 (3rd): **Learn section Phase A–C — gated progression + Small Words page.**
+Owner rule: "get a 6 before moving on" — learning.ts now has LEARN_GATE=6,
+LEARN_TOPICS (alphabet→small-words→phrases→verbs), useLearnedSet(topic) store
+(localStorage games-hub.learned.<topic>), isUnlocked/neededToUnlock.
+AlphabetGame: learned ✓ per letter + n/30 chip. /learn index (LearnView): topic
+cards, locked = dimmed + lock + "Learn N more", sidebar "Learn Bulgarian" nav.
+/learn/small-words (SmallWordsView): 78 closed-class words in 3 striped tables
+(pronouns 30 / prepositions 32 / conjunctions 16) — bg → UI-gloss rows, tap row =
+bg TTS, checkbox = learned mark (counts toward phrases gate). Data:
+shared-i18n shared/function-words-*.txt seeds → etranslate bg/nl fill →
+vocab-pairs --seed/--out → src/i18n/vocab/function-words-*.json (generated,
+DO NOT EDIT). Fixed MT miss "i"→i via reviews/fw-fix-{bg,nl}.csv + vocab-fix
+(→ аз/ik). i18n games.learn.* ×7 via scripts/add-learn-keys.mjs (format-preserving).
+Build clean (SmallWordsView 2.5 kB + data 3.6 kB lazy chunks), deployed.
+Next: Phase D phrases (~80 themed, tap-to-reveal), Phase E verbs (top-10
+present-tense tables, hand-authored).
+
+2026-12-13 (4th): **Learn Phase D — /learn/phrases page (92 survival phrases).**
+6 theme seeds in shared-i18n (phrases-{greetings,essentials,food,directions,
+shopping,emergency}.txt) → vocab-add intake → etranslate bg+nl on the reused
+webhook.site token (reqs 168264181/168264478; token still live, mint is still
+rate-limited) → vocab-pairs --seed/--out per theme → src/i18n/vocab/phrases-*.json.
+PIPELINE FIX: vocab-pairs now keeps seed case (well is exact-match; old
+lowercase() dropped every phrase containing I/English/Bulgarian) with lowercase
+lookup fallback — v1 corpus re-emit verified identical. Self-review fixed 15
+MT misses via reviews/ph-fix-{bg,nl}.csv + vocab-fix (bg 10: you're welcome→моля,
+goodbye→довиждане, my name is→казвам се, left→наляво, open→отворено,
+closed→затворено, fire→пожар, wine→вино, of course comma, just looking→само
+разглеждам; nl 5: tot ziens/graag gedaan/links/brand/ik kijk alleen maar) —
+fixes also refreshed pairs.json (shared corpus words). PhrasesView: bg phrase
+shows, gloss behind tap-to-reveal blur (recall-first, hint-ladder idea from
+Lexicon Master), tap=reveal+speak, 🔊=speak only, ✓=learned (gates verbs).
+Theme keys ×7 via add-learn-keys.mjs step5. Build clean, deployed.
+Next: Phase E verbs (top-10 present-tense tables, hand-authored — no MT).
+
+2026-12-13 (5th): **Learn Phase E — /learn/verbs, the final topic. All 4 shipped.**
+verbsData.ts = HAND-AUTHORED top-10 present-tense tables (no MT for paradigms):
+съм/имам/искам/мога/ходя/говоря/знам/ям/пия/виждам, 6 person rows each
+(аз/ти/той·тя·то/ние/вие/те); bg cites verbs by 1st-sg present = card title.
+Glosses authored per UI lang inline ({en,en-us,de,es,fr,nl}). VerbsView:
+expandable cards (chevron → 6-row striped table), first card starts open,
+row tap speaks "аз съм" person+form, header 🔊 speaks citation form,
+✓ = whole-verb learned mark, n/10 chip. games.learn.verbsHint ×7 via
+add-learn-keys.mjs step6. Build clean (VerbsView 3.2kB + data 2.1kB), deployed.
+LEARN SECTION COMPLETE: alphabet(30) → small-words(78) → phrases(92) → verbs(10),
+each gated on ≥6 learned marks in the previous topic.
+
+2026-12-13 (6th): **First-visit storage-consent gate.** Owner ask: on first
+landing ask to use the device's storage, explain nothing is kept by us —
+decline = every visit starts fresh, it's safe to allow (data never leaves
+the device). src/lib/storageConsent.ts: installStorageGuard() wraps
+Storage.prototype at bootstrap (main.tsx, before render) — while
+consent!=='yes', localStorage reads return null and writes no-op, so all
+~20 call sites need no changes. Consent flag itself bypasses the gate;
+'no' goes to sessionStorage only (can't persist a refusal → prompt
+returns next visit, as the copy promises). grant/decline dispatch
+'games-hub:storage-consent'; useStorageConsent() hook mirrors the i18n
+pattern. StorageConsentGate.tsx = LeaderboardModal-style overlay (HardDriveDownload
+icon, title/body/note + Save-on-this-device / Continue-without-saving),
+mounted inside BrowserRouter, shows only when state==='ask'.
+games.storage.{title,body,allow,deny,note} ×7 via add-learn-keys.mjs step7.
+Build clean, deployed; verified modal renders on a fresh profile.

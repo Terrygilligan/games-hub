@@ -169,7 +169,8 @@
       "connect-four": { "name": "Conecta cuatro", "description": "Suelta fichas y conecta cuatro antes que la máquina." },
       "fifteen": { "name": "Puzle 15", "description": "Ordena las fichas con el menor número de jugadas." },
       "aim": { "name": "Puntería", "description": "Acierta tantos objetivos como puedas en 30 segundos." },
-      "alien-shooter": {"name":"Disparos alienígenas","description":"Destruye el enjambre descendente antes de que llegue a tu nave."}
+      "alien-shooter": {"name":"Disparos alienígenas","description":"Destruye el enjambre descendente antes de que llegue a tu nave."},
+      "alphabet": { "name": "Alfabeto búlgaro", "description": "Toca cada letra cirílica para escuchar su palabra." }
     },
     "snake": {
       "score": "Puntos",
@@ -192,7 +193,41 @@
       "off": "Desactivado",
       "voiceMissing": "Sin voz para este idioma en este dispositivo — solo texto, sin sonido.",
       "speak": "Escuchar",
-      "next": "Siguiente palabra"
+      "next": "Siguiente palabra",
+      "sectionTitle": "Aprender búlgaro",
+      "locked": "Bloqueado",
+      "learnMore": "Aprende {n} más para desbloquear",
+      "smallWords": "Palabras pequeñas",
+      "smallWordsDesc": "Pronombres, preposiciones y conjunciones — las palabras de unión.",
+      "phrases": "Frases",
+      "phrasesDesc": "Frases cotidianas de supervivencia, tema a tema.",
+      "verbs": "Verbos",
+      "verbsDesc": "Tablas de conjugación de los verbos más usados.",
+      "comingSoon": "Próximamente",
+      "pronouns": "Pronombres",
+      "prepositions": "Preposiciones",
+      "conjunctions": "Conjunciones",
+      "tapToHear": "Toca una fila para escucharla.",
+      "greetings": "Saludos",
+      "essentials": "Esenciales",
+      "food": "Comida y bebida",
+      "directions": "Cómo moverse",
+      "shopping": "Compras",
+      "emergency": "Emergencias",
+      "tapToReveal": "Toca una frase para ver la traducción.",
+      "verbsHint": "Toca un verbo para ver su tabla de presente — toca una fila para escucharla."
+    },
+    "storage": {
+      "title": "¿Guardar tu progreso en este dispositivo?",
+      "body": "Games Hub recuerda palabras aprendidas, el progreso de los juegos y tu idioma — solo en este portátil o móvil. Nada se envía ni se guarda en nuestros servidores, así que es privado y seguro aceptar. Si no lo permites, nada se conserva: cada visita empieza de cero y salir de un juego pierde tu posición.",
+      "allow": "Guardar en este dispositivo",
+      "deny": "Continuar sin guardar",
+      "note": "Si continúas sin guardar, no podemos recordar tu elección — volveremos a preguntar en la próxima visita."
+    },
+    "alphabet": {
+      "hint": "Toca una letra para ver y escuchar su palabra.",
+      "markLearned": "Conozco esta letra",
+      "learnedCount": "{done} de {total} aprendidas"
     },
     "memory": {
       "moves": "Movimientos",
