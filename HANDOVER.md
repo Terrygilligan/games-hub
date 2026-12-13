@@ -226,3 +226,20 @@ icon, title/body/note + Save-on-this-device / Continue-without-saving),
 mounted inside BrowserRouter, shows only when state==='ask'.
 games.storage.{title,body,allow,deny,note} ×7 via add-learn-keys.mjs step7.
 Build clean, deployed; verified modal renders on a fresh profile.
+
+## 2026-12-10 — ElevenLabs pre-rendered Learn audio (live)
+
+Learn pages now play real ElevenLabs clips instead of device TTS for every
+bg string they speak: public/audio/bg/ = 258 mp3s (2.8 MB) + manifest.json
+(exact-bg-text → sha1 filename). Generated offline by
+scripts/elevenlabs-tts.mjs (enumerate → render → manifest; incremental,
+skips existing). Needs ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID in
+.env.local (gitignored — key never ships). Voice = designed voice
+"bulgarian male voice 1" (9m3Lr35x4kjQZQltUBNf); model
+eleven_multilingual_v2 (override via ELEVENLABS_MODEL_ID).
+speech.ts: speak() lazy-fetches manifest for bg → plays clip; misses
+(3.3k-word corpus) still fall back to SpeechSynthesis. generatedAudioReady()
+feeds voiceMissing checks so the hint stays silent on voice-less devices.
+FREE-TIER GOTCHAS: api keys cant use library/premade voices (402) — must use
+a dashboard-created voice; voice-design API is paid-only; key needed
+voice_generation+text_to_speech scopes. ~2k chars of 10k free credits used.

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Check, Volume2 } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { speak, stopSpeaking, ttsSupported, voiceFor, voicesReady } from '../lexicon/speech'
+import { generatedAudioReady, speak, stopSpeaking, ttsSupported, voiceFor, voicesReady } from '../lexicon/speech'
 import { useLearnedSet } from '../../services/learning'
 import { BG_ALPHABET } from './alphabetData'
 
@@ -17,17 +17,33 @@ export default function AlphabetGame() {
   // Same zero-voice detection as LearnSelect: no engine (Android WebView), or
   // an engine that never populates voices (WebView2/DDG) after a grace period.
   useEffect(() => {
-    if (!ttsSupported) {
-      setVoiceMissing(true)
-      return
+    let alive = true
+    // Generated bg clips mean even voice-less devices get audio — the
+    // manifest check clears the warning where SpeechSynthesis can't help.
+    const applyMissing = (missing: boolean) => {
+      if (!missing) {
+        setVoiceMissing(false)
+        return
+      }
+      void generatedAudioReady('bg').then((ok) => {
+        if (alive) setVoiceMissing(!ok)
+      })
     }
-    const check = () => setVoiceMissing(voicesReady() && !voiceFor('bg'))
+    if (!ttsSupported) {
+      applyMissing(true)
+      return () => {
+        alive = false
+        stopSpeaking()
+      }
+    }
+    const check = () => applyMissing(voicesReady() && !voiceFor('bg'))
     check()
     const timer = window.setTimeout(() => {
-      setVoiceMissing(!voicesReady() || !voiceFor('bg'))
+      applyMissing(!voicesReady() || !voiceFor('bg'))
     }, 1500)
     window.speechSynthesis.addEventListener('voiceschanged', check)
     return () => {
+      alive = false
       window.clearTimeout(timer)
       window.speechSynthesis.removeEventListener('voiceschanged', check)
       stopSpeaking()

@@ -30,7 +30,39 @@ export const voiceFor = (lang: string): SpeechSynthesisVoice | undefined => {
   return allVoices().find((v) => normLang(v.lang).startsWith(target))
 }
 
-export function speak(text: string, lang: string) {
+// Pre-rendered ElevenLabs clips for the Learn pages — generated offline by
+// scripts/elevenlabs-tts.mjs into /audio/bg/, keyed by the exact bg string.
+// Checked before SpeechSynthesis so every device gets the same native voice;
+// anything absent from the manifest (the 3.3k-word corpus) still uses TTS.
+let manifestPromise: Promise<Record<string, string> | null> | null = null
+
+const audioManifest = () => {
+  manifestPromise ??= fetch(`${import.meta.env.BASE_URL}audio/bg/manifest.json`)
+    .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : null))
+    .catch(() => null)
+  return manifestPromise
+}
+
+// Resolves true when pre-rendered clips exist for a lang — voice-missing
+// hints consult this so generated audio silences the warning on devices
+// with no matching TTS voice (or no speech engine at all).
+export const generatedAudioReady = (lang: string): Promise<boolean> =>
+  normLang(lang) === 'bg'
+    ? audioManifest().then((m) => !!m && Object.keys(m).length > 0)
+    : Promise.resolve(false)
+
+let audioEl: HTMLAudioElement | null = null
+
+const playClip = (file: string, onError: () => void) => {
+  if (ttsSupported) window.speechSynthesis.cancel()
+  audioEl ??= new Audio()
+  audioEl.onerror = onError
+  audioEl.src = `${import.meta.env.BASE_URL}audio/bg/${file}`
+  audioEl.currentTime = 0
+  void audioEl.play().catch(onError)
+}
+
+const speakNative = (text: string, lang: string) => {
   if (!ttsSupported) return
   window.speechSynthesis.cancel()
   // Chrome can leave the queue stuck paused after cancel()
@@ -42,6 +74,18 @@ export function speak(text: string, lang: string) {
   window.speechSynthesis.speak(utter)
 }
 
+export function speak(text: string, lang: string) {
+  if (normLang(lang) === 'bg') {
+    void audioManifest().then((m) => {
+      const file = m?.[text]
+      if (file) playClip(file, () => speakNative(text, lang))
+      else speakNative(text, lang)
+    })
+    return
+  }
+  speakNative(text, lang)
+}
+
 // Waits for any in-flight utterance (e.g. a spoken answer) to finish before
 // speaking — unlike speak(), never cancels mid-word. Returns a cancel handle
 // so callers can drop a deferred speak on unmount/state change.
@@ -50,7 +94,11 @@ export function speakWhenIdle(text: string, lang: string): () => void {
   let cancelled = false
   const tick = () => {
     if (cancelled) return
-    if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+    if (
+      window.speechSynthesis.speaking ||
+      window.speechSynthesis.pending ||
+      (audioEl && !audioEl.paused && !audioEl.ended)
+    ) {
       window.setTimeout(tick, 120)
       return
     }
@@ -64,4 +112,8 @@ export function speakWhenIdle(text: string, lang: string): () => void {
 
 export function stopSpeaking() {
   if (ttsSupported) window.speechSynthesis.cancel()
+  if (audioEl) {
+    audioEl.pause()
+    audioEl.currentTime = 0
+  }
 }

@@ -6,7 +6,7 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from '../../../i18n'
 import type { Lang } from '../../../i18n'
-import { ttsSupported, voiceFor, voicesReady } from '../games/lexicon/speech'
+import { generatedAudioReady, ttsSupported, voiceFor, voicesReady } from '../games/lexicon/speech'
 import { learnLabel } from '../services/learning'
 
 interface LearnSelectProps {
@@ -32,17 +32,35 @@ export default function LearnSelect({
   const [voiceMissing, setVoiceMissing] = useState(false)
 
   useEffect(() => {
-    if (!learn || !ttsSupported) {
-      setVoiceMissing(learn !== null && !ttsSupported)
+    if (!learn) {
+      setVoiceMissing(false)
       return
     }
-    const check = () => setVoiceMissing(voicesReady() && !voiceFor(learn))
+    let alive = true
+    // Pre-rendered Learn clips cover bg even with no matching voice or engine.
+    const applyMissing = (missing: boolean) => {
+      if (!missing || learn !== 'bg') {
+        setVoiceMissing(missing)
+        return
+      }
+      void generatedAudioReady('bg').then((ok) => {
+        if (alive) setVoiceMissing(!ok)
+      })
+    }
+    if (!ttsSupported) {
+      applyMissing(true)
+      return () => {
+        alive = false
+      }
+    }
+    const check = () => applyMissing(voicesReady() && !voiceFor(learn))
     check()
     const timer = window.setTimeout(() => {
-      setVoiceMissing(!voicesReady() || !voiceFor(learn))
+      applyMissing(!voicesReady() || !voiceFor(learn))
     }, 1500)
     window.speechSynthesis.addEventListener('voiceschanged', check)
     return () => {
+      alive = false
       window.clearTimeout(timer)
       window.speechSynthesis.removeEventListener('voiceschanged', check)
     }
