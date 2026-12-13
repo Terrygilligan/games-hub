@@ -26,6 +26,7 @@ Environment quirks and traps that have bitten sessions before. Hard project rule
 - **Deploy only `firebase deploy --only hosting:games-hub` from THIS folder.** The site was overwritten once by a deploy from `C:\dictionary_game` (2026-10-31).
 - **Never deploy `firestore:indexes`** and never delete the farmfresh blocks in `firestore.rules` — the `(default)` DB is shared with the farmfresh app; a rules/index deploy replaces the whole ruleset. Add indexes via console/REST.
 - **App Check is wired but dormant** — do not enforce in Firebase console until confirmed; it gates ALL Firestore writes.
+- **PWA stale-chunk → blank dark page after a deploy** (bit 2026-12-11): a user with the app open (or the installed PWA running) across `firebase deploy` keeps the OLD bundle in memory; its lazy `import()` chunk hash no longer exists server-side → the game route renders a blank dark screen. Not a code bug — verify with headless Chrome (`chrome --headless --screenshot ... --virtual-time-budget=20000 <url>`) before debugging. User fix: Ctrl+Shift+R, or fully close/reopen the installed PWA (SW updates on next launch).
 
 ## Crossword pipeline (`scripts/`)
 
