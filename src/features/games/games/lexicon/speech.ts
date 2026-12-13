@@ -31,33 +31,36 @@ export const voiceFor = (lang: string): SpeechSynthesisVoice | undefined => {
 }
 
 // Pre-rendered ElevenLabs clips for the Learn pages — generated offline by
-// scripts/elevenlabs-tts.mjs into /audio/bg/, keyed by the exact bg string.
+// scripts/elevenlabs-tts.mjs into /audio/<lang>/, keyed by the exact string.
 // Checked before SpeechSynthesis so every device gets the same native voice;
-// anything absent from the manifest (the 3.3k-word corpus) still uses TTS.
-let manifestPromise: Promise<Record<string, string> | null> | null = null
+// anything absent from the manifest still uses TTS. One manifest per lang.
+const manifests = new Map<string, Promise<Record<string, string> | null>>()
 
-const audioManifest = () => {
-  manifestPromise ??= fetch(`${import.meta.env.BASE_URL}audio/bg/manifest.json`)
-    .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : null))
-    .catch(() => null)
-  return manifestPromise
+const audioManifest = (lang: string) => {
+  const l = normLang(lang)
+  let p = manifests.get(l)
+  if (!p) {
+    p = fetch(`${import.meta.env.BASE_URL}audio/${l}/manifest.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<Record<string, string>>) : null))
+      .catch(() => null)
+    manifests.set(l, p)
+  }
+  return p
 }
 
 // Resolves true when pre-rendered clips exist for a lang — voice-missing
 // hints consult this so generated audio silences the warning on devices
 // with no matching TTS voice (or no speech engine at all).
 export const generatedAudioReady = (lang: string): Promise<boolean> =>
-  normLang(lang) === 'bg'
-    ? audioManifest().then((m) => !!m && Object.keys(m).length > 0)
-    : Promise.resolve(false)
+  audioManifest(lang).then((m) => !!m && Object.keys(m).length > 0)
 
 let audioEl: HTMLAudioElement | null = null
 
-const playClip = (file: string, onError: () => void) => {
+const playClip = (lang: string, file: string, onError: () => void) => {
   if (ttsSupported) window.speechSynthesis.cancel()
   audioEl ??= new Audio()
   audioEl.onerror = onError
-  audioEl.src = `${import.meta.env.BASE_URL}audio/bg/${file}`
+  audioEl.src = `${import.meta.env.BASE_URL}audio/${lang}/${file}`
   audioEl.currentTime = 0
   void audioEl.play().catch(onError)
 }
@@ -75,15 +78,12 @@ const speakNative = (text: string, lang: string) => {
 }
 
 export function speak(text: string, lang: string) {
-  if (normLang(lang) === 'bg') {
-    void audioManifest().then((m) => {
-      const file = m?.[text]
-      if (file) playClip(file, () => speakNative(text, lang))
-      else speakNative(text, lang)
-    })
-    return
-  }
-  speakNative(text, lang)
+  const l = normLang(lang)
+  void audioManifest(l).then((m) => {
+    const file = m?.[text]
+    if (file) playClip(l, file, () => speakNative(text, lang))
+    else speakNative(text, lang)
+  })
 }
 
 // Waits for any in-flight utterance (e.g. a spoken answer) to finish before

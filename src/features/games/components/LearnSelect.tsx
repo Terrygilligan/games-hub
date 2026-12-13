@@ -37,13 +37,13 @@ export default function LearnSelect({
       return
     }
     let alive = true
-    // Pre-rendered Learn clips cover bg even with no matching voice or engine.
+    // Pre-rendered clips can cover a learn lang even with no matching voice.
     const applyMissing = (missing: boolean) => {
-      if (!missing || learn !== 'bg') {
-        setVoiceMissing(missing)
+      if (!missing) {
+        setVoiceMissing(false)
         return
       }
-      void generatedAudioReady('bg').then((ok) => {
+      void generatedAudioReady(learn).then((ok) => {
         if (alive) setVoiceMissing(!ok)
       })
     }

@@ -8,21 +8,30 @@
 // once inside the free credit tier, the API key never ships to the client,
 // and audio keeps working offline on flaky connections.
 //
-//   node scripts/elevenlabs-tts.mjs --list     enumerate items + char count
-//   node scripts/elevenlabs-tts.mjs --voices   list account voices (pick one)
-//   node scripts/elevenlabs-tts.mjs            generate missing clips
+//   node scripts/elevenlabs-tts.mjs --list           enumerate items + char count
+//   node scripts/elevenlabs-tts.mjs --voices         list account voices (pick one)
+//   node scripts/elevenlabs-tts.mjs --lang nl        render that lang's clips
+//   node scripts/elevenlabs-tts.mjs --max-chars 400  stop after N chars (budget cap)
 //
 // Env (.env.local, gitignored):
-//   ELEVENLABS_API_KEY=…      required for generation
-//   ELEVENLABS_VOICE_ID=…     required; run --voices to choose
+//   ELEVENLABS_API_KEY=…            required for generation
+//   ELEVENLABS_VOICE_ID=…           default voice (also used for bg)
+//   ELEVENLABS_VOICE_ID_<LANG>=…    per-lang override (e.g. _NL, _DE)
 
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
+const argVal = (flag) => {
+  const i = process.argv.indexOf(flag)
+  return i !== -1 ? process.argv[i + 1] : undefined
+}
+const LANG = argVal('--lang') || 'bg'
+const MAX_CHARS = argVal('--max-chars') ? parseInt(argVal('--max-chars'), 10) : Infinity
+
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const OUT_DIR = join(ROOT, 'public', 'audio', 'bg')
+const OUT_DIR = join(ROOT, 'public', 'audio', LANG)
 const MANIFEST_PATH = join(OUT_DIR, 'manifest.json')
 const OUTPUT_FORMAT = 'mp3_44100_64'
 const PAUSE_MS = 300
@@ -46,8 +55,8 @@ const sha = (s) => createHash('sha1').update(s).digest('hex').slice(0, 12)
 // Every string here must match, byte-for-byte, what the views pass to
 // speak(text, 'bg') — the manifest is keyed on the exact text.
 
-const collect = () => {
-  const items = new Map() // bgText -> source label
+const collectBg = () => {
+  const items = new Map() // text -> source label
 
   const add = (text, src) => {
     if (text && !items.has(text)) items.set(text, src)
@@ -79,6 +88,20 @@ const collect = () => {
 
   return items
 }
+
+// nl = the Memory/Lexicon learn-deck corpus (pairs.json .nl values — what
+// speak() receives when learn=nl). Corpus order is the JSON's key order.
+const collectNl = () => {
+  const { pairs } = JSON.parse(
+    readFileSync(join(ROOT, 'src/i18n/vocab/pairs.json'), 'utf8'))
+  const items = new Map()
+  for (const p of Object.values(pairs)) {
+    if (p.nl && !items.has(p.nl)) items.set(p.nl, 'pairs')
+  }
+  return items
+}
+
+const collect = () => (LANG === 'bg' ? collectBg() : collectNl())
 
 const loadManifest = () =>
   existsSync(MANIFEST_PATH) ? JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) : {}
@@ -113,9 +136,9 @@ if (args.includes('--voices')) {
 }
 
 if (!apiKey) { console.error('ELEVENLABS_API_KEY missing in .env.local'); process.exit(1) }
-const voiceId = env.ELEVENLABS_VOICE_ID
+const voiceId = env[`ELEVENLABS_VOICE_ID_${LANG.toUpperCase()}`] || env.ELEVENLABS_VOICE_ID
 if (!voiceId) {
-  console.error('ELEVENLABS_VOICE_ID missing — run with --voices to pick one')
+  console.error(`ELEVENLABS_VOICE_ID(_${LANG.toUpperCase()}) missing — run --voices to pick one`)
   process.exit(1)
 }
 
@@ -126,6 +149,10 @@ let rendered = 0, skipped = 0, failed = 0, chars = 0
 for (const [text] of items) {
   const file = `${sha(text)}.mp3`
   if (manifest[text] === file && existsSync(join(OUT_DIR, file))) { skipped++; continue }
+  if (chars + text.length > MAX_CHARS) {
+    console.log(`  budget cap ${MAX_CHARS} chars reached — stopping`)
+    break
+  }
 
   const render = async () => fetch(
     `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}?output_format=${OUTPUT_FORMAT}`,

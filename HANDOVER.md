@@ -242,4 +242,13 @@ speech.ts: speak() lazy-fetches manifest for bg → plays clip; misses
 feeds voiceMissing checks so the hint stays silent on voice-less devices.
 FREE-TIER GOTCHAS: api keys cant use library/premade voices (402) — must use
 a dashboard-created voice; voice-design API is paid-only; key needed
-voice_generation+text_to_speech scopes. ~2k chars of 10k free credits used.
+voice_generation+text_to_speech scopes. Voice-design PREVIEWS also burn
+credits (~7k of the 10k free budget went to dashboard/voice experiments).
+
+Multi-lang: script takes --lang nl (+ --max-chars N budget cap); voice per
+lang via ELEVENLABS_VOICE_ID_<LANG> (nl = "female dutch speaker 1"
+yQsvPlBuIs8XLevyen7s). nl corpus = 3,139 pairs.json .nl values (~19.8k
+chars) — only 76 rendered (398 chars) before the monthly budget ran out;
+re-run the same command after reset (2027-01-12) to fill the rest
+incrementally. speech.ts now does per-lang manifests; LearnSelect's
+voiceMissing consults generatedAudioReady(learn) for any lang.
