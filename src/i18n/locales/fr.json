@@ -215,7 +215,36 @@
       "shopping": "Achats",
       "emergency": "Urgences",
       "tapToReveal": "Touchez une phrase pour voir la traduction.",
-      "verbsHint": "Touchez un verbe pour voir sa conjugaison au présent — touchez une ligne pour l'entendre."
+      "verbsHint": "Touchez un verbe pour voir sa conjugaison au présent — touchez une ligne pour l'entendre.",
+      "takeQuiz": "Passer le quiz",
+      "passedBadge": "Réussi",
+      "passQuiz": "Réussissez le quiz « {topic} » pour débloquer",
+      "questionOf": "Question {n} sur {total}",
+      "whichMeaning": "Que signifie ceci ?",
+      "whichLetter": "Par quelle lettre ce mot commence-t-il ?",
+      "conjugateWith": "Conjuguez {verb} avec {person}",
+      "quizPassed": "Réussi !",
+      "quizFailed": "Pas encore — continuez",
+      "quizPassNext": "Débloqué : {topic} !",
+      "quizPassDone": "Tous les sujets terminés — bravo !",
+      "quizFail": "Presque — révisez et réessayez.",
+      "tryAgain": "Réessayer",
+      "quizContinue": "Continuer",
+      "closeQuiz": "Fermer"
+    },
+    "storage": {
+      "title": "Conserver votre progression sur cet appareil ?",
+      "body": "Games Hub retient les mots appris, la progression des jeux et votre langue — uniquement sur cet ordinateur ou téléphone. Rien n'est envoyé ni stocké sur nos serveurs : il est donc privé et sûr d'accepter. Si vous refusez, rien n'est conservé : chaque visite repart de zéro et quitter un jeu perd votre place.",
+      "allow": "Enregistrer sur cet appareil",
+      "deny": "Continuer sans enregistrer",
+      "note": "Sans enregistrement, nous ne pouvons pas mémoriser votre choix — nous redemanderons à la prochaine visite."
+    },
+    "storage": {
+      "title": "Conserver votre progression sur cet appareil ?",
+      "body": "Games Hub retient les mots appris, la progression des jeux et votre langue — uniquement sur cet ordinateur ou téléphone. Rien n'est envoyé ni stocké sur nos serveurs : il est donc privé et sûr d'accepter. Si vous refusez, rien n'est conservé : chaque visite repart de zéro et quitter un jeu perd votre place.",
+      "allow": "Enregistrer sur cet appareil",
+      "deny": "Continuer sans enregistrer",
+      "note": "Sans enregistrement, nous ne pouvons pas mémoriser votre choix — nous redemanderons à la prochaine visite."
     },
     "storage": {
       "title": "Conserver votre progression sur cet appareil ?",

@@ -215,7 +215,36 @@
       "shopping": "Shopping",
       "emergency": "Emergency",
       "tapToReveal": "Tap a phrase to reveal it — tap again to hide.",
-      "verbsHint": "Tap a verb to open its present-tense table — tap a row to hear it."
+      "verbsHint": "Tap a verb to open its present-tense table — tap a row to hear it.",
+      "takeQuiz": "Take the quiz",
+      "passedBadge": "Passed",
+      "passQuiz": "Pass the {topic} quiz to unlock",
+      "questionOf": "Question {n} of {total}",
+      "whichMeaning": "What does this mean?",
+      "whichLetter": "Which letter does this word start with?",
+      "conjugateWith": "Conjugate {verb} with {person}",
+      "quizPassed": "Passed!",
+      "quizFailed": "Not yet — keep going",
+      "quizPassNext": "Unlocked: {topic}!",
+      "quizPassDone": "All topics complete — well done!",
+      "quizFail": "Almost — review and try again.",
+      "tryAgain": "Try again",
+      "quizContinue": "Continue",
+      "closeQuiz": "Close"
+    },
+    "storage": {
+      "title": "Keep your progress on this device?",
+      "body": "Games Hub remembers learned words, game progress and your language — saved only on this laptop or phone. Nothing is sent to us or stored on our servers, so it's private and safe to say yes. If you don't allow it, nothing is kept: every visit starts fresh and leaving a game loses your place.",
+      "allow": "Save on this device",
+      "deny": "Continue without saving",
+      "note": "If you continue without saving, we can't remember that choice — we'll ask again next visit."
+    },
+    "storage": {
+      "title": "Keep your progress on this device?",
+      "body": "Games Hub remembers learned words, game progress and your language — saved only on this laptop or phone. Nothing is sent to us or stored on our servers, so it's private and safe to say yes. If you don't allow it, nothing is kept: every visit starts fresh and leaving a game loses your place.",
+      "allow": "Save on this device",
+      "deny": "Continue without saving",
+      "note": "If you continue without saving, we can't remember that choice — we'll ask again next visit."
     },
     "storage": {
       "title": "Keep your progress on this device?",

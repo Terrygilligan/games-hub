@@ -11,6 +11,7 @@
 //   node scripts/elevenlabs-tts.mjs --list           enumerate items + char count
 //   node scripts/elevenlabs-tts.mjs --voices         list account voices (pick one)
 //   node scripts/elevenlabs-tts.mjs --lang nl        render that lang's clips
+//   node scripts/elevenlabs-tts.mjs --lang bg --corpus   render pairs.json corpus
 //   node scripts/elevenlabs-tts.mjs --max-chars 400  stop after N chars (budget cap)
 //
 // Env (.env.local, gitignored):
@@ -62,10 +63,10 @@ const collectBg = () => {
     if (text && !items.has(text)) items.set(text, src)
   }
 
-  // 1. Alphabet primer words (alphabetData.ts: `word: '…'` lines)
+  // 1. Alphabet primer words + example sentences (alphabetData.ts)
   const alphabet = readFileSync(
     join(ROOT, 'src/features/games/games/alphabet/alphabetData.ts'), 'utf8')
-  for (const m of alphabet.matchAll(/word:\s*'([^']+)'/g)) add(m[1], 'alphabet')
+  for (const m of alphabet.matchAll(/\b(?:word|sentence):\s*'([^']+)'/g)) add(m[1], 'alphabet')
 
   // 2. Small words + phrases (generated pair JSONs — the .bg value)
   const vocabDir = join(ROOT, 'src/i18n/vocab')
@@ -89,19 +90,22 @@ const collectBg = () => {
   return items
 }
 
-// nl = the Memory/Lexicon learn-deck corpus (pairs.json .nl values — what
-// speak() receives when learn=nl). Corpus order is the JSON's key order.
-const collectNl = () => {
+// --corpus = the Memory/Lexicon learn-deck corpus (pairs.json values for the
+// lang — what speak() receives in learn decks). Corpus order = JSON key order.
+const collectPairs = (lang) => {
   const { pairs } = JSON.parse(
     readFileSync(join(ROOT, 'src/i18n/vocab/pairs.json'), 'utf8'))
   const items = new Map()
   for (const p of Object.values(pairs)) {
-    if (p.nl && !items.has(p.nl)) items.set(p.nl, 'pairs')
+    if (p[lang] && !items.has(p[lang])) items.set(p[lang], 'pairs')
   }
   return items
 }
 
-const collect = () => (LANG === 'bg' ? collectBg() : collectNl())
+const collect = () => {
+  if (process.argv.includes('--corpus')) return collectPairs(LANG)
+  return LANG === 'bg' ? collectBg() : collectPairs(LANG)
+}
 
 const loadManifest = () =>
   existsSync(MANIFEST_PATH) ? JSON.parse(readFileSync(MANIFEST_PATH, 'utf8')) : {}

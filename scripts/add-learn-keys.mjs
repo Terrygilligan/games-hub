@@ -42,6 +42,22 @@ const T = {
     storageAllow: 'Save on this device',
     storageDeny: 'Continue without saving',
     storageNote: "If you continue without saving, we can't remember that choice — we'll ask again next visit.",
+    takeQuiz: 'Take the quiz',
+    passedBadge: 'Passed',
+    passQuiz: 'Pass the {topic} quiz to unlock',
+    questionOf: 'Question {n} of {total}',
+    whichMeaning: 'What does this mean?',
+    whichLetter: 'Which letter does this word start with?',
+    conjugateWith: 'Conjugate {verb} with {person}',
+    quizPassed: 'Passed!',
+    quizFailed: 'Not yet — keep going',
+    quizPassNext: 'Unlocked: {topic}!',
+    quizPassDone: 'All topics complete — well done!',
+    quizFail: 'Almost — review and try again.',
+    tryAgain: 'Try again',
+    retest: 'Retest',
+    quizContinue: 'Continue',
+    closeQuiz: 'Close',
   },
   'en-us': {
     title: { name: 'Bulgarian Alphabet', description: 'Tap each Cyrillic letter to hear its word.' },
@@ -75,6 +91,22 @@ const T = {
     storageAllow: 'Save on this device',
     storageDeny: 'Continue without saving',
     storageNote: "If you continue without saving, we can't remember that choice — we'll ask again next visit.",
+    takeQuiz: 'Take the quiz',
+    passedBadge: 'Passed',
+    passQuiz: 'Pass the {topic} quiz to unlock',
+    questionOf: 'Question {n} of {total}',
+    whichMeaning: 'What does this mean?',
+    whichLetter: 'Which letter does this word start with?',
+    conjugateWith: 'Conjugate {verb} with {person}',
+    quizPassed: 'Passed!',
+    quizFailed: 'Not yet — keep going',
+    quizPassNext: 'Unlocked: {topic}!',
+    quizPassDone: 'All topics complete — well done!',
+    quizFail: 'Almost — review and try again.',
+    tryAgain: 'Try again',
+    retest: 'Retest',
+    quizContinue: 'Continue',
+    closeQuiz: 'Close',
   },
   'bg': {
     title: { name: 'Българска азбука', description: 'Докосни всяка кирилска буква, за да чуеш думата ѝ.' },
@@ -108,6 +140,22 @@ const T = {
     storageAllow: 'Запазвай на това устройство',
     storageDeny: 'Продължи без запазване',
     storageNote: 'Ако продължите без запазване, не можем да запомним избора ви — ще попитаме отново при следващото посещение.',
+    takeQuiz: 'Пробвай теста',
+    passedBadge: 'Преминато',
+    passQuiz: 'Мини теста „{topic}“, за да отключиш',
+    questionOf: 'Въпрос {n} от {total}',
+    whichMeaning: 'Какво означава това?',
+    whichLetter: 'С коя буква започва тази дума?',
+    conjugateWith: 'Спрегни {verb} с {person}',
+    quizPassed: 'Преминато!',
+    quizFailed: 'Още не — продължавай',
+    quizPassNext: 'Отключено: {topic}!',
+    quizPassDone: 'Всички теми завършени — браво!',
+    quizFail: 'Почти — прегледай и опитай пак.',
+    tryAgain: 'Опитай пак',
+    retest: 'Пак на тест',
+    quizContinue: 'Продължи',
+    closeQuiz: 'Затвори',
   },
   'de': {
     title: { name: 'Bulgarisches Alphabet', description: 'Tippe auf einen kyrillischen Buchstaben, um das Wort zu hören.' },
@@ -141,6 +189,22 @@ const T = {
     storageAllow: 'Auf diesem Gerät speichern',
     storageDeny: 'Ohne Speichern fortfahren',
     storageNote: 'Ohne Speichern können wir uns deine Wahl nicht merken — wir fragen beim nächsten Besuch wieder.',
+    takeQuiz: 'Quiz starten',
+    passedBadge: 'Bestanden',
+    passQuiz: 'Bestehe das „{topic}“-Quiz zum Freischalten',
+    questionOf: 'Frage {n} von {total}',
+    whichMeaning: 'Was bedeutet das?',
+    whichLetter: 'Mit welchem Buchstaben beginnt dieses Wort?',
+    conjugateWith: 'Konjugiere {verb} mit {person}',
+    quizPassed: 'Bestanden!',
+    quizFailed: 'Noch nicht — weiterüben',
+    quizPassNext: 'Freigeschaltet: {topic}!',
+    quizPassDone: 'Alle Themen geschafft — gut gemacht!',
+    quizFail: 'Fast — wiederholen und nochmal versuchen.',
+    tryAgain: 'Nochmal versuchen',
+    retest: 'Erneut testen',
+    quizContinue: 'Weiter',
+    closeQuiz: 'Schließen',
   },
   'es': {
     title: { name: 'Alfabeto búlgaro', description: 'Toca cada letra cirílica para escuchar su palabra.' },
@@ -174,6 +238,22 @@ const T = {
     storageAllow: 'Guardar en este dispositivo',
     storageDeny: 'Continuar sin guardar',
     storageNote: 'Si continúas sin guardar, no podemos recordar tu elección — volveremos a preguntar en la próxima visita.',
+    takeQuiz: 'Hacer el quiz',
+    passedBadge: 'Superado',
+    passQuiz: 'Supera el quiz de {topic} para desbloquear',
+    questionOf: 'Pregunta {n} de {total}',
+    whichMeaning: '¿Qué significa esto?',
+    whichLetter: '¿Con qué letra empieza esta palabra?',
+    conjugateWith: 'Conjuga {verb} con {person}',
+    quizPassed: '¡Superado!',
+    quizFailed: 'Aún no — sigue así',
+    quizPassNext: 'Desbloqueado: ¡{topic}!',
+    quizPassDone: 'Todos los temas completos — ¡bien hecho!',
+    quizFail: 'Casi — repasa e inténtalo de nuevo.',
+    tryAgain: 'Intentar de nuevo',
+    retest: 'Repetir el quiz',
+    quizContinue: 'Continuar',
+    closeQuiz: 'Cerrar',
   },
   'fr': {
     title: { name: 'Alphabet bulgare', description: 'Touchez chaque lettre cyrillique pour entendre son mot.' },
@@ -207,6 +287,22 @@ const T = {
     storageAllow: 'Enregistrer sur cet appareil',
     storageDeny: 'Continuer sans enregistrer',
     storageNote: 'Sans enregistrement, nous ne pouvons pas mémoriser votre choix — nous redemanderons à la prochaine visite.',
+    takeQuiz: 'Passer le quiz',
+    passedBadge: 'Réussi',
+    passQuiz: 'Réussissez le quiz « {topic} » pour débloquer',
+    questionOf: 'Question {n} sur {total}',
+    whichMeaning: 'Que signifie ceci ?',
+    whichLetter: 'Par quelle lettre ce mot commence-t-il ?',
+    conjugateWith: 'Conjuguez {verb} avec {person}',
+    quizPassed: 'Réussi !',
+    quizFailed: 'Pas encore — continuez',
+    quizPassNext: 'Débloqué : {topic} !',
+    quizPassDone: 'Tous les sujets terminés — bravo !',
+    quizFail: 'Presque — révisez et réessayez.',
+    tryAgain: 'Réessayer',
+    retest: 'Repasser le quiz',
+    quizContinue: 'Continuer',
+    closeQuiz: 'Fermer',
   },
   'nl': {
     title: { name: 'Bulgaars alfabet', description: 'Tik op een cyrillische letter om het woord te horen.' },
@@ -240,6 +336,22 @@ const T = {
     storageAllow: 'Bewaar op dit apparaat',
     storageDeny: 'Doorgaan zonder opslaan',
     storageNote: 'Zonder opslaan kunnen we je keuze niet onthouden — we vragen het bij je volgende bezoek opnieuw.',
+    takeQuiz: 'Doe de quiz',
+    passedBadge: 'Gehaald',
+    passQuiz: 'Haal de {topic}-quiz om te ontgrendelen',
+    questionOf: 'Vraag {n} van {total}',
+    whichMeaning: 'Wat betekent dit?',
+    whichLetter: 'Met welke letter begint dit woord?',
+    conjugateWith: 'Vervoeg {verb} met {person}',
+    quizPassed: 'Gehaald!',
+    quizFailed: 'Nog niet — doorgaan',
+    quizPassNext: 'Ontgrendeld: {topic}!',
+    quizPassDone: 'Alle onderwerpen voltooid — goed gedaan!',
+    quizFail: 'Bijna — oefen en probeer opnieuw.',
+    tryAgain: 'Opnieuw proberen',
+    retest: 'Quiz opnieuw doen',
+    quizContinue: 'Verder',
+    closeQuiz: 'Sluiten',
   },
 };
 
@@ -343,6 +455,31 @@ for (const loc of locales) {
       `      "note": ${esc(v.storageNote)}\n` +
       `    },\n`;
     txt = txt.replace(m7[0], m7[1] + block7);
+  }
+
+  // 8) quiz-gate keys for the Learn track (inside the learn block)
+  if (!txt.includes('"takeQuiz"')) {
+    const m8 = txt.match(/( {4}"learn": \{\n(?: {6}.*\n)*?)( {4}\},\n)/m);
+    if (!m8) throw new Error(`${loc}: learn block close not found (step8)`);
+    const add8 =
+      `      "takeQuiz": ${esc(v.takeQuiz)},\n` +
+      `      "passedBadge": ${esc(v.passedBadge)},\n` +
+      `      "passQuiz": ${esc(v.passQuiz)},\n` +
+      `      "questionOf": ${esc(v.questionOf)},\n` +
+      `      "whichMeaning": ${esc(v.whichMeaning)},\n` +
+      `      "whichLetter": ${esc(v.whichLetter)},\n` +
+      `      "conjugateWith": ${esc(v.conjugateWith)},\n` +
+      `      "quizPassed": ${esc(v.quizPassed)},\n` +
+      `      "quizFailed": ${esc(v.quizFailed)},\n` +
+      `      "quizPassNext": ${esc(v.quizPassNext)},\n` +
+      `      "quizPassDone": ${esc(v.quizPassDone)},\n` +
+      `      "quizFail": ${esc(v.quizFail)},\n` +
+      `      "tryAgain": ${esc(v.tryAgain)},\n` +
+      `      "retest": ${esc(v.retest)},\n` +
+      `      "quizContinue": ${esc(v.quizContinue)},\n` +
+      `      "closeQuiz": ${esc(v.closeQuiz)}\n`;
+    const head8 = m8[1].replace(/([^,\n])\n$/, '$1,\n');
+    txt = txt.replace(m8[0], head8 + add8 + m8[2]);
   }
 
   // sanity: still valid JSON

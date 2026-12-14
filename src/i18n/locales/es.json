@@ -215,7 +215,36 @@
       "shopping": "Compras",
       "emergency": "Emergencias",
       "tapToReveal": "Toca una frase para ver la traducción.",
-      "verbsHint": "Toca un verbo para ver su tabla de presente — toca una fila para escucharla."
+      "verbsHint": "Toca un verbo para ver su tabla de presente — toca una fila para escucharla.",
+      "takeQuiz": "Hacer el quiz",
+      "passedBadge": "Superado",
+      "passQuiz": "Supera el quiz de {topic} para desbloquear",
+      "questionOf": "Pregunta {n} de {total}",
+      "whichMeaning": "¿Qué significa esto?",
+      "whichLetter": "¿Con qué letra empieza esta palabra?",
+      "conjugateWith": "Conjuga {verb} con {person}",
+      "quizPassed": "¡Superado!",
+      "quizFailed": "Aún no — sigue así",
+      "quizPassNext": "Desbloqueado: ¡{topic}!",
+      "quizPassDone": "Todos los temas completos — ¡bien hecho!",
+      "quizFail": "Casi — repasa e inténtalo de nuevo.",
+      "tryAgain": "Intentar de nuevo",
+      "quizContinue": "Continuar",
+      "closeQuiz": "Cerrar"
+    },
+    "storage": {
+      "title": "¿Guardar tu progreso en este dispositivo?",
+      "body": "Games Hub recuerda palabras aprendidas, el progreso de los juegos y tu idioma — solo en este portátil o móvil. Nada se envía ni se guarda en nuestros servidores, así que es privado y seguro aceptar. Si no lo permites, nada se conserva: cada visita empieza de cero y salir de un juego pierde tu posición.",
+      "allow": "Guardar en este dispositivo",
+      "deny": "Continuar sin guardar",
+      "note": "Si continúas sin guardar, no podemos recordar tu elección — volveremos a preguntar en la próxima visita."
+    },
+    "storage": {
+      "title": "¿Guardar tu progreso en este dispositivo?",
+      "body": "Games Hub recuerda palabras aprendidas, el progreso de los juegos y tu idioma — solo en este portátil o móvil. Nada se envía ni se guarda en nuestros servidores, así que es privado y seguro aceptar. Si no lo permites, nada se conserva: cada visita empieza de cero y salir de un juego pierde tu posición.",
+      "allow": "Guardar en este dispositivo",
+      "deny": "Continuar sin guardar",
+      "note": "Si continúas sin guardar, no podemos recordar tu elección — volveremos a preguntar en la próxima visita."
     },
     "storage": {
       "title": "¿Guardar tu progreso en este dispositivo?",

@@ -1,5 +1,13 @@
 # Games Hub — Gotchas
 
+# ⚠ ONE EDIT PER MESSAGE — batched `edit` calls get silently interrupted ⚠
+# Parallel edit/exec batches drop every call after the first with
+# "Skipped due to interrupt before this tool call began execution".
+# DO NOT send multiple edits in one block — send one, wait, send the next.
+# For multi-site changes write a scratch .mjs/.cjs and run it instead.
+# (Bit this session SEVEN times on the quiz-gate + alphabet-sentence work —
+# owner asked for this in large letters 2026-12-10.)
+
 Environment quirks and traps that have bitten sessions before. Hard project rules live in `.agents/rules.md`; this file is the "things that wasted an hour" list. Add new entries as they're discovered.
 
 ## Agent shell (Windows + Git-Bash/WSL mix)

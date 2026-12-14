@@ -215,7 +215,36 @@
       "shopping": "Winkelen",
       "emergency": "Noodgeval",
       "tapToReveal": "Tik op een zin om de vertaling te zien.",
-      "verbsHint": "Tik op een werkwoord voor de vervoegingstabel — tik op een rij om hem te horen."
+      "verbsHint": "Tik op een werkwoord voor de vervoegingstabel — tik op een rij om hem te horen.",
+      "takeQuiz": "Doe de quiz",
+      "passedBadge": "Gehaald",
+      "passQuiz": "Haal de {topic}-quiz om te ontgrendelen",
+      "questionOf": "Vraag {n} van {total}",
+      "whichMeaning": "Wat betekent dit?",
+      "whichLetter": "Met welke letter begint dit woord?",
+      "conjugateWith": "Vervoeg {verb} met {person}",
+      "quizPassed": "Gehaald!",
+      "quizFailed": "Nog niet — doorgaan",
+      "quizPassNext": "Ontgrendeld: {topic}!",
+      "quizPassDone": "Alle onderwerpen voltooid — goed gedaan!",
+      "quizFail": "Bijna — oefen en probeer opnieuw.",
+      "tryAgain": "Opnieuw proberen",
+      "quizContinue": "Verder",
+      "closeQuiz": "Sluiten"
+    },
+    "storage": {
+      "title": "Voortgang op dit apparaat bewaren?",
+      "body": "Games Hub onthoudt geleerde woorden, spelvoortgang en je taalkeuze — alleen op deze laptop of telefoon. Er wordt niets naar ons verstuurd of op onze servers opgeslagen, dus het is privé en veilig om ja te zeggen. Sta je het niet toe, dan wordt niets bewaard: elk bezoek begint opnieuw en een spel verlaten verliest je plek.",
+      "allow": "Bewaar op dit apparaat",
+      "deny": "Doorgaan zonder opslaan",
+      "note": "Zonder opslaan kunnen we je keuze niet onthouden — we vragen het bij je volgende bezoek opnieuw."
+    },
+    "storage": {
+      "title": "Voortgang op dit apparaat bewaren?",
+      "body": "Games Hub onthoudt geleerde woorden, spelvoortgang en je taalkeuze — alleen op deze laptop of telefoon. Er wordt niets naar ons verstuurd of op onze servers opgeslagen, dus het is privé en veilig om ja te zeggen. Sta je het niet toe, dan wordt niets bewaard: elk bezoek begint opnieuw en een spel verlaten verliest je plek.",
+      "allow": "Bewaar op dit apparaat",
+      "deny": "Doorgaan zonder opslaan",
+      "note": "Zonder opslaan kunnen we je keuze niet onthouden — we vragen het bij je volgende bezoek opnieuw."
     },
     "storage": {
       "title": "Voortgang op dit apparaat bewaren?",

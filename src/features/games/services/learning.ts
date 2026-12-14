@@ -194,14 +194,15 @@ export function useLearnLang(): [Lang | null, (l: Lang | null) => void] {
 }
 
 // ── Learned-items store + progression gate ──────────────────────────────
-// Each learn page marks items learned (self-marked today; a quiz score-6
-// replaces the honor-system mark later). Topic N unlocks once the user has
-// ≥ LEARN_GATE learned marks in topic N-1 — "get a 6 before moving on".
+// Marks are self-tracked practice (✓ = "I think I know this"); once a topic
+// has ≥ LEARN_GATE marks its quiz unlocks, and scoring 6/6 passes it —
+// passing is what unlocks the next topic. "Get a 6 before moving on".
 export const LEARN_TOPICS = ['alphabet', 'small-words', 'phrases', 'verbs'] as const
 export type LearnTopic = (typeof LEARN_TOPICS)[number]
 export const LEARN_GATE = 6
 
 const learnedKey = (t: LearnTopic) => `games-hub.learned.${t}`
+const passedKey = (t: LearnTopic) => `games-hub.passed.${t}`
 
 const loadLearned = (t: LearnTopic): Set<string> => {
   try {
@@ -214,8 +215,32 @@ const loadLearned = (t: LearnTopic): Set<string> => {
 
 export const learnedCount = (t: LearnTopic): number => loadLearned(t).size
 
-export const isUnlocked = (t: LearnTopic): boolean => neededToUnlock(t) === 0
+export const isTopicPassed = (t: LearnTopic): boolean => {
+  try {
+    return localStorage.getItem(passedKey(t)) === '1'
+  } catch {
+    return false
+  }
+}
 
+export const markTopicPassed = (t: LearnTopic): void => {
+  try {
+    localStorage.setItem(passedKey(t), '1')
+  } catch {
+    // storage unavailable — pass lives for this session only
+  }
+}
+
+// Quiz becomes available once the topic has ≥ LEARN_GATE self-marks.
+export const quizReady = (t: LearnTopic): boolean => learnedCount(t) >= LEARN_GATE
+
+export const isUnlocked = (t: LearnTopic): boolean => {
+  const i = LEARN_TOPICS.indexOf(t)
+  return i <= 0 || isTopicPassed(LEARN_TOPICS[i - 1]!)
+}
+
+// Marks still needed before the previous topic's quiz unlocks (progress hint
+// on the locked card — the real gate is passing that quiz).
 export const neededToUnlock = (t: LearnTopic): number => {
   const i = LEARN_TOPICS.indexOf(t)
   return i <= 0 ? 0 : Math.max(0, LEARN_GATE - learnedCount(LEARN_TOPICS[i - 1]!))

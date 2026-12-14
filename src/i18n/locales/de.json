@@ -215,7 +215,36 @@
       "shopping": "Einkaufen",
       "emergency": "Notfall",
       "tapToReveal": "Tippe auf einen Satz, um die Übersetzung zu sehen.",
-      "verbsHint": "Tippe auf ein Verb für die Präsenstabelle — Zeile tippen zum Anhören."
+      "verbsHint": "Tippe auf ein Verb für die Präsenstabelle — Zeile tippen zum Anhören.",
+      "takeQuiz": "Quiz starten",
+      "passedBadge": "Bestanden",
+      "passQuiz": "Bestehe das „{topic}“-Quiz zum Freischalten",
+      "questionOf": "Frage {n} von {total}",
+      "whichMeaning": "Was bedeutet das?",
+      "whichLetter": "Mit welchem Buchstaben beginnt dieses Wort?",
+      "conjugateWith": "Konjugiere {verb} mit {person}",
+      "quizPassed": "Bestanden!",
+      "quizFailed": "Noch nicht — weiterüben",
+      "quizPassNext": "Freigeschaltet: {topic}!",
+      "quizPassDone": "Alle Themen geschafft — gut gemacht!",
+      "quizFail": "Fast — wiederholen und nochmal versuchen.",
+      "tryAgain": "Nochmal versuchen",
+      "quizContinue": "Weiter",
+      "closeQuiz": "Schließen"
+    },
+    "storage": {
+      "title": "Fortschritt auf diesem Gerät speichern?",
+      "body": "Games Hub merkt sich gelernte Wörter, Spielfortschritt und deine Sprachwahl — nur auf diesem Laptop oder Handy. Nichts wird an uns gesendet oder auf unseren Servern gespeichert — es ist privat und sicher, ja zu sagen. Wenn du es nicht erlaubst, wird nichts behalten: Jeder Besuch beginnt neu und das Verlassen eines Spiels verliert deinen Platz.",
+      "allow": "Auf diesem Gerät speichern",
+      "deny": "Ohne Speichern fortfahren",
+      "note": "Ohne Speichern können wir uns deine Wahl nicht merken — wir fragen beim nächsten Besuch wieder."
+    },
+    "storage": {
+      "title": "Fortschritt auf diesem Gerät speichern?",
+      "body": "Games Hub merkt sich gelernte Wörter, Spielfortschritt und deine Sprachwahl — nur auf diesem Laptop oder Handy. Nichts wird an uns gesendet oder auf unseren Servern gespeichert — es ist privat und sicher, ja zu sagen. Wenn du es nicht erlaubst, wird nichts behalten: Jeder Besuch beginnt neu und das Verlassen eines Spiels verliert deinen Platz.",
+      "allow": "Auf diesem Gerät speichern",
+      "deny": "Ohne Speichern fortfahren",
+      "note": "Ohne Speichern können wir uns deine Wahl nicht merken — wir fragen beim nächsten Besuch wieder."
     },
     "storage": {
       "title": "Fortschritt auf diesem Gerät speichern?",

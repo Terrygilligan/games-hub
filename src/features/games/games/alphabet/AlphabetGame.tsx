@@ -9,7 +9,7 @@ import { BG_ALPHABET } from './alphabetData'
 // Standalone alphabet learner — tap a Cyrillic letter, get the primer word +
 // emoji, TTS reads it aloud. bg-only for v1; other scripts = more data files.
 export default function AlphabetGame() {
-  const { t } = useTranslation()
+  const { t, lang: uiLang } = useTranslation()
   const [sel, setSel] = useState<number | null>(null)
   const [voiceMissing, setVoiceMissing] = useState(false)
   const learned = useLearnedSet('alphabet')
@@ -101,6 +101,20 @@ export default function AlphabetGame() {
               <span className="flex items-center gap-2 text-xl font-semibold">
                 {letter.word}
                 <Volume2 size={18} className="text-sky-600 dark:text-sky-400" />
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => speak(letter.sentence, 'bg')}
+              aria-label={`${letter.sentence} — ${t('games.learn.speak')}`}
+              className="mt-2 w-full rounded-xl border border-sky-100 px-4 py-2.5 text-center transition hover:bg-sky-50 dark:border-sky-900 dark:hover:bg-slate-800/60"
+            >
+              <span className="flex items-center justify-center gap-2 text-base font-medium">
+                {letter.sentence}
+                <Volume2 size={14} className="text-sky-600 dark:text-sky-400" />
+              </span>
+              <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
+                {letter.sentenceGloss[uiLang] ?? letter.sentenceGloss.en}
               </span>
             </button>
             <label className="mt-2 flex cursor-pointer items-center justify-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-300">

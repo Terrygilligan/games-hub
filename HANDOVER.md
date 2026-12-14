@@ -252,3 +252,42 @@ chars) — only 76 rendered (398 chars) before the monthly budget ran out;
 re-run the same command after reset (2027-01-12) to fill the rest
 incrementally. speech.ts now does per-lang manifests; LearnSelect's
 voiceMissing consults generatedAudioReady(learn) for any lang.
+
+## 2026-12-11 — Quiz-gated progression + alphabet sentences + full bg/nl corpora (live)
+
+ElevenLabs upgraded to Starter ($1 first month, 30k chars/mo, counter reset).
+Rendered this month (~20k chars used, ~10k left):
+
+- **bg corpus**: `--corpus` mode added to elevenlabs-tts.mjs — renders
+  pairs.json values for any lang. All 3,075 unique bg strings done; manifest
+  now 3,291 entries incl. 288 Learn items (learn=bg Memory decks now get the
+  real voice, not just Learn pages).
+- **alphabet sentences**: alphabetData.ts gained a per-letter primer sentence
+  (hand-authored, "Subject + е/са + adjective" reusing verb-table forms) +
+  per-locale gloss maps; rendered on the card under the word button. +30 clips.
+- **nl corpus**: 1,728 of 3,139 strings (55%) — capped at 10k chars this
+  month; incremental re-run `node scripts/elevenlabs-tts.mjs --lang nl` after
+  the Jan reset fills the rest. Owner order for future corpora: de then fr
+  (needs a dashboard-designed voice per lang first — API voice-design is
+  paid-only, and wells only have partial de/fr fills anyway).
+
+**Quiz-gate progression** (replaces honor-system learned marks):
+
+- `features/games/learn/quizData.ts` — per-topic question builders: alphabet
+  asks "which word starts with this letter" (primer-word options); small
+  words/phrases ask bg → meaning with same-group distractors; verbs ask
+  "pronoun + infinitive → conjugated form" with same-verb form decoys.
+- `LearnQuiz.tsx` — modal, 6 questions, 4 options, instant green/red flash,
+  progress dots; pass = 6/6 → `games-hub.passed.<topic>` localStorage flag.
+- `services/learning.ts` — `usePassedSet`/`isPassed`; topic gates now check
+  `passed` instead of mark count (marks remain as self-tracking).
+- `LearnView.tsx` — eligible topic cards get a quiz button under them;
+  after passing the button stays as "Retest" (owner: revision always
+  available, pass is permanent — no decay). `ti2idx` helper maps topic id →
+  track index. Failing shows the correct answer, no score shame, unlimited
+  reshuffled retries.
+- i18n: `games.learn.quiz.*` keys ×7 locales via step 8 of
+  scripts/add-learn-keys.mjs (incl. `retest` label).
+
+Deployed: two firebase deploys today (quiz+sentences+bg corpus, then nl
+corpus + retest). Verified manifests serving 200.
