@@ -156,6 +156,7 @@
       "lexicon": { "name": "Léxico relámpago", "description": "Relaciona cada palabra con su definición — la rapidez y las rachas se pagan." },
       "word-guess": { "name": "Adivina la palabra", "description": "Descubre la palabra oculta en seis intentos." },
       "word-ladder": { "name": "Escalera de palabras", "description": "Llega a la palabra objetivo letra a letra." },
+      "word-search": { "name": "Sopa de letras", "description": "Encuentra las palabras ocultas en la cuadrícula de letras — o busca las palabras de tu idioma de aprendizaje a partir de pistas en el tuyo." },
       "sudoku": { "name": "Sudoku", "description": "Rellena la cuadrícula 9×9 para que cada fila, columna y caja tenga 1–9." },
       "crossword": { "name": "Crucigrama", "description": "Rellena la cuadrícula con las pistas." },
       "2048": { "name": "2048", "description": "Desliza las fichas y combínalas hasta 2048." },
@@ -189,6 +190,8 @@
       "highScores": "Clasificación"
     },
     "learn": {
+      "practiceBadge": "Práctica",
+      "practiceDesc": "Práctica de vocabulario relajada: encuentra tus palabras de aprendizaje ocultas en la cuadrícula.",
       "label": "Aprendizaje",
       "off": "Desactivado",
       "voiceMissing": "Sin voz para este idioma en este dispositivo — solo texto, sin sonido.",
@@ -551,7 +554,24 @@
         ["Z", "X", "C", "V", "B", "N", "M"]
       ]
     },
-    "dictionary": {
+        "wordsearch": {
+      "classic": "Clásico 10×10",
+      "expert": "Experto 12×12",
+      "instructions": "Arrastra por la cuadrícula para marcar cada palabra oculta, o toca su primera y última letra.",
+      "found": "Encontradas {found}/{total}",
+      "time": "Tiempo",
+      "best": "Récord",
+      "newPuzzle": "Nuevo puzle",
+      "victory": "¡Puzle completado!",
+      "finalScore": "Puntuación final",
+      "newBest": "¡Nuevo récord personal!",
+      "playAgain": "Jugar de nuevo",
+      "submitScore": "Enviar puntuación",
+      "submitting": "Enviando…",
+      "highScores": "Clasificación",
+      "learnComingSoon": "El modo de aprendizaje aún no está disponible para este idioma — próximamente."
+    },
+"dictionary": {
       "fiveLetter": [
         "ABETO", "ABRIL", "ACERO", "ACTOR", "ADOBE", "AGUAS", "AIRES", "ALBUM", "ALCES", "ALGAS",
         "ALTAR", "ALTOS", "AMBOS", "AMIGO", "AMORE", "ANDAR", "ANCHO", "ANGEL", "ANIMA", "ANTES",

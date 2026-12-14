@@ -156,6 +156,7 @@
       "lexicon": { "name": "Lexique éclair", "description": "Associe chaque mot à sa définition — rapidité et séries sont récompensées." },
       "word-guess": { "name": "Devine le mot", "description": "Trouve le mot caché en six essais." },
       "word-ladder": { "name": "Échelle de mots", "description": "Atteins le mot cible lettre par lettre." },
+      "word-search": { "name": "Mots cachés", "description": "Trouve les mots cachés dans la grille de lettres — ou repère les mots de ta langue cible grâce à des indices dans la tienne." },
       "sudoku": { "name": "Sudoku", "description": "Remplis la grille 9×9 pour que chaque ligne, colonne et carré contienne 1–9." },
       "crossword": { "name": "Mots croisés", "description": "Remplis la grille avec les indices." },
       "2048": { "name": "2048", "description": "Glisse les tuiles et fusionne-les jusqu'à 2048." },
@@ -189,6 +190,8 @@
       "highScores": "Classement"
     },
     "learn": {
+      "practiceBadge": "Pratique",
+      "practiceDesc": "Pratique de vocabulaire détendue — trouve tes mots d’apprentissage cachés dans la grille.",
       "label": "Apprentissage",
       "off": "Désactivé",
       "voiceMissing": "Aucune voix pour cette langue sur cet appareil — texte seul, pas de son.",
@@ -562,7 +565,24 @@
         ["W", "X", "C", "V", "B", "N", "É", "È", "À", "Ç"]
       ]
     },
-    "dictionary": {
+        "wordsearch": {
+      "classic": "Classique 10×10",
+      "expert": "Expert 12×12",
+      "instructions": "Fais glisser sur la grille pour marquer chaque mot caché — ou touche sa première et sa dernière lettre.",
+      "found": "Trouvés {found}/{total}",
+      "time": "Temps",
+      "best": "Record",
+      "newPuzzle": "Nouvelle grille",
+      "victory": "Grille terminée !",
+      "finalScore": "Score final",
+      "newBest": "Nouveau record personnel !",
+      "playAgain": "Rejouer",
+      "submitScore": "Envoyer le score",
+      "submitting": "Envoi…",
+      "highScores": "Classement",
+      "learnComingSoon": "Le mode apprentissage n'est pas encore disponible pour cette langue — bientôt disponible."
+    },
+"dictionary": {
       "fiveLetter": [
         "ABIME", "ABORD", "ACHAT", "ACIDE", "ACTIF", "ADIEU", "ADMET", "AFFUT", "AGENT", "AGILE",
         "AIDER", "AIGLE", "AIGRE", "AIMER", "ALARM", "ALBUM", "ALIZE", "ALLER", "ALPES", "AMBRE",

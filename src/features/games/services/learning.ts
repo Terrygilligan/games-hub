@@ -29,7 +29,7 @@ const norm = (s: string): string =>
   s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 
 // en-us displays its own spelling where the corpus knows one.
-const fieldOf = (en: string, e: PairEntry, lang: string): string | undefined =>
+export const fieldOf = (en: string, e: PairEntry, lang: string): string | undefined =>
   lang === 'en' ? en : lang === 'en-us' ? ((e.enUs as string) ?? en) : (e[lang] as string | undefined)
 
 // lang → normalized-word → en-key index, built once per PairsFile instance.

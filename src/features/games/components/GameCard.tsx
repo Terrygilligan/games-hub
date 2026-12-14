@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { ALargeSmall, Bomb, BookOpen, Brain, BrickWall, Calculator, Columns4, Crosshair, Gamepad2, GraduationCap, Grid3x3, Hash, Heart, Keyboard, Layers, LayoutGrid, Play, Puzzle, Rocket, Trophy, Type, Waypoints, Worm, Zap } from 'lucide-react'
+import { ALargeSmall, Bomb, BookOpen, Brain, BrickWall, Calculator, Columns4, Crosshair, Gamepad2, GraduationCap, Grid3x3, Hash, Heart, Keyboard, Layers, LayoutGrid, Play, Puzzle, Rocket, Search, Trophy, Type, Waypoints, Worm, Zap } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { GameMetadata } from '../types'
 import { useTranslation } from '../../../i18n'
@@ -28,6 +28,7 @@ export const ICONS: Record<string, LucideIcon> = {
   crosshair: Crosshair,
   rocket: Rocket,
   'a-large-small': ALargeSmall,
+  search: Search,
 }
 
 interface GameCardProps {

@@ -53,6 +53,15 @@ export const GAME_REGISTRY: GameMetadata[] = [
     route: '/games/word-ladder',
   },
   {
+    id: 'word-search',
+    titleKey: 'games.titles.word-search.name',
+    descriptionKey: 'games.titles.word-search.description',
+    icon: 'search',
+    status: 'available',
+    route: '/games/word-search',
+    boardId: 'word-search.classic',
+  },
+  {
     id: 'sudoku',
     titleKey: 'games.titles.sudoku.name',
     descriptionKey: 'games.titles.sudoku.description',

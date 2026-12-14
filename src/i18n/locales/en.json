@@ -156,6 +156,7 @@
       "lexicon": { "name": "Lexicon Blitz", "description": "Match each word to its definition — speed and streaks pay off." },
       "word-guess": { "name": "Word Guess", "description": "Find the hidden five-letter word in six tries." },
       "word-ladder": { "name": "Word Ladder", "description": "Reach the target word one letter at a time." },
+      "word-search": { "name": "Word Search", "description": "Find the hidden words in the letter grid — or hunt your target language's words from clues in yours." },
       "sudoku": { "name": "Sudoku", "description": "Fill the 9×9 grid so every row, column and box holds 1–9." },
       "crossword": { "name": "Crossword", "description": "Fill the grid using the clues." },
       "2048": { "name": "2048", "description": "Slide the tiles and merge your way to 2048." },
@@ -189,6 +190,8 @@
       "highScores": "High scores"
     },
     "learn": {
+      "practiceBadge": "Practice",
+      "practiceDesc": "Relaxed vocabulary practice — find your learning words hidden in the grid.",
       "label": "Learn",
       "off": "Off",
       "voiceMissing": "No voice for this language on this device — text only, no sound.",
@@ -554,7 +557,24 @@
         ["Z", "X", "C", "V", "B", "N", "M"]
       ]
     },
-    "dictionary": {
+        "wordsearch": {
+      "classic": "Classic 10×10",
+      "expert": "Expert 12×12",
+      "instructions": "Drag across the grid to mark each hidden word — or tap its first and last letter.",
+      "found": "Found {found}/{total}",
+      "time": "Time",
+      "best": "Best",
+      "newPuzzle": "New puzzle",
+      "victory": "Puzzle complete!",
+      "finalScore": "Final score",
+      "newBest": "New personal best!",
+      "playAgain": "Play again",
+      "submitScore": "Submit score",
+      "submitting": "Submitting…",
+      "highScores": "High scores",
+      "learnComingSoon": "Learning mode isn't available for this language yet — coming soon."
+    },
+"dictionary": {
       "fiveLetter": [
         "ABOUT", "ABOVE", "ACTOR", "ACUTE", "ADMIT", "ADOPT", "ADORE", "AGILE", "ALARM", "ALBUM",
         "ALERT", "ALIVE", "ALLOW", "ANGEL", "ANGRY", "APPLE", "APPLY", "ARENA", "ARGUE", "ARISE",

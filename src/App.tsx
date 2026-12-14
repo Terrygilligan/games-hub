@@ -24,6 +24,7 @@ const FifteenGame = lazy(() => import('./features/games/games/fifteen/FifteenGam
 const AimTrainerGame = lazy(() => import('./features/games/games/aim/AimTrainerGame'))
 const AlienShooterGame = lazy(() => import('./features/games/games/alienshooter/AlienShooterGame'))
 const AlphabetGame = lazy(() => import('./features/games/games/alphabet/AlphabetGame'))
+const WordSearchGame = lazy(() => import('./features/games/games/wordsearch/WordSearchGame'))
 const LearnView = lazy(() => import('./features/games/learn/LearnView'))
 const SmallWordsView = lazy(() => import('./features/games/learn/SmallWordsView'))
 const PhrasesView = lazy(() => import('./features/games/learn/PhrasesView'))
@@ -66,6 +67,7 @@ export default function App() {
           <Route path="games/aim" element={lazyEl(<AimTrainerGame />)} />
           <Route path="games/alien-shooter" element={lazyEl(<AlienShooterGame />)} />
           <Route path="games/alphabet" element={lazyEl(<AlphabetGame />)} />
+          <Route path="games/word-search" element={lazyEl(<WordSearchGame />)} />
           <Route path="learn" element={lazyEl(<LearnView />)} />
           <Route path="learn/small-words" element={lazyEl(<SmallWordsView />)} />
           <Route path="learn/phrases" element={lazyEl(<PhrasesView />)} />

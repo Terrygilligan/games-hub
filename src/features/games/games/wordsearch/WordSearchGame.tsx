@@ -1,0 +1,520 @@
+// Word Search — standalone uses the per-locale dictionary lists; the shared
+// learn pref flips it into passive-learner mode (uiLang clues → learnLang
+// grid words from pairs.json). Scoring/leaderboards/daily are standalone-only
+// — learning stays relaxed, no competition.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { ArrowLeft, CalendarDays, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
+import { getDict, useTranslation } from '../../../../i18n'
+import type { Lang } from '../../../../i18n'
+import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
+import { submitScore } from '../../services/leaderboardService'
+import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
+import { dailyLabel, dailySeed } from '../../services/daily'
+import LeaderboardModal from '../../components/LeaderboardModal'
+import LearnSelect from '../../components/LearnSelect'
+import PauseOverlay from '../../components/PauseOverlay'
+import ResumePrompt from '../../components/ResumePrompt'
+import WordSearchGrid from './WordSearchGrid'
+import WordList from './WordList'
+import type { WordItem } from './WordList'
+import VictoryModal, { formatTime } from './VictoryModal'
+import { generate, gridForm, isCandidate, placementCells, seededShuffle } from './generator'
+import type { Board, Placement } from './generator'
+import { fieldOf, learnLangsFor, loadPairs, useLearnLang } from '../../services/learning'
+import type { PairsFile } from '../../services/learning'
+import { speak } from '../lexicon/speech'
+
+const MODES = {
+  classic: { size: 10, words: 8 },
+  expert: { size: 12, words: 12 },
+} as const
+type Mode = keyof typeof MODES
+type Phase = 'playing' | 'won'
+type Item = WordItem & { form: string }
+
+const saveId = (mode: Mode) => `word-search.${mode}`
+const bestKey = (mode: Mode, daily: boolean) =>
+  `games-hub.best.word-search.${mode}${daily ? '.daily' : ''}`
+const boardId = (mode: Mode, daily: boolean) => `word-search${daily ? '-daily' : ''}.${mode}`
+
+const loadBest = (mode: Mode, daily: boolean): number => {
+  try {
+    return Number(localStorage.getItem(bestKey(mode, daily))) || 0
+  } catch {
+    return 0
+  }
+}
+
+const saveBest = (mode: Mode, daily: boolean, v: number) => {
+  try {
+    localStorage.setItem(bestKey(mode, daily), String(v))
+  } catch {
+    // storage unavailable
+  }
+}
+
+interface WsSave {
+  mode: Mode
+  daily: boolean
+  day?: string
+  learnLang: Lang | null
+  gridLang: string
+  seed: number
+  items: Item[]
+  found: string[]
+  elapsed: number
+  paused: boolean
+}
+
+const standalonePool = (uiLang: Lang, size: number): Item[] => {
+  const d = getDict(uiLang).games.dictionary
+  const seen = new Set<string>()
+  const out: Item[] = []
+  for (const w of [...d.fourLetter, ...d.fiveLetter, ...d.sixLetter]) {
+    if (!isCandidate(w, size)) continue
+    const form = gridForm(w)
+    if (seen.has(form)) continue
+    seen.add(form)
+    out.push({ id: w, clue: w, target: w, form })
+  }
+  return out
+}
+
+const learnerPool = (file: PairsFile, uiLang: Lang, learnLang: Lang, size: number): Item[] => {
+  const seen = new Set<string>()
+  const out: Item[] = []
+  for (const [en, e] of Object.entries(file.pairs)) {
+    const clue = fieldOf(en, e, uiLang)
+    const target = fieldOf(en, e, learnLang)
+    if (!clue || !target || !isCandidate(target, size)) continue
+    const form = gridForm(target)
+    if (seen.has(form)) continue
+    seen.add(form)
+    out.push({ id: en, clue, target, form })
+  }
+  return out
+}
+
+// First `count` items whose grid forms don't contain each other — a word
+// hidden entirely inside another would be ambiguous to mark.
+const pickItems = (ordered: Item[], count: number): Item[] => {
+  const out: Item[] = []
+  for (const it of ordered) {
+    if (out.length >= count) break
+    if (out.some((o) => it.form.includes(o.form) || o.form.includes(it.form))) continue
+    out.push(it)
+  }
+  return out
+}
+
+export default function WordSearchGame() {
+  const { lang, t } = useTranslation()
+
+  const [mode, setMode] = useState<Mode>('classic')
+  const [learn, setLearn] = useLearnLang()
+  const [file, setFile] = useState<PairsFile | null>(null)
+  const [daily, setDaily] = useState(false)
+  const [phase, setPhase] = useState<Phase>('playing')
+  const [board, setBoard] = useState<Board | null>(null)
+  const [items, setItems] = useState<Item[]>([])
+  const [found, setFound] = useState<Set<string>>(new Set())
+  const [elapsed, setElapsed] = useState(0)
+  const [score, setScore] = useState(0)
+  const [best, setBest] = useState(() => loadBest('classic', false))
+  const [isNewBest, setIsNewBest] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [showLeaderboard, setShowLeaderboard] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const [pendingSave, setPendingSave] = useState<WsSave | null>(() => {
+    for (const m of Object.keys(MODES) as Mode[]) {
+      const s = loadGame<WsSave>(saveId(m))
+      if (s) return s
+    }
+    return null
+  })
+  const pendingSaveRef = useRef(pendingSave !== null)
+  const placementsRef = useRef<Map<string, Placement>>(new Map())
+  const seedRef = useRef(0)
+  const startRef = useRef(0)
+  const pausedRef = useRef(false)
+  const dailyRef = useRef(false)
+  const scoreRef = useRef(0)
+
+  const learnLang = learn !== null && learn !== lang ? learn : null
+  const learnOptions = file ? learnLangsFor(file, lang) : []
+  const learner = !!(learnLang && learnOptions.includes(learnLang))
+  const gridLang = learner && learnLang ? learnLang : lang
+
+  const newGame = useCallback(
+    (m: Mode, dl: boolean, lr: boolean, ll: Lang | null, f: PairsFile | null) => {
+      const { size, words } = MODES[m]
+      const seed = dl
+        ? dailySeed() * 2 + (m === 'expert' ? 1 : 0)
+        : Math.floor(Math.random() * 2 ** 31)
+      const gl = lr && ll ? ll : lang
+      const pool = lr && ll && f ? learnerPool(f, lang, ll, size) : standalonePool(lang, size)
+      const picked = pickItems(seededShuffle(pool, seed), words)
+      const b = generate(
+        size,
+        picked.map((i) => i.form),
+        picked.length,
+        seed,
+        gl,
+      )
+      const map = new Map<string, Placement>()
+      b.placements.forEach((p, i) => map.set(b.words[i]!, p))
+      placementsRef.current = map
+      seedRef.current = seed
+      setItems(
+        picked
+          .filter((i) => b.words.includes(i.form))
+          .sort((a, b2) => a.clue.localeCompare(b2.clue, lang)),
+      )
+      setBoard(b)
+      setFound(new Set())
+      setElapsed(0)
+      setScore(0)
+      scoreRef.current = 0
+      setIsNewBest(false)
+      setSubmitting(false)
+      setSubmitted(false)
+      pausedRef.current = false
+      setPaused(false)
+      startRef.current = Date.now()
+      setPhase('playing')
+      if (!pendingSaveRef.current) clearGame(saveId(m))
+    },
+    [lang],
+  )
+
+  useEffect(() => {
+    void loadPairs()
+      .then(setFile)
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    setBest(loadBest(mode, daily))
+  }, [mode, daily])
+
+  useEffect(() => {
+    if (pendingSaveRef.current) return // hold off until resume decision
+    if (learner && !file) return // need the corpus to build the board
+    newGame(mode, daily, learner, learnLang, file)
+  }, [mode, daily, learner, learnLang, file, lang, newGame])
+
+  useEffect(() => {
+    if (phase !== 'playing' || paused || !board) return
+    const id = window.setInterval(() => {
+      setElapsed(Math.floor((Date.now() - startRef.current) / 1000))
+    }, 250)
+    return () => window.clearInterval(id)
+  }, [phase, paused, board])
+
+  const togglePause = useCallback(() => {
+    if (phase !== 'playing') return
+    if (pausedRef.current) {
+      pausedRef.current = false
+      setPaused(false)
+      startRef.current = Date.now() - elapsed * 1000
+    } else {
+      pausedRef.current = true
+      setPaused(true)
+    }
+  }, [phase, elapsed])
+
+  useAutoSave(() => {
+    if (phase !== 'playing' || !board || found.size === 0) return
+    saveGame<WsSave>(saveId(mode), {
+      mode,
+      daily: dailyRef.current,
+      day: dailyRef.current ? dailyLabel() : undefined,
+      learnLang: learner ? learnLang : null,
+      gridLang,
+      seed: seedRef.current,
+      items,
+      found: [...found],
+      elapsed: pausedRef.current
+        ? elapsed
+        : Math.floor((Date.now() - startRef.current) / 1000),
+      paused: pausedRef.current,
+    })
+  })
+
+  const resumeSave = (s: WsSave) => {
+    if (s.daily && s.day !== dailyLabel()) {
+      discardSave()
+      return
+    }
+    pendingSaveRef.current = false
+    setMode(s.mode)
+    dailyRef.current = s.daily
+    setDaily(s.daily)
+    setLearn(s.learnLang ?? null)
+    seedRef.current = s.seed
+    const b = generate(
+      MODES[s.mode].size,
+      s.items.map((i) => i.form),
+      s.items.length,
+      s.seed,
+      s.gridLang,
+    )
+    const map = new Map<string, Placement>()
+    b.placements.forEach((p, i) => map.set(b.words[i]!, p))
+    placementsRef.current = map
+    setItems(s.items)
+    setBoard(b)
+    setFound(new Set(s.found))
+    setElapsed(s.elapsed)
+    startRef.current = Date.now() - s.elapsed * 1000
+    pausedRef.current = s.paused
+    setPaused(s.paused)
+    setBest(loadBest(s.mode, s.daily))
+    setPhase('playing')
+    setPendingSave(null)
+  }
+
+  const discardSave = () => {
+    for (const m of Object.keys(MODES) as Mode[]) clearGame(saveId(m))
+    pendingSaveRef.current = false
+    setPendingSave(null)
+  }
+
+  const toggleDaily = () => {
+    const next = !dailyRef.current
+    dailyRef.current = next
+    setDaily(next)
+    setBest(loadBest(mode, next))
+  }
+
+  const pickLearn = (l: Lang | null) => setLearn(l)
+
+  const foundCells = new Set<string>()
+  for (const it of items) {
+    if (!found.has(it.id)) continue
+    const p = placementsRef.current.get(it.form)
+    if (p) for (const c of placementCells(p)) foundCells.add(`${c.r},${c.c}`)
+  }
+
+  const finish = (count: number) => {
+    const sec = Math.max(1, Math.round((Date.now() - startRef.current) / 1000))
+    setElapsed(sec)
+    if (!learner) {
+      const sc = count * 100 + Math.max(0, MODES[mode].words * 30 - sec) * 5
+      scoreRef.current = sc
+      setScore(sc)
+      if (sc > loadBest(mode, dailyRef.current)) {
+        saveBest(mode, dailyRef.current, sc)
+        setBest(sc)
+        setIsNewBest(true)
+      }
+    }
+    setPhase('won')
+    clearGame(saveId(mode))
+  }
+
+  const onSelect = (w: string) => {
+    if (phase !== 'playing' || pausedRef.current) return
+    const rev = [...w].reverse().join('')
+    const hit = items.find((i) => !found.has(i.id) && (i.form === w || i.form === rev))
+    if (!hit) return
+    const next = new Set(found)
+    next.add(hit.id)
+    setFound(next)
+    if (learner && learnLang) speak(hit.target, learnLang)
+    if (next.size === items.length) finish(next.size)
+  }
+
+  const handleSubmit = async (nickname: string) => {
+    const name = nickname.trim()
+    if (!name || submitting) return
+    setSubmitting(true)
+    setNickname(name)
+    const ok = await submitScore({
+      gameId: boardId(mode, dailyRef.current),
+      playerId: getPlayerId(),
+      nickname: name,
+      score: scoreRef.current,
+    })
+    setSubmitting(false)
+    if (ok) setSubmitted(true)
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-8">
+        <div className="mb-4 flex items-center justify-between">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500 transition hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+          >
+            <ArrowLeft size={16} />
+            {t('games.actions.backToHub')}
+          </Link>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={togglePause}
+              disabled={phase !== 'playing'}
+              aria-label={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              title={paused ? t('games.pause.resume') : t('games.pause.pause')}
+              className="inline-flex items-center rounded-lg p-2 text-sky-700 transition hover:bg-sky-500/10 disabled:opacity-40 dark:text-sky-300"
+            >
+              {paused ? <Play size={15} /> : <Pause size={15} />}
+            </button>
+            {!learner && (
+              <>
+                <button
+                  type="button"
+                  onClick={toggleDaily}
+                  aria-label={t('games.daily.daily')}
+                  title={t('games.daily.hint')}
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                    daily
+                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                      : 'text-slate-500 hover:bg-slate-500/10 dark:text-slate-400'
+                  }`}
+                >
+                  <CalendarDays size={15} />
+                  <span className="hidden sm:inline">{t('games.daily.daily')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowLeaderboard(true)}
+                  aria-label={t('games.wordsearch.highScores')}
+                  title={t('games.wordsearch.highScores')}
+                  className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-sky-700 transition hover:bg-sky-500/10 dark:text-sky-300"
+                >
+                  <Trophy size={15} />
+                  <span className="hidden sm:inline">{t('games.wordsearch.highScores')}</span>
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+
+        <div className="mb-3 flex items-center justify-between text-sm">
+          <span className="font-semibold">
+            {t('games.wordsearch.found', { found: found.size, total: items.length })}
+          </span>
+          <span className="text-slate-500 dark:text-slate-400">
+            {t('games.wordsearch.time')}: {formatTime(elapsed)}
+            {!learner && (
+              <span className="ml-3">
+                {t('games.wordsearch.best')}: {best}
+              </span>
+            )}
+          </span>
+        </div>
+
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex gap-2">
+            {(Object.keys(MODES) as Mode[]).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={m === mode}
+                onClick={() => setMode(m)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                  m === mode
+                    ? 'bg-sky-700 text-white'
+                    : 'bg-slate-200 text-slate-600 hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
+                }`}
+              >
+                {t(`games.wordsearch.${m}`)}
+              </button>
+            ))}
+            {!daily && (
+              <button
+                type="button"
+                onClick={() => newGame(mode, daily, learner, learnLang, file)}
+                aria-label={t('games.wordsearch.newPuzzle')}
+                title={t('games.wordsearch.newPuzzle')}
+                className="inline-flex items-center gap-1 rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              >
+                <RotateCcw size={13} />
+                {t('games.wordsearch.newPuzzle')}
+              </button>
+            )}
+          </div>
+          {learnOptions.length > 0 ? (
+            <LearnSelect
+              id="wordsearch-learn"
+              learn={learner ? learnLang : null}
+              options={learnOptions}
+              onChange={pickLearn}
+            />
+          ) : (
+            file && (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {t('games.wordsearch.learnComingSoon')}
+              </p>
+            )
+          )}
+        </div>
+
+        <div className="relative mx-auto w-full max-w-[520px]">
+          {board && (
+            <WordSearchGrid
+              size={board.size}
+              grid={board.grid}
+              foundCells={foundCells}
+              disabled={phase !== 'playing'}
+              onSelect={onSelect}
+            />
+          )}
+
+          <PauseOverlay open={paused} onResume={togglePause} />
+          <ResumePrompt
+            open={pendingSave !== null}
+            onResume={() => pendingSave && resumeSave(pendingSave)}
+            onNew={discardSave}
+          />
+
+          {phase === 'won' && (
+            <VictoryModal
+              learner={learner}
+              score={score}
+              elapsed={elapsed}
+              pairs={items}
+              isNewBest={isNewBest}
+              submitting={submitting}
+              submitted={submitted}
+              gameId={boardId(mode, dailyRef.current)}
+              defaultNickname={getNickname() ?? ''}
+              onSubmit={handleSubmit}
+              onPlayAgain={() => newGame(mode, daily, learner, learnLang, file)}
+              onShowLeaderboard={() => setShowLeaderboard(true)}
+              onSpeak={(it) => learnLang && speak(it.target, learnLang)}
+            />
+          )}
+        </div>
+
+        <div className="mt-4">
+          <WordList
+            items={items}
+            found={found}
+            learner={learner}
+            onSpeak={(it) => learnLang && speak(it.target, learnLang)}
+          />
+        </div>
+
+        <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
+          {daily && !learner
+            ? `${t('games.daily.hint')} — ${dailyLabel()}`
+            : t('games.wordsearch.instructions')}
+        </p>
+      </main>
+
+      {showLeaderboard && (
+        <LeaderboardModal
+          gameId={boardId(mode, dailyRef.current)}
+          title={t('games.titles.word-search.name')}
+          onClose={() => setShowLeaderboard(false)}
+        />
+      )}
+    </div>
+  )
+}

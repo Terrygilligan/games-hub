@@ -156,6 +156,7 @@
       "lexicon": { "name": "Lexicon Blitz", "description": "Koppel elk woord aan de juiste definitie — snelheid en reeksen lonen." },
       "word-guess": { "name": "Woord raden", "description": "Raad het verborgen woord in zes pogingen." },
       "word-ladder": { "name": "Woordladder", "description": "Bereik het doelwoord letter voor letter." },
+      "word-search": { "name": "Woordzoeker", "description": "Vind de verborgen woorden in het letterraster — of zoek de woorden van je leertaal aan de hand van hints in je eigen taal." },
       "sudoku": { "name": "Sudoku", "description": "Vul het 9×9-raster zodat elke rij, kolom en elk blok 1–9 bevat." },
       "crossword": { "name": "Kruiswoord", "description": "Vul het raster met de hints." },
       "2048": { "name": "2048", "description": "Schuif de tegels en voeg ze samen tot 2048." },
@@ -189,6 +190,8 @@
       "highScores": "Ranglijst"
     },
     "learn": {
+      "practiceBadge": "Oefenen",
+      "practiceDesc": "Ontspannen woordenoefening — vind je leerwoorden verborgen in het raster.",
       "label": "Leren",
       "off": "Uit",
       "voiceMissing": "Geen stem voor deze taal op dit apparaat — alleen tekst, geen geluid.",
@@ -592,7 +595,24 @@
         ["Z", "X", "C", "V", "B", "N", "M", "É", "Ë", "Ï"]
       ]
     },
-    "dictionary": {
+        "wordsearch": {
+      "classic": "Klassiek 10×10",
+      "expert": "Expert 12×12",
+      "instructions": "Sleep over het raster om elk verborgen woord te markeren — of tik op de eerste en laatste letter.",
+      "found": "Gevonden {found}/{total}",
+      "time": "Tijd",
+      "best": "Record",
+      "newPuzzle": "Nieuwe puzzel",
+      "victory": "Puzzel voltooid!",
+      "finalScore": "Eindscore",
+      "newBest": "Nieuw persoonlijk record!",
+      "playAgain": "Opnieuw spelen",
+      "submitScore": "Score indienen",
+      "submitting": "Indienen…",
+      "highScores": "Ranglijst",
+      "learnComingSoon": "De leermodus is voor deze taal nog niet beschikbaar — binnenkort."
+    },
+"dictionary": {
       "fiveLetter": [
         "AAPJE", "AARDE", "ACHTE", "ACTIE", "ADEMT", "AFWAS", "AGENT", "AKKER", "ALARM", "ALBUM",
         "ALLEN", "ALLES", "ALTEN", "APPEN", "APPEL", "ARENA", "ARMEN", "ARMER", "AVOND", "BAARD",

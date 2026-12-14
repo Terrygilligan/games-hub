@@ -156,6 +156,7 @@
       "lexicon": { "name": "Wortblitz", "description": "Ordne jedem Wort die richtige Definition zu — Tempo und Serien zahlen sich aus." },
       "word-guess": { "name": "Wortraten", "description": "Errate das versteckte Wort in sechs Versuchen." },
       "word-ladder": { "name": "Wortleiter", "description": "Erreiche das Zielwort Buchstabe für Buchstabe." },
+      "word-search": { "name": "Wortsuche", "description": "Finde die versteckten Wörter im Buchstabengitter — oder suche die Wörter deiner Lernsprache anhand von Hinweisen in deiner Sprache." },
       "sudoku": { "name": "Sudoku", "description": "Fülle das 9×9-Raster, sodass jede Zeile, Spalte und jedes Kästchen 1–9 enthält." },
       "crossword": { "name": "Kreuzworträtsel", "description": "Fülle das Raster mithilfe der Hinweise." },
       "2048": { "name": "2048", "description": "Schiebe die Kacheln und verschmelze sie bis 2048." },
@@ -189,6 +190,8 @@
       "highScores": "Bestenliste"
     },
     "learn": {
+      "practiceBadge": "Übung",
+      "practiceDesc": "Entspannte Vokabelübung — finde deine Lernwörter im Gitter.",
       "label": "Lernen",
       "off": "Aus",
       "voiceMissing": "Keine Stimme für diese Sprache auf diesem Gerät — nur Text, kein Ton.",
@@ -569,7 +572,24 @@
         ["Y", "X", "C", "V", "B", "N", "M"]
       ]
     },
-    "dictionary": {
+        "wordsearch": {
+      "classic": "Klassisch 10×10",
+      "expert": "Experte 12×12",
+      "instructions": "Ziehe über das Gitter, um jedes versteckte Wort zu markieren — oder tippe den ersten und letzten Buchstaben an.",
+      "found": "Gefunden {found}/{total}",
+      "time": "Zeit",
+      "best": "Rekord",
+      "newPuzzle": "Neues Rätsel",
+      "victory": "Rätsel gelöst!",
+      "finalScore": "Endstand",
+      "newBest": "Neuer persönlicher Rekord!",
+      "playAgain": "Nochmal spielen",
+      "submitScore": "Punktestand einreichen",
+      "submitting": "Wird eingereicht…",
+      "highScores": "Bestenliste",
+      "learnComingSoon": "Der Lernmodus ist für diese Sprache noch nicht verfügbar — demnächst."
+    },
+"dictionary": {
       "fiveLetter": [
         "ABEND", "ACHSE", "ADLER", "AFFEN", "AHORN", "ALARM", "ALBUM", "ALPEN", "ALTER", "ANGEL",
         "ANGST", "APFEL", "APRIL", "ARMUT", "ATLAS", "AUGEN", "BACKE", "BADEN", "BANDE", "BASAR",

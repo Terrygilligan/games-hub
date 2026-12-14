@@ -291,3 +291,33 @@ Rendered this month (~20k chars used, ~10k left):
 
 Deployed: two firebase deploys today (quiz+sentences+bg corpus, then nl
 corpus + retest). Verified manifests serving 200.
+
+## 2026-12-14 — Word Search game (standalone + passive-learner mode)
+
+New game `games/wordsearch/` → `/games/word-search` (registry `word-search`,
+Word Games nav group, search icon, ungated "Practice" card on /learn).
+Owner decisions: two sizes (classic 10×10/8 words, expert 12×12/12 words);
+leaderboards + daily board are STANDALONE-ONLY ("no competition whilst
+learning"); learner mode gets a "coming soon" hint where the uiLang has no
+pairs.json coverage (de/es/fr today).
+
+- `generator.ts` — seeded (mulberry32 from services/daily) 8-direction
+  placement, bounded retries, grid form = NFD + strip marks + uppercase
+  (ß→SS; Cyrillic untouched), per-lang filler alphabet (bg → А–Я).
+- `WordSearchGrid.tsx` — pointer-drag with 8-dir snapping via container
+  coord math (cells are pointer-events-none), tap-start/tap-end fallback,
+  `touch-action:none`.
+- `WordSearchGame.tsx` — house pattern: mode pills, pause, save/resume
+  (`word-search.<mode>`), `useLearnLang` + `LearnSelect` (options =
+  `learnLangsFor`); learner finds reveal clue→target + `speak(target)`.
+  Standalone pool = `games.dictionary` 4/5/6-letter lists; learner pool =
+  pairs.json concepts with both `fieldOf`s. learning.ts: `fieldOf` now
+  exported. Boards `word-search.classic/.expert`, daily
+  `word-search-daily.*` (dailySeed), bests `games-hub.best.word-search.*`.
+- i18n: `games.wordsearch.*` + `titles.word-search` + `learn.practiceBadge/
+  practiceDesc` ×7 via scripts/add-wordsearch-keys.mjs (string-surgery,
+  format preserved).
+- Verified: tsc+vite build; generator smoke test (determinism, placement
+  validity, accent-strip); owner played live and approved.
+- Deployed same day (owner): `firebase deploy --only hosting:games-hub` →
+  games-hub-online.web.app. Committed locally as 46c1f20 — owner to push.

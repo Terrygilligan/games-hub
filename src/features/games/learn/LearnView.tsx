@@ -146,6 +146,21 @@ export default function LearnView() {
               </div>
             )
           })}
+
+          <Link
+            to="/games/word-search"
+            className="block rounded-2xl border border-slate-200 bg-white px-4 py-4 transition hover:border-sky-400 hover:bg-sky-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:bg-slate-800"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-semibold">{t('games.titles.word-search.name')}</h2>
+              <span className="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-xs font-semibold text-sky-700 dark:text-sky-300">
+                {t('games.learn.practiceBadge')}
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              {t('games.learn.practiceDesc')}
+            </p>
+          </Link>
         </div>
       </main>
 
