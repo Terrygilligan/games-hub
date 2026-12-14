@@ -335,3 +335,4 @@ Follow-ups same session (post-deploy, new commit):
   reverts to classic on exit.
 - **Resume fix**: builtRef config guard in the regen effect — resume no
   longer gets clobbered by a fresh board, discard rebuilds explicitly.
+- Committed as 79de82c, deployed same day (owner, second hosting deploy).
