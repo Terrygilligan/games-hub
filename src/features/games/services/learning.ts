@@ -215,6 +215,11 @@ const loadLearned = (t: LearnTopic): Set<string> => {
 
 export const learnedCount = (t: LearnTopic): number => loadLearned(t).size
 
+// One-shot read of a topic's marked ids (en keys for small-words/phrases,
+// bg infinitives for verbs, letter.upper for alphabet) — for sampling that
+// prefers already-learned vocab, e.g. the word-search learner board.
+export const learnedItems = (t: LearnTopic): Set<string> => loadLearned(t)
+
 export const isTopicPassed = (t: LearnTopic): boolean => {
   try {
     return localStorage.getItem(passedKey(t)) === '1'

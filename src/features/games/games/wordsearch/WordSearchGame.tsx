@@ -21,17 +21,18 @@ import type { WordItem } from './WordList'
 import VictoryModal, { formatTime } from './VictoryModal'
 import { generate, gridForm, isCandidate, placementCells, seededShuffle } from './generator'
 import type { Board, Placement } from './generator'
-import { fieldOf, learnLangsFor, loadPairs, useLearnLang } from '../../services/learning'
+import { fieldOf, learnLangsFor, learnedItems, loadPairs, useLearnLang } from '../../services/learning'
 import type { PairsFile } from '../../services/learning'
 import { speak } from '../lexicon/speech'
 
 const MODES = {
+  starter: { size: 8, words: 6 }, // learner-only easy board
   classic: { size: 10, words: 8 },
   expert: { size: 12, words: 12 },
 } as const
 type Mode = keyof typeof MODES
 type Phase = 'playing' | 'won'
-type Item = WordItem & { form: string }
+type Item = WordItem & { form: string; known?: boolean }
 
 const saveId = (mode: Mode) => `word-search.${mode}`
 const bestKey = (mode: Mode, daily: boolean) =>
@@ -81,7 +82,19 @@ const standalonePool = (uiLang: Lang, size: number): Item[] => {
   return out
 }
 
+// Concepts the learner already marked learned — en keys (small-words,
+// phrases) or bg infinitives (verbs). Preferred in the learner board so the
+// first puzzles recycle known vocab (easier start + spaced repetition).
+const knownMarks = (): Set<string> => {
+  const s = new Set<string>()
+  for (const t of ['small-words', 'phrases', 'verbs'] as const) {
+    for (const k of learnedItems(t)) s.add(k)
+  }
+  return s
+}
+
 const learnerPool = (file: PairsFile, uiLang: Lang, learnLang: Lang, size: number): Item[] => {
+  const marks = knownMarks()
   const seen = new Set<string>()
   const out: Item[] = []
   for (const [en, e] of Object.entries(file.pairs)) {
@@ -91,7 +104,7 @@ const learnerPool = (file: PairsFile, uiLang: Lang, learnLang: Lang, size: numbe
     const form = gridForm(target)
     if (seen.has(form)) continue
     seen.add(form)
-    out.push({ id: en, clue, target, form })
+    out.push({ id: en, clue, target, form, known: marks.has(en) || marks.has(target) })
   }
   return out
 }
@@ -135,6 +148,13 @@ export default function WordSearchGame() {
     return null
   })
   const pendingSaveRef = useRef(pendingSave !== null)
+  const builtRef = useRef<{
+    mode: Mode
+    daily: boolean
+    learner: boolean
+    learnLang: Lang | null
+    lang: Lang
+  } | null>(null)
   const placementsRef = useRef<Map<string, Placement>>(new Map())
   const seedRef = useRef(0)
   const startRef = useRef(0)
@@ -155,7 +175,21 @@ export default function WordSearchGame() {
         : Math.floor(Math.random() * 2 ** 31)
       const gl = lr && ll ? ll : lang
       const pool = lr && ll && f ? learnerPool(f, lang, ll, size) : standalonePool(lang, size)
-      const picked = pickItems(seededShuffle(pool, seed), words)
+      // Learner boards deal already-marked words first, then fresh vocab.
+      const ordered =
+        lr && ll
+          ? [
+              ...seededShuffle(
+                pool.filter((i) => i.known),
+                seed,
+              ),
+              ...seededShuffle(
+                pool.filter((i) => !i.known),
+                seed + 1,
+              ),
+            ]
+          : seededShuffle(pool, seed)
+      const picked = pickItems(ordered, words)
       const b = generate(
         size,
         picked.map((i) => i.form),
@@ -184,6 +218,7 @@ export default function WordSearchGame() {
       setPaused(false)
       startRef.current = Date.now()
       setPhase('playing')
+      builtRef.current = { mode: m, daily: dl, learner: lr, learnLang: ll, lang }
       if (!pendingSaveRef.current) clearGame(saveId(m))
     },
     [lang],
@@ -192,7 +227,7 @@ export default function WordSearchGame() {
   useEffect(() => {
     void loadPairs()
       .then(setFile)
-      .catch(() => {})
+      .catch(() => setFile({ _generated: '', pairs: {} }))
   }, [])
 
   useEffect(() => {
@@ -201,7 +236,17 @@ export default function WordSearchGame() {
 
   useEffect(() => {
     if (pendingSaveRef.current) return // hold off until resume decision
-    if (learner && !file) return // need the corpus to build the board
+    if (learnLang && !file) return // learn pref set — wait for the corpus
+    const built = builtRef.current
+    if (
+      built &&
+      built.mode === mode &&
+      built.daily === daily &&
+      built.learner === learner &&
+      built.learnLang === learnLang &&
+      built.lang === lang
+    )
+      return // board already matches this config (e.g. post-resume)
     newGame(mode, daily, learner, learnLang, file)
   }, [mode, daily, learner, learnLang, file, lang, newGame])
 
@@ -249,6 +294,13 @@ export default function WordSearchGame() {
       return
     }
     pendingSaveRef.current = false
+    builtRef.current = {
+      mode: s.mode,
+      daily: s.daily,
+      learner: !!s.learnLang,
+      learnLang: s.learnLang,
+      lang,
+    }
     setMode(s.mode)
     dailyRef.current = s.daily
     setDaily(s.daily)
@@ -280,6 +332,7 @@ export default function WordSearchGame() {
     for (const m of Object.keys(MODES) as Mode[]) clearGame(saveId(m))
     pendingSaveRef.current = false
     setPendingSave(null)
+    newGame(mode, daily, learner, learnLang, file)
   }
 
   const toggleDaily = () => {
@@ -289,7 +342,12 @@ export default function WordSearchGame() {
     setBest(loadBest(mode, next))
   }
 
-  const pickLearn = (l: Lang | null) => setLearn(l)
+  const pickLearn = (l: Lang | null) => {
+    setLearn(l)
+    const becomesLearner = l !== null && l !== lang && learnOptions.includes(l)
+    if (becomesLearner) setMode('starter')
+    else if (mode === 'starter') setMode('classic')
+  }
 
   const foundCells = new Set<string>()
   for (const it of items) {
@@ -411,7 +469,9 @@ export default function WordSearchGame() {
 
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex gap-2">
-            {(Object.keys(MODES) as Mode[]).map((m) => (
+            {(Object.keys(MODES) as Mode[])
+              .filter((m) => learner || m !== 'starter')
+              .map((m) => (
               <button
                 key={m}
                 type="button"
@@ -502,9 +562,11 @@ export default function WordSearchGame() {
         </div>
 
         <p className="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
-          {daily && !learner
-            ? `${t('games.daily.hint')} — ${dailyLabel()}`
-            : t('games.wordsearch.instructions')}
+          {learner
+            ? t('games.wordsearch.instructionsLearn')
+            : daily
+              ? `${t('games.daily.hint')} — ${dailyLabel()}`
+              : t('games.wordsearch.instructions')}
         </p>
       </main>
 

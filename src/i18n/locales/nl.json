@@ -596,6 +596,7 @@
       ]
     },
         "wordsearch": {
+      "starter": "Makkelijk 8×8",
       "classic": "Klassiek 10×10",
       "expert": "Expert 12×12",
       "instructions": "Sleep over het raster om elk verborgen woord te markeren — of tik op de eerste en laatste letter.",
@@ -610,6 +611,7 @@
       "submitScore": "Score indienen",
       "submitting": "Indienen…",
       "highScores": "Ranglijst",
+      "instructionsLearn": "Sleep over het raster om het woord bij elke hint te markeren — tik op een hint om het antwoord even te zien.",
       "learnComingSoon": "De leermodus is voor deze taal nog niet beschikbaar — binnenkort."
     },
 "dictionary": {

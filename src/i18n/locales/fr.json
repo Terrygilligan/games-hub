@@ -566,6 +566,7 @@
       ]
     },
         "wordsearch": {
+      "starter": "Facile 8×8",
       "classic": "Classique 10×10",
       "expert": "Expert 12×12",
       "instructions": "Fais glisser sur la grille pour marquer chaque mot caché — ou touche sa première et sa dernière lettre.",
@@ -580,6 +581,7 @@
       "submitScore": "Envoyer le score",
       "submitting": "Envoi…",
       "highScores": "Classement",
+      "instructionsLearn": "Fais glisser sur la grille pour marquer le mot de chaque indice — touche un indice pour apercevoir la réponse.",
       "learnComingSoon": "Le mode apprentissage n'est pas encore disponible pour cette langue — bientôt disponible."
     },
 "dictionary": {

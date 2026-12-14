@@ -558,6 +558,7 @@
       ]
     },
         "wordsearch": {
+      "starter": "Easy 8×8",
       "classic": "Classic 10×10",
       "expert": "Expert 12×12",
       "instructions": "Drag across the grid to mark each hidden word — or tap its first and last letter.",
@@ -572,6 +573,7 @@
       "submitScore": "Submit score",
       "submitting": "Submitting…",
       "highScores": "High scores",
+      "instructionsLearn": "Drag to mark the word each clue points to — tap a clue to peek at the answer.",
       "learnComingSoon": "Learning mode isn't available for this language yet — coming soon."
     },
 "dictionary": {

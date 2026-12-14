@@ -555,6 +555,7 @@
       ]
     },
         "wordsearch": {
+      "starter": "Fácil 8×8",
       "classic": "Clásico 10×10",
       "expert": "Experto 12×12",
       "instructions": "Arrastra por la cuadrícula para marcar cada palabra oculta, o toca su primera y última letra.",
@@ -569,6 +570,7 @@
       "submitScore": "Enviar puntuación",
       "submitting": "Enviando…",
       "highScores": "Clasificación",
+      "instructionsLearn": "Arrastra por la cuadrícula para marcar la palabra de cada pista — toca una pista para ver la respuesta un momento.",
       "learnComingSoon": "El modo de aprendizaje aún no está disponible para este idioma — próximamente."
     },
 "dictionary": {

@@ -321,3 +321,17 @@ pairs.json coverage (de/es/fr today).
   validity, accent-strip); owner played live and approved.
 - Deployed same day (owner): `firebase deploy --only hosting:games-hub` →
   games-hub-online.web.app. Committed locally as 46c1f20 — owner to push.
+
+Follow-ups same session (post-deploy, new commit):
+
+- **Peek hints** (owner idea): in learner mode tapping an unfound clue
+  flashes the target ~2.5s + TTS (amber chip; momentary — keeps recall
+  honest). Found chips re-speak. `instructionsLearn` key ×7.
+- **Known-word bias** (owner idea): learner boards deal already-learned
+  concepts first — marks are en keys (small-words/phrases) and bg
+  infinitives (verbs); new `learnedItems(topic)` export in learning.ts.
+- **Easy 8×8 board** (owner idea): `starter` mode (8×8/6 words) shown only
+  in learner mode; pickLearn auto-selects it on entering learner mode and
+  reverts to classic on exit.
+- **Resume fix**: builtRef config guard in the regen effect — resume no
+  longer gets clobbered by a fresh board, discard rebuilds explicitly.

@@ -573,6 +573,7 @@
       ]
     },
         "wordsearch": {
+      "starter": "Leicht 8×8",
       "classic": "Klassisch 10×10",
       "expert": "Experte 12×12",
       "instructions": "Ziehe über das Gitter, um jedes versteckte Wort zu markieren — oder tippe den ersten und letzten Buchstaben an.",
@@ -587,6 +588,7 @@
       "submitScore": "Punktestand einreichen",
       "submitting": "Wird eingereicht…",
       "highScores": "Bestenliste",
+      "instructionsLearn": "Ziehe über das Gitter, um das Wort zu jedem Hinweis zu markieren — tippe auf einen Hinweis, um die Antwort kurz zu sehen.",
       "learnComingSoon": "Der Lernmodus ist für diese Sprache noch nicht verfügbar — demnächst."
     },
 "dictionary": {
