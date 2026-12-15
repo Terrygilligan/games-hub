@@ -88,6 +88,9 @@
       "required": "Zum Einreichen von Punkteständen wird ein Spitzname benötigt."
     },
     "scores": {
+      "newBest": "Neuer persönlicher Rekord!",
+      "playAgain": "Nochmal spielen",
+      "highScores": "Bestenliste",
       "highScore": "Highscore",
       "leaderboard": "Bestenliste",
       "yourBest": "Dein Rekord",

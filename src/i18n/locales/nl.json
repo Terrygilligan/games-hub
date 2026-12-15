@@ -88,6 +88,9 @@
       "required": "Er is een bijnaam nodig om scores in te dienen."
     },
     "scores": {
+      "newBest": "Nieuw persoonlijk record!",
+      "playAgain": "Opnieuw spelen",
+      "highScores": "Ranglijst",
       "highScore": "Highscore",
       "leaderboard": "Ranglijst",
       "yourBest": "Jouw beste",

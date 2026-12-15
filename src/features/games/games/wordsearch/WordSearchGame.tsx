@@ -4,11 +4,10 @@
 // — learning stays relaxed, no competition.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Pause, Play, RotateCcw, Trophy, Volume2 } from 'lucide-react'
 import { getDict, useTranslation } from '../../../../i18n'
 import type { Lang } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import { dailyLabel, dailySeed } from '../../services/daily'
 import LeaderboardModal from '../../components/LeaderboardModal'
@@ -18,7 +17,10 @@ import ResumePrompt from '../../components/ResumePrompt'
 import WordSearchGrid from './WordSearchGrid'
 import WordList from './WordList'
 import type { WordItem } from './WordList'
-import VictoryModal, { formatTime } from './VictoryModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
+import { formatTime } from '../shared/useStopwatch'
 import { generate, gridForm, isCandidate, placementCells, seededShuffle } from './generator'
 import type { Board, Placement } from './generator'
 import { fieldOf, learnLangsFor, learnedItems, loadPairs, useLearnLang } from '../../services/learning'
@@ -38,22 +40,6 @@ const saveId = (mode: Mode) => `word-search.${mode}`
 const bestKey = (mode: Mode, daily: boolean) =>
   `games-hub.best.word-search.${mode}${daily ? '.daily' : ''}`
 const boardId = (mode: Mode, daily: boolean) => `word-search${daily ? '-daily' : ''}.${mode}`
-
-const loadBest = (mode: Mode, daily: boolean): number => {
-  try {
-    return Number(localStorage.getItem(bestKey(mode, daily))) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (mode: Mode, daily: boolean, v: number) => {
-  try {
-    localStorage.setItem(bestKey(mode, daily), String(v))
-  } catch {
-    // storage unavailable
-  }
-}
 
 interface WsSave {
   mode: Mode
@@ -134,10 +120,13 @@ export default function WordSearchGame() {
   const [found, setFound] = useState<Set<string>>(new Set())
   const [elapsed, setElapsed] = useState(0)
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(() => loadBest('classic', false))
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(
+    bestKey(mode, daily),
+  )
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => boardId(mode, dailyRef.current),
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
   const [pendingSave, setPendingSave] = useState<WsSave | null>(() => {
@@ -211,9 +200,8 @@ export default function WordSearchGame() {
       setElapsed(0)
       setScore(0)
       scoreRef.current = 0
-      setIsNewBest(false)
-      setSubmitting(false)
-      setSubmitted(false)
+      clearNewBest()
+      resetSubmit()
       pausedRef.current = false
       setPaused(false)
       startRef.current = Date.now()
@@ -221,7 +209,7 @@ export default function WordSearchGame() {
       builtRef.current = { mode: m, daily: dl, learner: lr, learnLang: ll, lang }
       if (!pendingSaveRef.current) clearGame(saveId(m))
     },
-    [lang],
+    [lang, clearNewBest, resetSubmit],
   )
 
   useEffect(() => {
@@ -229,10 +217,6 @@ export default function WordSearchGame() {
       .then(setFile)
       .catch(() => setFile({ _generated: '', pairs: {} }))
   }, [])
-
-  useEffect(() => {
-    setBest(loadBest(mode, daily))
-  }, [mode, daily])
 
   useEffect(() => {
     if (pendingSaveRef.current) return // hold off until resume decision
@@ -323,7 +307,6 @@ export default function WordSearchGame() {
     startRef.current = Date.now() - s.elapsed * 1000
     pausedRef.current = s.paused
     setPaused(s.paused)
-    setBest(loadBest(s.mode, s.daily))
     setPhase('playing')
     setPendingSave(null)
   }
@@ -339,7 +322,6 @@ export default function WordSearchGame() {
     const next = !dailyRef.current
     dailyRef.current = next
     setDaily(next)
-    setBest(loadBest(mode, next))
   }
 
   const pickLearn = (l: Lang | null) => {
@@ -363,11 +345,7 @@ export default function WordSearchGame() {
       const sc = count * 100 + Math.max(0, MODES[mode].words * 30 - sec) * 5
       scoreRef.current = sc
       setScore(sc)
-      if (sc > loadBest(mode, dailyRef.current)) {
-        saveBest(mode, dailyRef.current, sc)
-        setBest(sc)
-        setIsNewBest(true)
-      }
+      recordBest(sc)
     }
     setPhase('won')
     clearGame(saveId(mode))
@@ -383,21 +361,6 @@ export default function WordSearchGame() {
     setFound(next)
     if (learner && learnLang) speak(hit.target, learnLang)
     if (next.size === items.length) finish(next.size)
-  }
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: boardId(mode, dailyRef.current),
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
   }
 
   return (
@@ -534,21 +497,52 @@ export default function WordSearchGame() {
           />
 
           {phase === 'won' && (
-            <VictoryModal
-              learner={learner}
-              score={score}
-              elapsed={elapsed}
-              pairs={items}
-              isNewBest={isNewBest}
+            <GameOverModal
+              title={t('games.wordsearch.victory')}
+              isNewBest={!learner && isNewBest}
+              canSubmit={!learner}
+              gameId={boardId(mode, dailyRef.current)}
               submitting={submitting}
               submitted={submitted}
-              gameId={boardId(mode, dailyRef.current)}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={() => newGame(mode, daily, learner, learnLang, file)}
-              onShowLeaderboard={() => setShowLeaderboard(true)}
-              onSpeak={(it) => learnLang && speak(it.target, learnLang)}
-            />
+              onShowLeaderboard={learner ? undefined : () => setShowLeaderboard(true)}
+            >
+              {learner ? (
+                <>
+                  <div className="max-h-48 w-full overflow-y-auto rounded-xl bg-white/5 px-3 py-2 text-left text-sm">
+                    {items.map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => learnLang && speak(p.target, learnLang)}
+                        className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-slate-200 transition hover:bg-white/10"
+                      >
+                        <span>
+                          {p.clue} <span className="text-slate-500">→</span>{' '}
+                          <span className="font-semibold text-sky-300">{p.target}</span>
+                        </span>
+                        <Volume2 size={13} className="shrink-0 text-sky-300" />
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate-400">
+                    {t('games.wordsearch.time')}: {formatTime(elapsed)}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-sm text-slate-300">
+                    {t('games.wordsearch.finalScore')}:{' '}
+                    <span className="font-semibold text-white">{score}</span>
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    {t('games.wordsearch.time')}: {formatTime(elapsed)}
+                  </p>
+                </>
+              )}
+            </GameOverModal>
           )}
         </div>
 

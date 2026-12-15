@@ -336,3 +336,43 @@ Follow-ups same session (post-deploy, new commit):
 - **Resume fix**: builtRef config guard in the regen effect — resume no
   longer gets clobbered by a fresh board, discard rebuilds explicitly.
 - Committed as 79de82c, deployed same day (owner, second hosting deploy).
+
+## 2026-12-15 — Audit P2 cleanup: shared game-over module + eslint + voice pinning
+
+**AUDIT.md P2 debt resolved** (the duplicated victory/submit/best-score flow):
+new `games/shared/` module —
+
+- `GameOverModal.tsx` — one skeleton for all 18 modal copies: title, stats as
+  children, newBest, NicknameGate submit, play-again + trophy link. `layout`
+  'overlay' | 'inline' (mathdrill 4/3 + typing 3/2 use inline panels).
+  `canSubmit` gates the nickname flow (wordguess loss, wordsearch learner).
+- `useLocalBest.ts` — `games-hub.best.*` storage: key-change re-read covers
+  mode/daily variants; `lowerIsBetter` encodes minesweeper's seconds.
+  Exports `readBest`/`writeBest`/`bestKey` for non-hook reads.
+- `useScoreSubmit.ts` — trim/persist nickname → `submitScore` with resolver
+  functions for board id + score (daily/mode board ids need no dep juggling).
+- `useStopwatch.ts` + `formatTime` — pause-aware elapsed timer.
+- New shared keys `games.scores.{newBest,playAgain,highScores}` ×7
+  (scripts/add-scores-modal-keys.mjs); submit/submitting/submitted already
+  existed.
+
+All 19 submit-flow games migrated (~1,400 LOC of copies deleted; per-game
+GameOverModal/VictoryModal/RoundOverModal files removed). Alphabet + typer
+skipped — Learn surfaces with no submit flow. Word search's dual modal =
+`canSubmit` + learner-recap children. eslint: `eslint.config.js` +
+`npm run lint` — js/ts recommended + react-hooks classic rules only (v6
+compiler rules off — they flag legal ref-mirror/effect-reset idioms); first
+run caught a real missing `mode` dep in MemoryGame `start` (fixed).
+AUDIT.md updated.
+
+**TTS mixed-voice fix** (owner report: male/female voices alternating):
+`lexicon/speech.ts` — `voiceFor()` now ranks candidates (exact lang tag →
+OS `default` voice → `en`→en-GB preference → alphabetical) and memoizes one
+voice per lang per session (was: first getVoices() match — nondeterministic
+ordering). speakNative defers the utterance while the voice list is still
+empty (voiceschanged/1.5s) so early speech doesn't leak to the engine
+default. Manifest lookup tries text/trim/lowercase — more bg/nl strings hit
+the ElevenLabs clips. Result: at most two voices per lang, always the same
+two (clip voice + one pinned OS voice).
+
+Build clean (tsc -b + vite), `npm run lint` = 0 problems.

@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Trophy } from 'lucide-react'
 import { getDict, useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import QuestionCard from './QuestionCard'
 import RoundHUD from './RoundHUD'
-import RoundOverModal from './RoundOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 import { speak, speakWhenIdle, stopSpeaking, ttsSupported } from './speech'
 import { lookup, useLearnLang } from '../../services/learning'
 
@@ -28,22 +29,6 @@ const STREAK_PTS = 10
 const STREAK_CAP = 10
 const BEST_KEY = 'games-hub.best.lexicon'
 const SOUND_KEY = 'games-hub.lexicon.muted'
-
-const loadBest = (): number => {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (v: number) => {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
-}
 
 const loadSound = (): boolean => {
   try {
@@ -80,11 +65,12 @@ export default function LexiconGame() {
   const [score, setScore] = useState(0)
   const [streak, setStreak] = useState(0)
   const [correct, setCorrect] = useState(0)
-  const [best, setBest] = useState(loadBest)
-  const [isNewBest, setIsNewBest] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(BEST_KEY)
   const [soundOn, setSoundOn] = useState(loadSound)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'lexicon',
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [learn] = useLearnLang()
   const learnLang = learn !== null && learn !== lang ? learn : null
@@ -115,21 +101,19 @@ export default function LexiconGame() {
     scoreRef.current = 0
     setStreak(0)
     setCorrect(0)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     shownAtRef.current = Date.now()
     setPhase('playing')
-  }, [buildRound])
+  }, [buildRound, clearNewBest, resetSubmit])
 
-  const finish = useCallback((finalScore: number) => {
-    if (finalScore > loadBest()) {
-      saveBest(finalScore)
-      setBest(finalScore)
-      setIsNewBest(true)
-    }
-    setPhase('over')
-  }, [])
+  const finish = useCallback(
+    (finalScore: number) => {
+      recordBest(finalScore)
+      setPhase('over')
+    },
+    [recordBest],
+  )
 
   const pick = useCallback(
     (idx: number) => {
@@ -214,21 +198,6 @@ export default function LexiconGame() {
     if (!next) stopSpeaking()
   }
 
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'lexicon',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
-
   const question = questions[qIdx]
 
   return (
@@ -293,18 +262,25 @@ export default function LexiconGame() {
 
           {phase === 'over' && (
             <div className="relative">
-              <RoundOverModal
-                score={score}
-                correct={correct}
-                total={ROUND_SIZE}
+              <GameOverModal
+                title={t('games.lexicon.roundOver')}
                 isNewBest={isNewBest}
+                gameId="lexicon"
                 submitting={submitting}
                 submitted={submitted}
                 defaultNickname={getNickname() ?? ''}
                 onSubmit={handleSubmit}
                 onPlayAgain={start}
                 onShowLeaderboard={() => setShowLeaderboard(true)}
-              />
+              >
+                <p className="text-sm text-slate-300">
+                  {t('games.lexicon.finalScore')}:{' '}
+                  <span className="font-semibold text-white">{score}</span>
+                </p>
+                <p className="text-xs text-slate-400">
+                  {t('games.lexicon.correctAnswers')}: {correct}/{ROUND_SIZE}
+                </p>
+              </GameOverModal>
             </div>
           )}
         </div>

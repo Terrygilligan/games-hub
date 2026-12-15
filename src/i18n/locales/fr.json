@@ -88,6 +88,9 @@
       "required": "Un pseudo est nécessaire pour envoyer des scores."
     },
     "scores": {
+      "newBest": "Nouveau record personnel !",
+      "playAgain": "Rejouer",
+      "highScores": "Classement",
       "highScore": "Meilleur score",
       "leaderboard": "Classement",
       "yourBest": "Votre record",

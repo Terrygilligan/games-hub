@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Pause, Play, RotateCcw, Trophy, Volume2, VolumeX } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { isMuted, setMuted, sfx } from '../../audio'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
-import GameOverModal from './GameOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 
 const W = 480
 const H = 360
@@ -77,22 +78,6 @@ const freshWorld = (wave = 1): World => ({
   score: 0,
 })
 
-const loadBest = (): number => {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (v: number) => {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
-}
-
 export default function AlienShooterGame() {
   const { t } = useTranslation()
 
@@ -106,11 +91,12 @@ export default function AlienShooterGame() {
   const [score, setScore] = useState(0)
   const [lives, setLives] = useState(3)
   const [wave, setWave] = useState(1)
-  const [best, setBest] = useState(loadBest)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(BEST_KEY)
   const [muted, setMutedState] = useState(isMuted)
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'alien-shooter',
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
 
   const setPhaseSync = useCallback((p: Phase) => {
@@ -173,14 +159,9 @@ export default function AlienShooterGame() {
   const finish = useCallback(() => {
     cancelAnimationFrame(rafRef.current)
     sfx.gameOver()
-    const final = scoreRef.current
-    if (final > loadBest()) {
-      saveBest(final)
-      setBest(final)
-      setIsNewBest(true)
-    }
+    recordBest(scoreRef.current)
     setPhaseSync('over')
-  }, [setPhaseSync])
+  }, [setPhaseSync, recordBest])
 
   const loseLife = useCallback(
     (w: World) => {
@@ -334,13 +315,12 @@ export default function AlienShooterGame() {
     setScore(0)
     setLives(3)
     setWave(1)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     setPhaseSync('playing')
     draw()
     rafRef.current = requestAnimationFrame(step)
-  }, [draw, setPhaseSync, step])
+  }, [draw, setPhaseSync, step, clearNewBest, resetSubmit])
 
   const togglePause = useCallback(() => {
     if (phaseRef.current === 'playing') {
@@ -389,21 +369,6 @@ export default function AlienShooterGame() {
     const next = !muted
     setMuted(next)
     setMutedState(next)
-  }
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'alien-shooter',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
   }
 
   return (
@@ -514,15 +479,20 @@ export default function AlienShooterGame() {
 
           {phase === 'over' && (
             <GameOverModal
-              score={score}
+              title={t('games.aliens.gameOver')}
               isNewBest={isNewBest}
+              gameId="alien-shooter"
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={start}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.aliens.finalScore')}: <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           )}
         </div>
 

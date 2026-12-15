@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { dailyLabel, dailySeed, mulberry32 } from '../../services/daily'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
-import GameOverModal from './GameOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 
 const DURATION_S = 30
 const BEST_KEY = 'games-hub.best.aim'
@@ -18,22 +19,6 @@ interface Target {
   x: number // percent
   y: number
   r: number // percent of width
-}
-
-const loadBest = (daily: boolean): number => {
-  try {
-    return Number(localStorage.getItem(`${BEST_KEY}${daily ? '.daily' : ''}`)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (daily: boolean, v: number) => {
-  try {
-    localStorage.setItem(`${BEST_KEY}${daily ? '.daily' : ''}`, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
 }
 
 export default function AimTrainerGame() {
@@ -53,10 +38,13 @@ export default function AimTrainerGame() {
   const [shots, setShots] = useState(0)
   const [timeLeft, setTimeLeft] = useState(DURATION_S)
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(() => loadBest(false))
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(
+    `${BEST_KEY}${daily ? '.daily' : ''}`,
+  )
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => `aim${dailyRef.current ? '-daily' : ''}`,
+    () => hitsRef.current * 10,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
   const pausedRef = useRef(false)
@@ -79,13 +67,9 @@ export default function AimTrainerGame() {
     window.clearInterval(timerRef.current)
     const final = hitsRef.current * 10
     setScore(final)
-    if (final > loadBest(dailyRef.current)) {
-      saveBest(dailyRef.current, final)
-      setBest(final)
-      setIsNewBest(true)
-    }
+    recordBest(final)
     setPhaseSync('over')
-  }, [setPhaseSync])
+  }, [setPhaseSync, recordBest])
 
   const armTimer = useCallback(() => {
     window.clearInterval(timerRef.current)
@@ -121,21 +105,19 @@ export default function AimTrainerGame() {
     setShots(0)
     setScore(0)
     setTimeLeft(DURATION_S)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     pausedRef.current = false
     setPaused(false)
     setPhaseSync('playing')
     spawn()
     armTimer()
-  }, [armTimer, setPhaseSync, spawn])
+  }, [armTimer, setPhaseSync, spawn, clearNewBest, resetSubmit])
 
   const toggleDaily = useCallback(() => {
     const next = !dailyRef.current
     dailyRef.current = next
     setDaily(next)
-    setBest(loadBest(next))
     window.clearInterval(timerRef.current)
     pausedRef.current = false
     setPaused(false)
@@ -158,21 +140,6 @@ export default function AimTrainerGame() {
   )
 
   useEffect(() => () => window.clearInterval(timerRef.current), [])
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: `aim${dailyRef.current ? '-daily' : ''}`,
-      playerId: getPlayerId(),
-      nickname: name,
-      score: hitsRef.current * 10,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
 
   const accuracy = shots === 0 ? 100 : Math.round((hits / shots) * 100)
 
@@ -289,9 +256,7 @@ export default function AimTrainerGame() {
               )}
               {phase === 'over' && (
                 <GameOverModal
-                  score={score}
-                  hits={hits}
-                  accuracy={accuracy}
+                  title={t('games.aim.gameOver')}
                   isNewBest={isNewBest}
                   gameId={`aim${daily ? '-daily' : ''}`}
                   submitting={submitting}
@@ -300,7 +265,16 @@ export default function AimTrainerGame() {
                   onSubmit={handleSubmit}
                   onPlayAgain={start}
                   onShowLeaderboard={() => setShowLeaderboard(true)}
-                />
+                >
+                  <p className="text-sm text-slate-300">
+                    {t('games.aim.hits')}: <span className="font-semibold text-white">{hits}</span>
+                    <span className="mx-2">·</span>
+                    {t('games.aim.accuracy')}: <span className="font-semibold text-white">{accuracy}%</span>
+                  </p>
+                  <p className="text-sm text-slate-300">
+                    {t('games.aim.finalScore')}: <span className="font-semibold text-white">{score}</span>
+                  </p>
+                </GameOverModal>
               )}
               <PauseOverlay open={paused} onResume={togglePause} />
             </div>

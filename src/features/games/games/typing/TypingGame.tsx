@@ -2,32 +2,17 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { getDict, useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
-import GameOverModal from './GameOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 
 const ROUNDS = 3
 const BEST_KEY = 'games-hub.best.typing'
 
 type Phase = 'ready' | 'playing' | 'over'
-
-const loadBest = (): number => {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (v: number) => {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
-}
 
 export default function TypingGame() {
   const { t, lang } = useTranslation()
@@ -55,10 +40,11 @@ export default function TypingGame() {
   const [score, setScore] = useState(0)
   const [wpm, setWpm] = useState(0)
   const [accuracy, setAccuracy] = useState(1)
-  const [best, setBest] = useState(loadBest)
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(BEST_KEY)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'typing',
+    () => finalScoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
   const inputRef = useRef<HTMLTextAreaElement>(null)
@@ -101,13 +87,9 @@ export default function TypingGame() {
     setScore(final)
     setWpm(w)
     setAccuracy(acc)
-    if (final > loadBest()) {
-      saveBest(final)
-      setBest(final)
-      setIsNewBest(true)
-    }
+    recordBest(final)
     setPhaseSync('over')
-  }, [setPhaseSync])
+  }, [setPhaseSync, recordBest])
 
   const start = useCallback(() => {
     totalTypedRef.current = 0
@@ -118,15 +100,14 @@ export default function TypingGame() {
     setWpm(0)
     setAccuracy(1)
     setScore(0)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     pausedRef.current = false
     setPaused(false)
     startAtRef.current = performance.now()
     setPhaseSync('playing')
     window.setTimeout(() => inputRef.current?.focus(), 0)
-  }, [pickSentences, setPhaseSync])
+  }, [pickSentences, setPhaseSync, clearNewBest, resetSubmit])
 
   const handleChange = useCallback(
     (value: string) => {
@@ -151,21 +132,6 @@ export default function TypingGame() {
     },
     [entry, finish, round, sentences],
   )
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'typing',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: finalScoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
 
   const target = sentences[round] ?? ''
 
@@ -277,17 +243,27 @@ export default function TypingGame() {
 
           {phase === 'over' && (
             <GameOverModal
-              score={score}
-              wpm={wpm}
-              accuracy={accuracy}
+              layout="inline"
+              className="aspect-[3/2]"
+              title={t('games.typing.gameOver')}
               isNewBest={isNewBest}
+              gameId="typing"
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={start}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.typing.wpm')}: <span className="font-semibold text-white">{wpm}</span>
+                <span className="mx-2">·</span>
+                {t('games.typing.accuracy')}: <span className="font-semibold text-white">{Math.round(accuracy * 100)}%</span>
+              </p>
+              <p className="text-sm text-slate-300">
+                {t('games.typing.finalScore')}: <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           )}
         </div>
 

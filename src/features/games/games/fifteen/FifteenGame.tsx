@@ -2,14 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { dailyLabel, dailySeed, mulberry32 } from '../../services/daily'
 import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
 import ResumePrompt from '../../components/ResumePrompt'
-import GameOverModal from './GameOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 
 const N = 4
 const BEST_KEY = 'games-hub.best.fifteen'
@@ -54,22 +55,6 @@ const shuffled = (rng: () => number): number[] => {
   return g
 }
 
-const loadBest = (daily: boolean): number => {
-  try {
-    return Number(localStorage.getItem(`${BEST_KEY}${daily ? '.daily' : ''}`)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (daily: boolean, v: number) => {
-  try {
-    localStorage.setItem(`${BEST_KEY}${daily ? '.daily' : ''}`, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
-}
-
 export default function FifteenGame() {
   const { t } = useTranslation()
 
@@ -86,10 +71,13 @@ export default function FifteenGame() {
   const [phase, setPhase] = useState<Phase>('ready')
   const [daily, setDaily] = useState(false)
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(() => loadBest(false))
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(
+    `${BEST_KEY}${daily ? '.daily' : ''}`,
+  )
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => `fifteen${dailyRef.current ? '-daily' : ''}`,
+    () => finalScoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
   const pausedRef = useRef(false)
@@ -137,22 +125,20 @@ export default function FifteenGame() {
     setMoves(0)
     setSeconds(0)
     setScore(0)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     pausedRef.current = false
     setPaused(false)
     startAtRef.current = performance.now()
     setPhaseSync('playing')
     armTimer()
     if (!pendingSaveRef.current) clearGame(saveId(dailyRef.current))
-  }, [armTimer, setPhaseSync])
+  }, [armTimer, setPhaseSync, clearNewBest, resetSubmit])
 
   const toggleDaily = useCallback(() => {
     const next = !dailyRef.current
     dailyRef.current = next
     setDaily(next)
-    setBest(loadBest(next))
     window.clearInterval(timerRef.current)
     pausedRef.current = false
     setPaused(false)
@@ -174,7 +160,6 @@ export default function FifteenGame() {
   const resumeSave = (p: { daily: boolean; s: FifteenSave }) => {
     dailyRef.current = p.daily
     setDaily(p.daily)
-    setBest(loadBest(p.daily))
     setGrid(p.s.grid)
     setEmpty(p.s.grid.indexOf(0))
     setMoves(p.s.moves)
@@ -222,16 +207,12 @@ export default function FifteenGame() {
         setSeconds(sec)
         setScore(final)
         window.clearInterval(timerRef.current)
-        if (final > loadBest(dailyRef.current)) {
-          saveBest(dailyRef.current, final)
-          setBest(final)
-          setIsNewBest(true)
-        }
+        recordBest(final)
         setPhaseSync('over')
         clearGame(saveId(dailyRef.current))
       }
     },
-    [grid, moves, setPhaseSync],
+    [grid, moves, setPhaseSync, recordBest],
   )
 
   // Arrow keys slide a tile into the gap (in the pressed direction).
@@ -258,21 +239,6 @@ export default function FifteenGame() {
   }, [empty, slide, togglePause])
 
   useEffect(() => () => window.clearInterval(timerRef.current), [])
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: `fifteen${dailyRef.current ? '-daily' : ''}`,
-      playerId: getPlayerId(),
-      nickname: name,
-      score: finalScoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
 
   const gameId = `fifteen${daily ? '-daily' : ''}`
 
@@ -395,7 +361,7 @@ export default function FifteenGame() {
 
           {phase === 'over' && (
             <GameOverModal
-              score={score}
+              title={t('games.fifteen.gameOver')}
               isNewBest={isNewBest}
               gameId={gameId}
               submitting={submitting}
@@ -404,7 +370,11 @@ export default function FifteenGame() {
               onSubmit={handleSubmit}
               onPlayAgain={start}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.fifteen.finalScore')}: <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           )}
         </div>
 

@@ -2,15 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CheckCheck, ChevronDown, ChevronLeft, ChevronRight, Dices, Lightbulb, Pause, Play, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
 import ResumePrompt from '../../components/ResumePrompt'
 import CrosswordGrid from './CrosswordGrid'
 import ClueList from './ClueList'
-import VictoryModal from './VictoryModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
+import { formatTime } from '../shared/useStopwatch'
 import { buildPuzzle, cellsOf, type Built, type Clue } from './crossword'
 
 type Phase = 'playing' | 'won'
@@ -37,24 +39,6 @@ interface RawPuzzle {
   down?: string[]
 }
 
-const fmt = (sec: number) =>
-  `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
-
-const loadBest = (size: number): number => {
-  try {
-    return Number(localStorage.getItem(bestKey(size))) || 0
-  } catch {
-    return 0
-  }
-}
-const saveBest = (size: number, v: number) => {
-  try {
-    localStorage.setItem(bestKey(size), String(v))
-  } catch {
-    // storage unavailable
-  }
-}
-
 export default function CrosswordGame() {
   const { lang, t } = useTranslation()
   const [pack, setPack] = useState<RawPuzzle[] | null>(null)
@@ -68,10 +52,13 @@ export default function CrosswordGame() {
   const [phase, setPhase] = useState<Phase>('playing')
   const [elapsed, setElapsed] = useState(0)
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(0)
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(
+    bestKey(built?.size ?? 0),
+  )
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'crossword',
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
   const [cluesOpen, setCluesOpen] = useState(false)
@@ -127,14 +114,12 @@ export default function CrosswordGame() {
     startRef.current = null
     setScore(0)
     scoreRef.current = 0
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
-    setBest(loadBest(b.size))
+    clearNewBest()
+    resetSubmit()
     pausedRef.current = false
     setPaused(false)
     if (!pendingSaveRef.current) clearGame(saveId(lang))
-  }, [pack, puzzleIdx, lang])
+  }, [pack, puzzleIdx, lang, clearNewBest, resetSubmit])
 
   useEffect(() => {
     deal()
@@ -213,7 +198,6 @@ export default function CrosswordGame() {
     startRef.current = Date.now() - s.elapsed * 1000
     pausedRef.current = s.paused
     setPaused(s.paused)
-    setBest(loadBest(s.built.size))
     setPhase('playing')
     pendingSaveRef.current = false
     setPendingSave(null)
@@ -237,11 +221,7 @@ export default function CrosswordGame() {
     const sc = Math.max(50, Math.round(1500 * Math.min(4, par / sec)) - hintCount * 150)
     scoreRef.current = sc
     setScore(sc)
-    if (sc > loadBest(size)) {
-      saveBest(size, sc)
-      setBest(sc)
-      setIsNewBest(true)
-    }
+    recordBest(sc)
     setPhase('won')
     clearGame(saveId(lang))
   }
@@ -431,21 +411,6 @@ export default function CrosswordGame() {
     })
   }
 
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'crossword',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
-
   const dirLabel = activeClue
     ? t(activeClue.dir === 'a' ? 'games.crossword.across' : 'games.crossword.down')
     : ''
@@ -493,7 +458,7 @@ export default function CrosswordGame() {
         </div>
 
         <div className="mb-3 flex items-center justify-between gap-3 text-sm">
-          <span className="tabular-nums text-slate-500 dark:text-slate-400">{fmt(elapsed)}</span>
+          <span className="tabular-nums text-slate-500 dark:text-slate-400">{formatTime(Math.floor(elapsed))}</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -635,18 +600,29 @@ export default function CrosswordGame() {
           />
 
           {phase === 'won' && (
-            <VictoryModal
-              score={score}
-              timeStr={fmt(elapsed)}
-              hints={hints}
+            <GameOverModal
+              title={t('games.crossword.win')}
               isNewBest={isNewBest}
+              gameId="crossword"
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={() => setPuzzleIdx((i) => i + 1)}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.crossword.time')}:{' '}
+                <span className="font-semibold text-white">{formatTime(Math.floor(elapsed))}</span>
+                {' · '}
+                {t('games.crossword.hints')}:{' '}
+                <span className="font-semibold text-white">{hints}</span>
+              </p>
+              <p className="text-sm text-slate-300">
+                {t('games.crossword.score')}:{' '}
+                <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           )}
         </div>
       </main>

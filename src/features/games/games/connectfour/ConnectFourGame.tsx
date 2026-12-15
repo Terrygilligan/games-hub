@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import ResumePrompt from '../../components/ResumePrompt'
-import GameOverModal from './GameOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 import type { Board } from './engine'
 import { COLS, chooseMove, dropRow, emptyBoard, isFull, play, winner, winningCells } from './engine'
 
@@ -28,22 +29,6 @@ const DEPTHS: Record<Difficulty, number> = { easy: 3, normal: 5, hard: 7 }
 type Phase = 'ready' | 'playing' | 'over'
 type Result = 'win' | 'lose' | 'draw' | null
 
-const loadBest = (): number => {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (v: number) => {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
-}
-
 export default function ConnectFourGame() {
   const { t } = useTranslation()
 
@@ -63,10 +48,11 @@ export default function ConnectFourGame() {
   const [winLine, setWinLine] = useState<[number, number][]>([])
   const [hoverCol, setHoverCol] = useState<number | null>(null)
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(loadBest)
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(BEST_KEY)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => `connect-four.${difficulty}`,
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [pendingSave, setPendingSave] = useState<ConnectFourSave | null>(() => {
     for (const d of ['easy', 'normal', 'hard'] as Difficulty[]) {
@@ -91,17 +77,13 @@ export default function ConnectFourGame() {
         const final = depthRef.current * 200 + Math.max(0, 21 - movesRef.current) * 20
         scoreRef.current = final
         setScore(final)
-        if (final > loadBest()) {
-          saveBest(final)
-          setBest(final)
-          setIsNewBest(true)
-        }
+        recordBest(final)
       }
       clearGame(saveId(difficulty))
       // hold the board for a beat so the player sees the winning move
       timerRef.current = window.setTimeout(() => setPhaseSync('over'), 900)
     },
-    [setPhaseSync],
+    [setPhaseSync, recordBest, difficulty],
   )
 
   const aiMove = useCallback(
@@ -185,12 +167,11 @@ export default function ConnectFourGame() {
       setWinLine([])
       setScore(0)
       setTurn(1)
-      setIsNewBest(false)
-      setSubmitting(false)
-      setSubmitted(false)
+      clearNewBest()
+      resetSubmit()
       setPhaseSync('playing')
     },
-    [setPhaseSync],
+    [setPhaseSync, clearNewBest, resetSubmit],
   )
 
   const back = useCallback(() => {
@@ -200,21 +181,6 @@ export default function ConnectFourGame() {
   }, [setPhaseSync, difficulty])
 
   useEffect(() => () => window.clearTimeout(timerRef.current), [])
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: `connect-four.${difficulty}`,
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
 
   const winSet = new Set(winLine.map(([c, r]) => `${c},${r}`))
 
@@ -333,9 +299,15 @@ export default function ConnectFourGame() {
 
           {phase === 'over' && (
             <GameOverModal
-              score={score}
-              result={result}
+              title={
+                result === 'win'
+                  ? t('games.connect-four.youWin')
+                  : result === 'lose'
+                    ? t('games.connect-four.youLose')
+                    : t('games.connect-four.draw')
+              }
               isNewBest={isNewBest}
+              canSubmit={result === 'win'}
               gameId={`connect-four.${difficulty}`}
               submitting={submitting}
               submitted={submitted}
@@ -343,7 +315,13 @@ export default function ConnectFourGame() {
               onSubmit={handleSubmit}
               onPlayAgain={back}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              {result === 'win' && (
+                <p className="text-sm text-slate-300">
+                  {t('games.connect-four.finalScore')}: <span className="font-semibold text-white">{score}</span>
+                </p>
+              )}
+            </GameOverModal>
           )}
         </div>
 

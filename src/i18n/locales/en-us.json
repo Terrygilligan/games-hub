@@ -88,6 +88,9 @@
       "required": "A nickname is needed to submit scores."
     },
     "scores": {
+      "newBest": "New personal best!",
+      "playAgain": "Play again",
+      "highScores": "High scores",
       "highScore": "High score",
       "leaderboard": "Leaderboard",
       "yourBest": "Your best",

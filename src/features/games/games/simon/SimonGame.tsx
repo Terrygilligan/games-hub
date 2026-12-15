@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
-import GameOverModal from './GameOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 
 const BEST_KEY = 'games-hub.best.simon'
 const PAD_FREQS = [330, 392, 494, 587]
@@ -14,22 +15,6 @@ const PAD_COLORS = ['bg-emerald-600', 'bg-red-600', 'bg-amber-500', 'bg-sky-600'
 const PAD_LIT = ['bg-emerald-400', 'bg-red-400', 'bg-amber-300', 'bg-sky-400']
 
 type Phase = 'ready' | 'showing' | 'input' | 'over'
-
-const loadBest = (): number => {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (v: number) => {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
-}
 
 export default function SimonGame() {
   const { t } = useTranslation()
@@ -47,10 +32,11 @@ export default function SimonGame() {
   const [lit, setLit] = useState<number | null>(null)
   const [round, setRound] = useState(0)
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(loadBest)
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(BEST_KEY)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'simon',
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
 
@@ -134,14 +120,9 @@ export default function SimonGame() {
 
   const finish = useCallback(() => {
     clearTimers()
-    const final = scoreRef.current
-    if (final > loadBest()) {
-      saveBest(final)
-      setBest(final)
-      setIsNewBest(true)
-    }
+    recordBest(scoreRef.current)
     setPhaseSync('over')
-  }, [clearTimers, setPhaseSync])
+  }, [clearTimers, setPhaseSync, recordBest])
 
   const start = useCallback(() => {
     if (!audioRef.current) {
@@ -156,11 +137,10 @@ export default function SimonGame() {
     seqRef.current = []
     scoreRef.current = 0
     setScore(0)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     nextRound()
-  }, [clearTimers, nextRound])
+  }, [clearTimers, nextRound, clearNewBest, resetSubmit])
 
   const handlePad = useCallback(
     (pad: number) => {
@@ -193,28 +173,12 @@ export default function SimonGame() {
     scoreRef.current = 0
     setScore(0)
     setRound(0)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     setPhaseSync('ready')
-  }, [clearTimers, setPhaseSync])
+  }, [clearTimers, setPhaseSync, clearNewBest, resetSubmit])
 
   useEffect(() => clearTimers, [clearTimers])
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'simon',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
 
   const status =
     phase === 'ready'
@@ -303,15 +267,20 @@ export default function SimonGame() {
 
           {phase === 'over' ? (
             <GameOverModal
-              score={score}
+              title={t('games.simon.gameOver')}
               isNewBest={isNewBest}
+              gameId="simon"
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={restart}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.simon.finalScore')}: <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           ) : (
             status && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">

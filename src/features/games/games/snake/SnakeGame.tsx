@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Pause, Play, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
 import SnakeBoard from './SnakeBoard'
-import GameOverModal from './GameOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 
 const GRID = 24
 const BASE_MS = 200
@@ -30,22 +31,6 @@ const freshSnake = (): Vec[] => [
   { x: 9, y: 12 },
   { x: 8, y: 12 },
 ]
-
-const loadBest = (): number => {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (v: number) => {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
-}
 
 const randomFood = (snake: Vec[]): Vec => {
   const margin = Math.max(0, 4 - Math.floor((snake.length - 3) / 4))
@@ -82,10 +67,11 @@ export default function SnakeGame() {
 
   const [phase, setPhase] = useState<Phase>('ready')
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(loadBest)
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(BEST_KEY)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'snake',
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
 
   const setPhaseSync = useCallback((p: Phase) => {
@@ -103,11 +89,10 @@ export default function SnakeGame() {
     accRef.current = 0
     lastRef.current = 0
     setScore(0)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     setPhaseSync('playing')
-  }, [setPhaseSync])
+  }, [setPhaseSync, clearNewBest, resetSubmit])
 
   const queueDirection = useCallback((d: Vec) => {
     const last = queueRef.current[queueRef.current.length - 1] ?? dirRef.current
@@ -145,12 +130,7 @@ export default function SnakeGame() {
     const hitWall = head.x < 0 || head.x >= GRID || head.y < 0 || head.y >= GRID
     const hitSelf = body.some((s) => s.x === head.x && s.y === head.y)
     if (hitWall || hitSelf) {
-      const final = scoreRef.current
-      if (final > loadBest()) {
-        saveBest(final)
-        setBest(final)
-        setIsNewBest(true)
-      }
+      recordBest(scoreRef.current)
       setPhaseSync('over')
       return
     }
@@ -163,7 +143,7 @@ export default function SnakeGame() {
     } else {
       snake.pop()
     }
-  }, [setPhaseSync])
+  }, [setPhaseSync, recordBest])
 
   const draw = useCallback(() => {
     const canvas = canvasRef.current
@@ -258,21 +238,6 @@ export default function SnakeGame() {
     return () => document.removeEventListener('visibilitychange', onVis)
   }, [setPhaseSync])
 
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'snake',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
-
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-8">
@@ -335,15 +300,20 @@ export default function SnakeGame() {
 
           {phase === 'over' && (
             <GameOverModal
-              score={score}
+              title={t('games.snake.gameOver')}
               isNewBest={isNewBest}
+              gameId="snake"
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={start}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.snake.finalScore')}: <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           )}
         </div>
 

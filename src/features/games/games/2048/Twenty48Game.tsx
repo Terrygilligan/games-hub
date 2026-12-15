@@ -2,14 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Info, RotateCcw, Trophy, X } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { dailyLabel, dailySeed, mulberry32 } from '../../services/daily'
 import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import ResumePrompt from '../../components/ResumePrompt'
 import Board2048 from './Board2048'
-import GameOverModal from './GameOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 
 const SIZE = 4
 const CLEANUP_MS = 150
@@ -41,22 +42,6 @@ const DIRS: Record<string, Vec> = {
   down: { x: 0, y: 1 },
   left: { x: -1, y: 0 },
   right: { x: 1, y: 0 },
-}
-
-const loadBest = (daily = false): number => {
-  try {
-    return Number(localStorage.getItem(`${BEST_KEY}${daily ? '.daily' : ''}`)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (daily: boolean, v: number) => {
-  try {
-    localStorage.setItem(`${BEST_KEY}${daily ? '.daily' : ''}`, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
 }
 
 const emptyCells = (tiles: Tile[]): { row: number; col: number }[] => {
@@ -160,14 +145,17 @@ export default function Twenty48Game() {
     return fresh
   })
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(loadBest)
   const [phase, setPhase] = useState<Phase>('playing')
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [showHelp, setShowHelp] = useState(false)
   const [daily, setDaily] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(
+    `${BEST_KEY}${daily ? '.daily' : ''}`,
+  )
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => `2048${dailyRef.current ? '-daily' : ''}`,
+    () => scoreRef.current,
+  )
   const [pendingSave, setPendingSave] = useState<{ daily: boolean; s: GameSave } | null>(() => {
     const d = loadGame<GameSave>(saveId(true), dailyLabel())
     if (d) return { daily: true, s: d }
@@ -196,7 +184,6 @@ export default function Twenty48Game() {
   const resumeSave = (p: { daily: boolean; s: GameSave }) => {
     dailyRef.current = p.daily
     setDaily(p.daily)
-    setBest(loadBest(p.daily))
     rngRef.current = p.daily ? mulberry32(dailySeed()) : Math.random
     nextIdRef.current = p.s.nextId
     scoreRef.current = p.s.score
@@ -242,31 +229,24 @@ export default function Twenty48Game() {
     wonRef.current = false
     scoreRef.current = 0
     setScore(0)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     setBoard(spawnIn(spawnIn([], nextId, rngRef.current), nextId, rngRef.current))
     setPhaseSync('playing')
-  }, [nextId, setBoard, setPhaseSync])
+  }, [nextId, setBoard, setPhaseSync, clearNewBest, resetSubmit])
 
   const toggleDaily = useCallback(() => {
     const next = !dailyRef.current
     dailyRef.current = next
     setDaily(next)
-    setBest(loadBest(next))
     restart()
   }, [restart])
 
   const finish = useCallback(() => {
-    const final = scoreRef.current
-    if (final > loadBest(dailyRef.current)) {
-      saveBest(dailyRef.current, final)
-      setBest(final)
-      setIsNewBest(true)
-    }
+    recordBest(scoreRef.current)
     setPhaseSync('over')
     clearGame(saveId(dailyRef.current))
-  }, [setPhaseSync])
+  }, [setPhaseSync, recordBest])
 
   const handleMove = useCallback(
     (dir: Vec) => {
@@ -310,21 +290,6 @@ export default function Twenty48Game() {
   }, [handleMove])
 
   useEffect(() => () => window.clearTimeout(cleanupRef.current), [])
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: `2048${dailyRef.current ? '-daily' : ''}`,
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -443,7 +408,7 @@ export default function Twenty48Game() {
 
           {phase === 'over' && (
             <GameOverModal
-              score={score}
+              title={t('games.2048.gameOver')}
               isNewBest={isNewBest}
               gameId={`2048${daily ? '-daily' : ''}`}
               submitting={submitting}
@@ -452,7 +417,11 @@ export default function Twenty48Game() {
               onSubmit={handleSubmit}
               onPlayAgain={restart}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.2048.finalScore')}: <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           )}
         </div>
 

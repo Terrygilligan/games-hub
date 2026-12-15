@@ -88,6 +88,9 @@
       "required": "Se necesita un apodo para enviar puntuaciones."
     },
     "scores": {
+      "newBest": "¡Nuevo récord personal!",
+      "playAgain": "Jugar de nuevo",
+      "highScores": "Clasificación",
       "highScore": "Puntuación máxima",
       "leaderboard": "Clasificación",
       "yourBest": "Tu mejor marca",

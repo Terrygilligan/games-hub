@@ -2,15 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Dices, Pause, Play, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
 import ResumePrompt from '../../components/ResumePrompt'
 import SudokuGrid from './SudokuGrid'
 import NumberPad from './NumberPad'
-import VictoryModal from './VictoryModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
+import { formatTime } from '../shared/useStopwatch'
 import { generate, type Grid } from './sudoku'
 
 type Phase = 'playing' | 'won'
@@ -25,27 +27,10 @@ type ModeKey = (typeof MODES)[number]['key']
 const MODE_KEY = 'games-hub.sudoku.mode'
 const BEST_PREFIX = 'games-hub.best.sudoku.'
 
-const loadNum = (k: string): number => {
-  try {
-    return Number(localStorage.getItem(k)) || 0
-  } catch {
-    return 0
-  }
-}
-const saveNum = (k: string, v: number) => {
-  try {
-    localStorage.setItem(k, String(v))
-  } catch {
-    // storage unavailable
-  }
-}
 const loadMode = (): ModeKey => {
   const m = localStorage.getItem(MODE_KEY)
   return MODES.some((x) => x.key === m) ? (m as ModeKey) : 'easy'
 }
-
-const fmt = (sec: number) =>
-  `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
 
 const saveId = (m: ModeKey) => `sudoku.${m}`
 
@@ -76,10 +61,11 @@ export default function SudokuGame() {
   const [phase, setPhase] = useState<Phase>('playing')
   const [elapsed, setElapsed] = useState(0)
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(() => loadNum(BEST_PREFIX + loadMode()))
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(BEST_PREFIX + mode)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'sudoku',
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
   const [pendingSave, setPendingSave] = useState<SudokuSave | null>(() => {
@@ -120,7 +106,6 @@ export default function SudokuGame() {
     if (s.mode !== mode) {
       skipDealRef.current = true
       setMode(s.mode)
-      setBest(loadNum(BEST_PREFIX + s.mode))
     }
     setPuzzle(s.puzzle)
     setSolution(s.solution)
@@ -159,14 +144,12 @@ export default function SudokuGame() {
     startRef.current = null
     setScore(0)
     scoreRef.current = 0
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
-    setBest(loadNum(BEST_PREFIX + m))
+    clearNewBest()
+    resetSubmit()
     pausedRef.current = false
     setPaused(false)
     if (!pendingSaveRef.current) clearGame(saveId(m))
-  }, [])
+  }, [clearNewBest, resetSubmit])
 
   useEffect(() => {
     if (skipDealRef.current) {
@@ -254,11 +237,7 @@ export default function SudokuGame() {
       )
       scoreRef.current = sc
       setScore(sc)
-      if (sc > loadNum(BEST_PREFIX + mode)) {
-        saveNum(BEST_PREFIX + mode, sc)
-        setBest(sc)
-        setIsNewBest(true)
-      }
+      recordBest(sc)
       setPhase('won')
       clearGame(saveId(mode))
     }
@@ -296,21 +275,6 @@ export default function SudokuGame() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   })
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'sudoku',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -376,7 +340,7 @@ export default function SudokuGame() {
             <span className="text-slate-500 dark:text-slate-400">
               {t('games.sudoku.mistakes')}: {mistakes}
             </span>
-            <span className="tabular-nums text-slate-500 dark:text-slate-400">{fmt(elapsed)}</span>
+            <span className="tabular-nums text-slate-500 dark:text-slate-400">{formatTime(Math.floor(elapsed))}</span>
             <span className="text-slate-500 dark:text-slate-400">
               {t('games.sudoku.best')}: {best}
             </span>
@@ -409,18 +373,29 @@ export default function SudokuGame() {
           />
 
           {phase === 'won' && (
-            <VictoryModal
-              score={score}
-              timeStr={fmt(elapsed)}
-              mistakes={mistakes}
+            <GameOverModal
+              title={t('games.sudoku.win')}
               isNewBest={isNewBest}
+              gameId="sudoku"
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={() => deal(mode)}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.sudoku.time')}:{' '}
+                <span className="font-semibold text-white">{formatTime(Math.floor(elapsed))}</span>
+                {' · '}
+                {t('games.sudoku.mistakes')}:{' '}
+                <span className="font-semibold text-white">{mistakes}</span>
+              </p>
+              <p className="text-sm text-slate-300">
+                {t('games.sudoku.score')}:{' '}
+                <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           )}
         </div>
       </main>

@@ -2,12 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { dailyLabel, dailySeed, mulberry32 } from '../../services/daily'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
-import GameOverModal from './GameOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 
 const DURATION_S = 60
 const BEST_KEY = 'games-hub.best.math-drill'
@@ -45,22 +46,6 @@ const makeQuestion = (mode: Mode, rng: () => number = Math.random): Question => 
   return { a: b * answer, b, op: '÷', answer }
 }
 
-const loadBest = (mode: Mode, daily = false): number => {
-  try {
-    return Number(localStorage.getItem(`${BEST_KEY}.${mode}${daily ? '.daily' : ''}`)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (mode: Mode, daily: boolean, v: number) => {
-  try {
-    localStorage.setItem(`${BEST_KEY}.${mode}${daily ? '.daily' : ''}`, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
-}
-
 export default function MathDrillGame() {
   const { t } = useTranslation()
 
@@ -81,12 +66,15 @@ export default function MathDrillGame() {
   const [correct, setCorrect] = useState(0)
   const [streak, setStreak] = useState(0)
   const [timeLeft, setTimeLeft] = useState(DURATION_S)
-  const [best, setBest] = useState(() => loadBest('easy'))
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [daily, setDaily] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(
+    `${BEST_KEY}.${mode}${daily ? '.daily' : ''}`,
+  )
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => `math-drill${dailyRef.current ? '-daily' : ''}.${modeRef.current}`,
+    () => scoreRef.current,
+  )
   const [paused, setPaused] = useState(false)
   const pausedRef = useRef(false)
 
@@ -96,14 +84,9 @@ export default function MathDrillGame() {
   }, [])
 
   const finish = useCallback(() => {
-    const final = scoreRef.current
-    if (final > loadBest(modeRef.current, dailyRef.current)) {
-      saveBest(modeRef.current, dailyRef.current, final)
-      setBest(final)
-      setIsNewBest(true)
-    }
+    recordBest(scoreRef.current)
     setPhaseSync('over')
-  }, [setPhaseSync])
+  }, [setPhaseSync, recordBest])
 
   const armTimer = useCallback(() => {
     window.clearInterval(timerRef.current)
@@ -147,16 +130,15 @@ export default function MathDrillGame() {
       setTimeLeft(DURATION_S)
       setQuestion(makeQuestion(m, rngRef.current))
       setEntry('')
-      setIsNewBest(false)
-      setSubmitting(false)
-      setSubmitted(false)
+      clearNewBest()
+      resetSubmit()
       pausedRef.current = false
       setPaused(false)
       setPhaseSync('playing')
       armTimer()
       window.setTimeout(() => inputRef.current?.focus(), 0)
     },
-    [armTimer, setPhaseSync],
+    [armTimer, setPhaseSync, clearNewBest, resetSubmit],
   )
 
   const back = useCallback(() => {
@@ -170,7 +152,6 @@ export default function MathDrillGame() {
     const next = !dailyRef.current
     dailyRef.current = next
     setDaily(next)
-    setBest(loadBest(modeRef.current, next))
     back()
   }, [back])
 
@@ -192,21 +173,6 @@ export default function MathDrillGame() {
   }, [entry, question])
 
   useEffect(() => () => window.clearInterval(timerRef.current), [])
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: `math-drill${dailyRef.current ? '-daily' : ''}.${modeRef.current}`,
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -343,7 +309,9 @@ export default function MathDrillGame() {
 
           {phase === 'over' && (
             <GameOverModal
-              score={score}
+              layout="inline"
+              className="aspect-[4/3]"
+              title={t('games.math-drill.gameOver')}
               isNewBest={isNewBest}
               gameId={`math-drill${daily ? '-daily' : ''}.${mode}`}
               submitting={submitting}
@@ -352,7 +320,11 @@ export default function MathDrillGame() {
               onSubmit={handleSubmit}
               onPlayAgain={back}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.math-drill.finalScore')}: <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           )}
 
           <PauseOverlay open={paused} onResume={togglePause} />

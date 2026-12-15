@@ -9,15 +9,17 @@ import * as esWords from '../../../../i18n/dictionaries/esWords'
 import * as frWords from '../../../../i18n/dictionaries/frWords'
 import * as nlWords from '../../../../i18n/dictionaries/nlWords'
 import type { Lang } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
 import ResumePrompt from '../../components/ResumePrompt'
 import LadderChain from './LadderChain'
 import WordInput from './WordInput'
-import VictoryModal from './VictoryModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
+import { formatTime } from '../shared/useStopwatch'
 import { findPath, findPuzzle, isOneLetterDiff, letterDiff } from './ladder'
 
 type Phase = 'playing' | 'won'
@@ -88,8 +90,6 @@ const dictFor = (lang: Lang, mode: Mode): string[] => {
   return Array.isArray(d) ? d.filter((w) => w.length === mode) : []
 }
 
-const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`
-
 export default function WordLadderGame() {
   const { lang, t } = useTranslation()
 
@@ -102,10 +102,11 @@ export default function WordLadderGame() {
   const [phase, setPhase] = useState<Phase>('playing')
   const [elapsed, setElapsed] = useState(0)
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(() => loadNum(BEST_PREFIX + loadMode()))
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(BEST_PREFIX + mode)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'word-ladder',
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [hints, setHints] = useState(0)
   const [guideOpen, setGuideOpen] = useState(() => {
@@ -153,16 +154,14 @@ export default function WordLadderGame() {
       startRef.current = null
       setScore(0)
       scoreRef.current = 0
-      setIsNewBest(false)
-      setSubmitting(false)
-      setSubmitted(false)
+      clearNewBest()
+      resetSubmit()
       setHints(0)
-      setBest(loadNum(BEST_PREFIX + m))
       pausedRef.current = false
       setPaused(false)
       if (!pendingSaveRef.current) clearGame(saveId(lang, m))
     },
-    [lang],
+    [lang, clearNewBest, resetSubmit],
   )
 
   useAutoSave(() => {
@@ -186,7 +185,6 @@ export default function WordLadderGame() {
     if (s.mode !== mode) {
       skipDealRef.current = true
       setMode(s.mode)
-      setBest(loadNum(BEST_PREFIX + s.mode))
     }
     setLadder(s.ladder)
     setTarget(s.target)
@@ -289,11 +287,7 @@ export default function WordLadderGame() {
       )
       scoreRef.current = sc
       setScore(sc)
-      if (sc > loadNum(BEST_PREFIX + mode)) {
-        saveNum(BEST_PREFIX + mode, sc)
-        setBest(sc)
-        setIsNewBest(true)
-      }
+      recordBest(sc)
       setPhase('won')
       clearGame(saveId(lang, mode))
     }
@@ -324,21 +318,6 @@ export default function WordLadderGame() {
     setLadder((l) => l.slice(0, -1))
     setInput('')
     setError(null)
-  }
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'word-ladder',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
   }
 
   return (
@@ -426,7 +405,7 @@ export default function WordLadderGame() {
             <span className="text-slate-500 dark:text-slate-400">
               {t('games.wordladder.optimal')}: {optimal > 0 ? optimal : '—'}
             </span>
-            <span className="tabular-nums text-slate-500 dark:text-slate-400">{fmt(elapsed)}</span>
+            <span className="tabular-nums text-slate-500 dark:text-slate-400">{formatTime(Math.floor(elapsed))}</span>
             <span className="text-slate-500 dark:text-slate-400">
               {t('games.wordladder.best')}: {best}
             </span>
@@ -466,18 +445,29 @@ export default function WordLadderGame() {
           />
 
           {phase === 'won' && (
-            <VictoryModal
-              score={score}
-              steps={ladder.length - 1}
-              optimal={optimal}
+            <GameOverModal
+              title={t('games.wordladder.win')}
               isNewBest={isNewBest}
+              gameId="word-ladder"
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={() => deal(mode)}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.wordladder.stepsUsed')}:{' '}
+                <span className="font-semibold text-white">{ladder.length - 1}</span>
+                {' · '}
+                {t('games.wordladder.optimal')}:{' '}
+                <span className="font-semibold text-white">{optimal}</span>
+              </p>
+              <p className="text-sm text-slate-300">
+                {t('games.wordladder.score')}:{' '}
+                <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           )}
         </div>
       </main>

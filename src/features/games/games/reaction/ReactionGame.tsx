@@ -2,32 +2,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
-import GameOverModal from './GameOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 
 const ROUNDS = 5
 const BEST_KEY = 'games-hub.best.reaction'
 
 type Phase = 'ready' | 'waiting' | 'go' | 'foul' | 'over'
-
-const loadBest = (): number => {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (v: number) => {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
-}
 
 export default function ReactionGame() {
   const { t } = useTranslation()
@@ -41,10 +26,11 @@ export default function ReactionGame() {
   const [phase, setPhase] = useState<Phase>('ready')
   const [times, setTimes] = useState<number[]>([])
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(loadBest)
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(BEST_KEY)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'reaction',
+    () => finalScoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
   const pausedRef = useRef(false)
@@ -71,14 +57,10 @@ export default function ReactionGame() {
       const final = Math.max(1, Math.round(5000 / avg))
       finalScoreRef.current = final
       setScore(final)
-      if (final > loadBest()) {
-        saveBest(final)
-        setBest(final)
-        setIsNewBest(true)
-      }
+      recordBest(final)
       setPhaseSync('over')
     },
-    [setPhaseSync],
+    [setPhaseSync, recordBest],
   )
 
   const togglePause = useCallback(() => {
@@ -115,12 +97,11 @@ export default function ReactionGame() {
     if (phaseRef.current === 'ready') {
       timesRef.current = []
       setTimes([])
-      setIsNewBest(false)
-      setSubmitting(false)
-      setSubmitted(false)
+      clearNewBest()
+      resetSubmit()
       armRound()
     }
-  }, [armRound, finish, setPhaseSync])
+  }, [armRound, finish, setPhaseSync, clearNewBest, resetSubmit])
 
   const restart = useCallback(() => {
     window.clearTimeout(timerRef.current)
@@ -129,28 +110,12 @@ export default function ReactionGame() {
     timesRef.current = []
     setTimes([])
     setScore(0)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     setPhaseSync('ready')
-  }, [setPhaseSync])
+  }, [setPhaseSync, clearNewBest, resetSubmit])
 
   useEffect(() => () => window.clearTimeout(timerRef.current), [])
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'reaction',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: finalScoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
 
   const last = times[times.length - 1]
   const padLabel =
@@ -247,15 +212,20 @@ export default function ReactionGame() {
 
           {phase === 'over' && (
             <GameOverModal
-              score={score}
+              title={t('games.reaction.gameOver')}
               isNewBest={isNewBest}
+              gameId="reaction"
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={restart}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.reaction.finalScore')}: <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           )}
         </div>
 

@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, Pause, Play, Trophy } from 'lucide-react'
 import { getDict, LANGS, useTranslation } from '../../../../i18n'
 import type { Lang } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import LearnSelect from '../../components/LearnSelect'
@@ -14,7 +13,10 @@ import CardGrid from './CardGrid'
 import type { MemoryCard } from './CardGrid'
 import FoundPairs from './FoundPairs'
 import ScoreBoard from './ScoreBoard'
-import VictoryModal from './VictoryModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
+import { formatTime } from '../shared/useStopwatch'
 import { speak, speakWhenIdle } from '../lexicon/speech'
 import { useLearnLang } from '../../services/learning'
 
@@ -45,22 +47,6 @@ interface MemorySave {
 }
 
 
-const loadBest = (mode: Mode): number => {
-  try {
-    return Number(localStorage.getItem(bestKey(mode))) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (mode: Mode, v: number) => {
-  try {
-    localStorage.setItem(bestKey(mode), String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
-}
-
 const shuffle = <T,>(arr: T[]): T[] => {
   const a = arr.slice()
   for (let i = a.length - 1; i > 0; i--) {
@@ -89,10 +75,11 @@ export default function MemoryGame() {
   const [combo, setCombo] = useState(0)
   const [elapsed, setElapsed] = useState(0)
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(() => loadBest('classic'))
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(bestKey(mode))
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'memory',
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
   const [pendingSave, setPendingSave] = useState<MemorySave | null>(() => {
@@ -137,10 +124,6 @@ export default function MemoryGame() {
   }, [phase, mode, dealCards])
 
   useEffect(() => {
-    setBest(loadBest(mode))
-  }, [mode])
-
-  useEffect(() => {
     if (phase !== 'playing' || paused) return
     const id = window.setInterval(() => {
       setElapsed(Math.floor((Date.now() - startRef.current) / 1000))
@@ -182,7 +165,6 @@ export default function MemoryGame() {
     pendingSaveRef.current = false
     setMode(s.mode)
     setLearn(s.learn ?? null)
-    setBest(loadBest(s.mode))
     // unpaired open cards go face-down — the flip-back timeout died on unmount
     setCards(s.cards.map((c) => (c.matched ? c : { ...c, up: false })))
     setMoves(s.moves)
@@ -208,7 +190,6 @@ export default function MemoryGame() {
   const pickLearn = (l: Lang | null) => {
     setLearn(l)
     setPhase('ready')
-    setBest(loadBest(mode))
   }
 
   const start = useCallback(() => {
@@ -224,12 +205,11 @@ export default function MemoryGame() {
     setCombo(0)
     setElapsed(0)
     setScore(0)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     setPaused(false)
     setPhase('playing')
-  }, [])
+  }, [mode, clearNewBest, resetSubmit])
 
   const playAgain = useCallback(() => {
     setCards(dealCards(mode))
@@ -244,15 +224,11 @@ export default function MemoryGame() {
       const sc = calcScore(pairs, finalMoves, sec, maxComboRef.current)
       scoreRef.current = sc
       setScore(sc)
-      if (sc > loadBest(currentMode)) {
-        saveBest(currentMode, sc)
-        setBest(sc)
-        setIsNewBest(true)
-      }
+      recordBest(sc)
       setPhase('won')
       clearGame(saveId(currentMode))
     },
-    [],
+    [recordBest],
   )
 
   const flip = (id: number) => {
@@ -311,21 +287,6 @@ export default function MemoryGame() {
         .filter((c) => c.matched && c.partner)
         .map((c) => ({ target: c.partner!, native: c.word }))
     : []
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'memory',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -424,18 +385,24 @@ export default function MemoryGame() {
           />
 
           {phase === 'won' && (
-            <VictoryModal
-              score={score}
-              moves={moves}
-              elapsed={elapsed}
+            <GameOverModal
+              title={t('games.memory.victory')}
               isNewBest={isNewBest}
+              gameId="memory"
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={playAgain}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.memory.finalScore')}: <span className="font-semibold text-white">{score}</span>
+              </p>
+              <p className="text-xs text-slate-400">
+                {t('games.memory.moves')}: {moves} · {t('games.memory.time')}: {formatTime(elapsed)}
+              </p>
+            </GameOverModal>
           )}
         </div>
 

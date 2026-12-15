@@ -2,8 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Pause, Play, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
@@ -13,7 +12,10 @@ import type { InputMode, MineCell } from './MinesweeperBoard'
 import { DIFFICULTY, calcScore } from './scoring'
 import type { Mode } from './scoring'
 import ControlsHeader from './ControlsHeader'
-import VictoryModal from './VictoryModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
+import { formatTime } from '../shared/useStopwatch'
 
 type Phase = 'ready' | 'playing' | 'won' | 'lost'
 
@@ -26,22 +28,6 @@ interface MineSave {
   flagsPlaced: number
   elapsed: number
   paused: boolean
-}
-
-const loadBest = (mode: Mode): number => {
-  try {
-    return Number(localStorage.getItem(bestKey(mode))) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (mode: Mode, seconds: number) => {
-  try {
-    localStorage.setItem(bestKey(mode), String(seconds))
-  } catch {
-    // storage unavailable — best won't persist
-  }
 }
 
 const freshCells = (total: number): MineCell[] =>
@@ -97,11 +83,14 @@ export default function MinesweeperGame() {
   const [flagsPlaced, setFlagsPlaced] = useState(0)
   const [elapsed, setElapsed] = useState(0)
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(() => loadBest('easy'))
-  const [isNewBest, setIsNewBest] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(bestKey(mode), {
+    lowerIsBetter: true,
+  })
   const [inputMode, setInputMode] = useState<InputMode>('reveal')
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'minesweeper',
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [paused, setPaused] = useState(false)
   const [pendingSave, setPendingSave] = useState<MineSave | null>(() => {
@@ -138,7 +127,6 @@ export default function MinesweeperGame() {
   const resumeSave = (s: MineSave) => {
     pendingSaveRef.current = false
     setMode(s.mode)
-    setBest(loadBest(s.mode))
     setCells(s.cells)
     setFlagsPlaced(s.flagsPlaced)
     setElapsed(s.elapsed)
@@ -162,17 +150,12 @@ export default function MinesweeperGame() {
     setFlagsPlaced(0)
     setElapsed(0)
     setScore(0)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     setPhase('ready')
     pausedRef.current = false
     setPaused(false)
-  }, [])
-
-  useEffect(() => {
-    setBest(loadBest(mode))
-  }, [mode])
+  }, [clearNewBest, resetSubmit])
 
   useEffect(() => {
     if (phase !== 'playing' || paused) return
@@ -206,16 +189,11 @@ export default function MinesweeperGame() {
       const sc = calcScore(c.base, c.par, sec)
       scoreRef.current = sc
       setScore(sc)
-      const prev = loadBest(currentMode)
-      if (prev === 0 || sec < prev) {
-        saveBest(currentMode, sec)
-        setBest(sec)
-        setIsNewBest(true)
-      }
+      recordBest(sec)
       setPhase('won')
       clearGame(saveId(currentMode))
     },
-    [],
+    [recordBest],
   )
 
   const reveal = (idx: number) => {
@@ -268,21 +246,6 @@ export default function MinesweeperGame() {
     if (!cell.flagged && flagsPlaced >= cfg.mines) return
     setCells(cells.map((c, i) => (i === idx ? { ...c, flagged: !c.flagged } : c)))
     setFlagsPlaced((f) => (cell.flagged ? f - 1 : f + 1))
-  }
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'minesweeper',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
   }
 
   return (
@@ -376,17 +339,25 @@ export default function MinesweeperGame() {
           />
 
           {phase === 'won' && (
-            <VictoryModal
-              score={score}
-              elapsed={elapsed}
+            <GameOverModal
+              title={t('games.minesweeper.win')}
               isNewBest={isNewBest}
+              newBestLabel={t('games.minesweeper.newBest')}
+              gameId="minesweeper"
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={() => reset(mode)}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.minesweeper.score')}: <span className="font-semibold text-white">{score}</span>
+              </p>
+              <p className="text-xs text-slate-400">
+                {t('games.minesweeper.finalTime')}: {formatTime(elapsed)}
+              </p>
+            </GameOverModal>
           )}
         </div>
 

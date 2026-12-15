@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowLeft, HelpCircle, Lightbulb, Trophy } from 'lucide-react'
+import { ArrowLeft, HelpCircle, Lightbulb, Trophy, Volume2 } from 'lucide-react'
 import { getDict, useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import { clearGame, loadGame, saveGame, useAutoSave } from '../../services/saveGame'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import ResumePrompt from '../../components/ResumePrompt'
@@ -11,9 +10,12 @@ import GuessGrid from './GuessGrid'
 import type { LetterState } from './GuessGrid'
 import { MAX_GUESSES, WORD_LEN } from './GuessGrid'
 import Keyboard from './Keyboard'
-import VictoryModal from './VictoryModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 import RulesModal from './RulesModal'
 import { fetchHint } from './hintService'
+import { speak } from '../lexicon/speech'
 import { lookup, useLearnLang } from '../../services/learning'
 
 type Phase = 'playing' | 'won' | 'lost'
@@ -100,10 +102,11 @@ export default function WordGuessGame() {
   const [error, setError] = useState<string | null>(null)
   const [streak, setStreak] = useState(() => loadNum(STREAK_KEY))
   const [score, setScore] = useState(0)
-  const [best, setBest] = useState(() => loadNum(BEST_KEY))
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(BEST_KEY)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'word-guess',
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
   const [showRules, setShowRules] = useState(false)
   const [hintUsed, setHintUsed] = useState(false)
@@ -161,14 +164,13 @@ export default function WordGuessGame() {
     setError(null)
     setScore(0)
     scoreRef.current = 0
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     setHintUsed(false)
     setHint(null)
     setHintLoading(false)
     if (!pendingSaveRef.current) clearGame(saveId(lang))
-  }, [lang])
+  }, [lang, clearNewBest, resetSubmit])
 
   useEffect(() => {
     newGame()
@@ -211,11 +213,7 @@ export default function WordGuessGame() {
       const sc = (MAX_GUESSES + 1 - newGuesses.length - (hintUsed ? 1 : 0)) * 100 + newStreak * 50
       scoreRef.current = sc
       setScore(sc)
-      if (sc > loadNum(BEST_KEY)) {
-        saveNum(BEST_KEY, sc)
-        setBest(sc)
-        setIsNewBest(true)
-      }
+      recordBest(sc)
       setPhase('won')
       clearGame(saveId(lang))
     } else if (newGuesses.length >= MAX_GUESSES) {
@@ -224,7 +222,7 @@ export default function WordGuessGame() {
       setPhase('lost')
       clearGame(saveId(lang))
     }
-  }, [phase, current, dictSet, t, target, guesses, streak, hintUsed, lang])
+  }, [phase, current, dictSet, t, target, guesses, streak, hintUsed, lang, recordBest])
 
   const useHint = useCallback(() => {
     if (hintLoading || hint) return
@@ -266,21 +264,6 @@ export default function WordGuessGame() {
       live = false
     }
   }, [phase, target, lang, learnLang])
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'word-guess',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
-  }
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
@@ -370,20 +353,46 @@ export default function WordGuessGame() {
           />
 
           {phase !== 'playing' && (
-            <VictoryModal
-              score={score}
-              win={phase === 'won'}
-              target={target}
-              isNewBest={isNewBest}
+            <GameOverModal
+              title={t(phase === 'won' ? 'games.wordguess.win' : 'games.wordguess.lose')}
+              isNewBest={phase === 'won' && isNewBest}
+              canSubmit={phase === 'won'}
+              gameId="word-guess"
               submitting={submitting}
               submitted={submitted}
-              reveal={reveal}
-              revealLang={learnLang}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={newGame}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              {phase === 'lost' && (
+                <p className="text-sm text-slate-300">
+                  {t('games.wordguess.theWordWas')}:{' '}
+                  <span className="font-bold text-white">{target}</span>
+                </p>
+              )}
+              {phase === 'won' && (
+                <p className="text-sm text-slate-300">
+                  {t('games.wordguess.score')}:{' '}
+                  <span className="font-semibold text-white">{score}</span>
+                </p>
+              )}
+              {reveal && learnLang && (
+                <p className="flex items-center justify-center gap-2 text-sm text-slate-300">
+                  {reveal.from} <span className="text-slate-500">→</span>{' '}
+                  <span className="font-semibold text-sky-300">{reveal.to}</span>
+                  <button
+                    type="button"
+                    onClick={() => speak(reveal.to, learnLang)}
+                    aria-label={t('games.learn.speak')}
+                    title={t('games.learn.speak')}
+                    className="flex h-8 w-8 items-center justify-center rounded-lg text-sky-400 transition hover:bg-sky-500/10"
+                  >
+                    <Volume2 size={15} />
+                  </button>
+                </p>
+              )}
+            </GameOverModal>
           )}
         </div>
 

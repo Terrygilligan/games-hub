@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowLeft, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { useTranslation } from '../../../../i18n'
-import { getNickname, getPlayerId, setNickname } from '../../services/playerIdentity'
-import { submitScore } from '../../services/leaderboardService'
+import { getNickname } from '../../services/playerIdentity'
 import LeaderboardModal from '../../components/LeaderboardModal'
 import PauseOverlay from '../../components/PauseOverlay'
-import GameOverModal from './GameOverModal'
+import GameOverModal from '../shared/GameOverModal'
+import { useLocalBest } from '../shared/useLocalBest'
+import { useScoreSubmit } from '../shared/useScoreSubmit'
 
 const W = 480
 const H = 360
@@ -54,22 +55,6 @@ const freshWorld = (): World => ({
   launched: false,
 })
 
-const loadBest = (): number => {
-  try {
-    return Number(localStorage.getItem(BEST_KEY)) || 0
-  } catch {
-    return 0
-  }
-}
-
-const saveBest = (v: number) => {
-  try {
-    localStorage.setItem(BEST_KEY, String(v))
-  } catch {
-    // storage unavailable — best won't persist
-  }
-}
-
 const scoreOf = (w: World) => w.bricks.flat().filter((b) => !b).length * 10 + (w.level - 1) * 100
 
 export default function BreakoutGame() {
@@ -85,10 +70,11 @@ export default function BreakoutGame() {
   const [score, setScore] = useState(0)
   const [lives, setLives] = useState(3)
   const [level, setLevel] = useState(1)
-  const [best, setBest] = useState(loadBest)
-  const [isNewBest, setIsNewBest] = useState(false)
-  const [submitting, setSubmitting] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const { best, isNewBest, record: recordBest, clearNewBest } = useLocalBest(BEST_KEY)
+  const { submitting, submitted, submit: handleSubmit, reset: resetSubmit } = useScoreSubmit(
+    () => 'breakout',
+    () => scoreRef.current,
+  )
   const [showLeaderboard, setShowLeaderboard] = useState(false)
 
   const setPhaseSync = useCallback((p: Phase) => {
@@ -119,14 +105,9 @@ export default function BreakoutGame() {
 
   const finish = useCallback(() => {
     cancelAnimationFrame(rafRef.current)
-    const final = scoreRef.current
-    if (final > loadBest()) {
-      saveBest(final)
-      setBest(final)
-      setIsNewBest(true)
-    }
+    recordBest(scoreRef.current)
     setPhaseSync('over')
-  }, [setPhaseSync])
+  }, [setPhaseSync, recordBest])
 
   const loseBall = useCallback(
     (w: World) => {
@@ -211,13 +192,12 @@ export default function BreakoutGame() {
     setScore(0)
     setLives(3)
     setLevel(1)
-    setIsNewBest(false)
-    setSubmitting(false)
-    setSubmitted(false)
+    clearNewBest()
+    resetSubmit()
     setPhaseSync('playing')
     draw()
     rafRef.current = requestAnimationFrame(step)
-  }, [draw, setPhaseSync, step])
+  }, [draw, setPhaseSync, step, clearNewBest, resetSubmit])
 
   const launch = useCallback(() => {
     const w = worldRef.current
@@ -270,21 +250,6 @@ export default function BreakoutGame() {
     const x = ((clientX - rect.left) / rect.width) * W
     worldRef.current.px = Math.max(0, Math.min(W - PADDLE_W, x - PADDLE_W / 2))
     if (!worldRef.current.launched) worldRef.current.bx = worldRef.current.px + PADDLE_W / 2
-  }
-
-  const handleSubmit = async (nickname: string) => {
-    const name = nickname.trim()
-    if (!name || submitting) return
-    setSubmitting(true)
-    setNickname(name)
-    const ok = await submitScore({
-      gameId: 'breakout',
-      playerId: getPlayerId(),
-      nickname: name,
-      score: scoreRef.current,
-    })
-    setSubmitting(false)
-    if (ok) setSubmitted(true)
   }
 
   return (
@@ -376,15 +341,20 @@ export default function BreakoutGame() {
 
           {phase === 'over' && (
             <GameOverModal
-              score={score}
+              title={t('games.breakout.gameOver')}
               isNewBest={isNewBest}
+              gameId="breakout"
               submitting={submitting}
               submitted={submitted}
               defaultNickname={getNickname() ?? ''}
               onSubmit={handleSubmit}
               onPlayAgain={start}
               onShowLeaderboard={() => setShowLeaderboard(true)}
-            />
+            >
+              <p className="text-sm text-slate-300">
+                {t('games.breakout.finalScore')}: <span className="font-semibold text-white">{score}</span>
+              </p>
+            </GameOverModal>
           )}
         </div>
 

@@ -16,11 +16,16 @@ Severity: **P0** broken · **P1** correctness bug · **P2** engineering debt · 
 - `games/{sudoku,wordladder,crossword}`: timer effect deps included `elapsed`, recreating the interval every tick → deps reduced to `[phase]`.
 - `games/wordguess`: `dictSet`/`keySet` were rebuilt every render (keydown listener re-subscribed per render) → wrapped in `useMemo`.
 
-## P2 — engineering debt (deferred, by design)
+## P2 — engineering debt
 
-- **Duplicated victory/submit/best-score flow** — 8 near-identical modal + nickname + `submitScore` + `loadBest/saveBest` blocks (~8×90 LOC). Recommend extracting `games/shared/` (VictoryModal, `useBestScore`, `useStopwatch`, `ScoreSubmit`) — collapses ~720 LOC to ~150. Not fixed now: mechanical but touches every game.
-- **Best-score semantic inconsistency** — Minesweeper stores *seconds* (lower=better) under `games-hub.best.*`, all others store *points*. Works, but the key namespace implies uniform meaning.
-- **No linting** — only `tsc` guards the codebase. An `eslint.config.js` (react-hooks + typescript, no stylistic rules) would catch dep-array and unused-var classes of the bugs found here.
+**Fixed 2026-12-15:**
+
+- ~~**Duplicated victory/submit/best-score flow**~~ — extracted to `games/shared/`: `GameOverModal` (overlay/inline layouts, stats as children), `useLocalBest` (mode/daily keys, `lowerIsBetter` for minesweeper), `useScoreSubmit`, `useStopwatch` + `formatTime`. All 19 submit-flow games migrated; 18 per-game modal/helper copies deleted (~1,400 LOC removed). Alphabet/typer untouched (Learn surfaces, no submit). Word search's dual learner/standalone modal fits via `canSubmit` + children.
+- ~~**No linting**~~ — `eslint.config.js` added (`npm run lint`): `@eslint/js` recommended + `typescript-eslint` recommended + `react-hooks/rules-of-hooks` + `exhaustive-deps`. No stylistic rules; the plugin's v6 compiler rules (refs/immutability/purity/set-state-in-effect) intentionally off — they flag this codebase's legal ref-mirror/effect-reset idioms. First run caught a real missing-dep in MemoryGame `start` (now fixed).
+
+**Still open:**
+
+- **Best-score semantic inconsistency** — Minesweeper stores *seconds* (lower=better) under `games-hub.best.*`, all others store *points*. `useLocalBest({ lowerIsBetter })` now encodes it explicitly; the mixed key namespace remains.
 - Unsafe but benign casts: `route as string` (Layout ×2), `keys as string[][]` (WordGuess), `q.shift() as string` (ladder.ts ×2). `q.shift()` is O(n) — fine at dictionary scale (~300 words).
 
 ## P3 — noted, not fixed
