@@ -6,8 +6,12 @@ export const ttsSupported =
 
 let cachedVoices: SpeechSynthesisVoice[] = []
 
+// One pinned voice per lang for the whole session — see voiceFor.
+const pickedVoices = new Map<string, SpeechSynthesisVoice | null>()
+
 const refreshVoices = () => {
   cachedVoices = ttsSupported ? window.speechSynthesis.getVoices() : []
+  pickedVoices.clear()
 }
 if (ttsSupported) {
   refreshVoices()
@@ -24,10 +28,35 @@ const allVoices = () =>
 export const voicesReady = () =>
   ttsSupported && (cachedVoices.length > 0 || window.speechSynthesis.getVoices().length > 0)
 
+// Deterministic per-lang pick: getVoices() ordering is platform-defined and
+// the list can arrive empty early in a session, which is how two different
+// voices crept into one game. Rank candidates (exact tag → OS default →
+// region preference → alphabetical) and memoize so every utterance uses the
+// same voice; memo clears on voiceschanged.
+const PREFERRED_REGION: Record<string, string> = { en: 'en-gb' }
+
 export const voiceFor = (lang: string): SpeechSynthesisVoice | undefined => {
   if (!ttsSupported) return undefined
   const target = normLang(lang)
-  return allVoices().find((v) => normLang(v.lang).startsWith(target))
+  if (pickedVoices.has(target)) return pickedVoices.get(target) ?? undefined
+  const preferred = PREFERRED_REGION[target]
+  const rank = (v: SpeechSynthesisVoice): number => {
+    const l = normLang(v.lang)
+    if (l === target) return 0
+    if (v.default) return 1
+    if (preferred && l === preferred) return 2
+    return 3
+  }
+  const pick = allVoices()
+    .filter((v) => normLang(v.lang).startsWith(target))
+    .sort(
+      (a, b) =>
+        rank(a) - rank(b) ||
+        a.name.localeCompare(b.name) ||
+        a.voiceURI.localeCompare(b.voiceURI),
+    )[0]
+  pickedVoices.set(target, pick ?? null)
+  return pick
 }
 
 // Pre-rendered ElevenLabs clips for the Learn pages — generated offline by
@@ -67,20 +96,38 @@ const playClip = (lang: string, file: string, onError: () => void) => {
 
 const speakNative = (text: string, lang: string) => {
   if (!ttsSupported) return
-  window.speechSynthesis.cancel()
-  // Chrome can leave the queue stuck paused after cancel()
-  window.speechSynthesis.resume()
-  const utter = new SpeechSynthesisUtterance(text)
-  utter.lang = lang
-  const voice = voiceFor(lang)
-  if (voice) utter.voice = voice
-  window.speechSynthesis.speak(utter)
+  const utter = () => {
+    window.speechSynthesis.cancel()
+    // Chrome can leave the queue stuck paused after cancel()
+    window.speechSynthesis.resume()
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = lang
+    const voice = voiceFor(lang)
+    if (voice) u.voice = voice
+    window.speechSynthesis.speak(u)
+  }
+  if (allVoices().length) {
+    utter()
+    return
+  }
+  // Voice list still loading — defer once so the utterance gets the pinned
+  // voice instead of the engine default (another male↔female flip source).
+  let fired = false
+  const go = () => {
+    if (fired) return
+    fired = true
+    window.speechSynthesis.removeEventListener('voiceschanged', go)
+    utter()
+  }
+  window.speechSynthesis.addEventListener('voiceschanged', go)
+  window.setTimeout(go, 1500)
 }
 
 export function speak(text: string, lang: string) {
   const l = normLang(lang)
   void audioManifest(l).then((m) => {
-    const file = m?.[text]
+    const trimmed = text.trim()
+    const file = m && (m[text] ?? m[trimmed] ?? m[trimmed.toLowerCase()])
     if (file) playClip(l, file, () => speakNative(text, lang))
     else speakNative(text, lang)
   })
