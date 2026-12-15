@@ -199,6 +199,8 @@
       "off": "Désactivé",
       "voiceMissing": "Aucune voix pour cette langue sur cet appareil — texte seul, pas de son.",
       "speak": "Écouter",
+      "voice": "Voix",
+      "voiceAuto": "Auto",
       "next": "Mot suivant",
       "sectionTitle": "Apprendre le bulgare",
       "locked": "Verrouillé",

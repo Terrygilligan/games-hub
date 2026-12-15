@@ -378,3 +378,14 @@ two (clip voice + one pinned OS voice).
 Build clean (tsc -b + vite), `npm run lint` = 0 problems.
 Commits `6860013` (voice fix) + `7b22e31` (refactor batch) — pushed to
 origin/main and deployed same day (owner, `hosting:games-hub`).
+
+**Voice picker** (tester request same day — Memory learner mode kept using
+the OS default voice): LearnSelect gains a voice row when the learn lang
+has >1 installed voice — per-lang pref `games-hub.tts.voice.<lang>` =
+voiceURI (Auto = ranked pick), preview button speaks the lang's own name
+via `speakNative` (bypasses ElevenLabs clips — previews the actual OS
+voice, not the clip voice). speech.ts: `voiceChoices()` (ranked candidate
+list), `getVoicePref`/`setVoicePref`, `voiceFor` consults the pref before
+its ranked pick. Keys `games.learn.{voice,voiceAuto}` ×7 via
+scripts/add-voice-picker-keys.mjs. Note: bg/nl corpus words still play the
+ElevenLabs clip voice regardless — the picker governs native TTS only.

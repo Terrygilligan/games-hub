@@ -35,26 +35,58 @@ export const voicesReady = () =>
 // same voice; memo clears on voiceschanged.
 const PREFERRED_REGION: Record<string, string> = { en: 'en-gb' }
 
+const rankVoice = (v: SpeechSynthesisVoice, target: string): number => {
+  const l = normLang(v.lang)
+  if (l === target) return 0
+  if (v.default) return 1
+  if (l === PREFERRED_REGION[target]) return 2
+  return 3
+}
+
+const candidates = (target: string): SpeechSynthesisVoice[] =>
+  allVoices()
+    .filter((v) => normLang(v.lang).startsWith(target))
+    .sort(
+      (a, b) =>
+        rankVoice(a, target) - rankVoice(b, target) ||
+        a.name.localeCompare(b.name) ||
+        a.voiceURI.localeCompare(b.voiceURI),
+    )
+
+// Every voice matching the lang, in pick order — the voice picker lists
+// these so the user can override the ranked choice.
+export const voiceChoices = (lang: string): SpeechSynthesisVoice[] =>
+  ttsSupported ? candidates(normLang(lang)) : []
+
+// User-pinned voice (voiceURI) per lang — set from the LearnSelect picker.
+const VOICE_PREF_PREFIX = 'games-hub.tts.voice.'
+
+export const getVoicePref = (lang: string): string | null => {
+  try {
+    return localStorage.getItem(VOICE_PREF_PREFIX + normLang(lang))
+  } catch {
+    return null
+  }
+}
+
+export const setVoicePref = (lang: string, voiceURI: string | null) => {
+  const target = normLang(lang)
+  try {
+    if (voiceURI) localStorage.setItem(VOICE_PREF_PREFIX + target, voiceURI)
+    else localStorage.removeItem(VOICE_PREF_PREFIX + target)
+  } catch {
+    // storage unavailable — pref won't persist
+  }
+  pickedVoices.delete(target)
+}
+
 export const voiceFor = (lang: string): SpeechSynthesisVoice | undefined => {
   if (!ttsSupported) return undefined
   const target = normLang(lang)
   if (pickedVoices.has(target)) return pickedVoices.get(target) ?? undefined
-  const preferred = PREFERRED_REGION[target]
-  const rank = (v: SpeechSynthesisVoice): number => {
-    const l = normLang(v.lang)
-    if (l === target) return 0
-    if (v.default) return 1
-    if (preferred && l === preferred) return 2
-    return 3
-  }
-  const pick = allVoices()
-    .filter((v) => normLang(v.lang).startsWith(target))
-    .sort(
-      (a, b) =>
-        rank(a) - rank(b) ||
-        a.name.localeCompare(b.name) ||
-        a.voiceURI.localeCompare(b.voiceURI),
-    )[0]
+  const cands = candidates(target)
+  const pref = getVoicePref(target)
+  const pick = (pref && cands.find((v) => v.voiceURI === pref)) || cands[0]
   pickedVoices.set(target, pick ?? null)
   return pick
 }
@@ -94,7 +126,9 @@ const playClip = (lang: string, file: string, onError: () => void) => {
   void audioEl.play().catch(onError)
 }
 
-const speakNative = (text: string, lang: string) => {
+// Native-TTS path (skips ElevenLabs clips) — exported for the voice picker's
+// preview button so it samples the actual OS voice being selected.
+export const speakNative = (text: string, lang: string) => {
   if (!ttsSupported) return
   const utter = () => {
     window.speechSynthesis.cancel()

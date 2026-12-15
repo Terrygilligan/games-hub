@@ -199,6 +199,8 @@
       "off": "Uit",
       "voiceMissing": "Geen stem voor deze taal op dit apparaat — alleen tekst, geen geluid.",
       "speak": "Zeg hardop",
+      "voice": "Stem",
+      "voiceAuto": "Automatisch",
       "next": "Volgend woord",
       "sectionTitle": "Leer Bulgaars",
       "locked": "Vergrendeld",

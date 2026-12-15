@@ -199,6 +199,8 @@
       "off": "Off",
       "voiceMissing": "No voice for this language on this device — text only, no sound.",
       "speak": "Say it aloud",
+      "voice": "Voice",
+      "voiceAuto": "Auto",
       "next": "Next word",
       "sectionTitle": "Learn Bulgarian",
       "locked": "Locked",

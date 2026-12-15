@@ -199,6 +199,8 @@
       "off": "Desactivado",
       "voiceMissing": "Sin voz para este idioma en este dispositivo — solo texto, sin sonido.",
       "speak": "Escuchar",
+      "voice": "Voz",
+      "voiceAuto": "Auto",
       "next": "Siguiente palabra",
       "sectionTitle": "Aprender búlgaro",
       "locked": "Bloqueado",

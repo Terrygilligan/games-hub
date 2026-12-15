@@ -4,9 +4,19 @@
 // matching the learn lang. `voiceschanged` re-checks so a late-arriving
 // voice list clears it. Extracted from MemoryGame for every learn surface.
 import { useEffect, useState } from 'react'
+import { Volume2 } from 'lucide-react'
 import { useTranslation } from '../../../i18n'
 import type { Lang } from '../../../i18n'
-import { generatedAudioReady, ttsSupported, voiceFor, voicesReady } from '../games/lexicon/speech'
+import {
+  generatedAudioReady,
+  getVoicePref,
+  setVoicePref,
+  speakNative,
+  ttsSupported,
+  voiceChoices,
+  voiceFor,
+  voicesReady,
+} from '../games/lexicon/speech'
 import { learnLabel } from '../services/learning'
 
 interface LearnSelectProps {
@@ -30,10 +40,13 @@ export default function LearnSelect({
 }: LearnSelectProps) {
   const { t } = useTranslation()
   const [voiceMissing, setVoiceMissing] = useState(false)
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([])
+  const [voiceURI, setVoiceURI] = useState('')
 
   useEffect(() => {
     if (!learn) {
       setVoiceMissing(false)
+      setVoices([])
       return
     }
     let alive = true
@@ -53,10 +66,15 @@ export default function LearnSelect({
         alive = false
       }
     }
-    const check = () => applyMissing(voicesReady() && !voiceFor(learn))
+    const check = () => {
+      applyMissing(voicesReady() && !voiceFor(learn))
+      setVoices(voiceChoices(learn))
+    }
     check()
+    setVoiceURI(getVoicePref(learn) ?? '')
     const timer = window.setTimeout(() => {
       applyMissing(!voicesReady() || !voiceFor(learn))
+      setVoices(voiceChoices(learn))
     }, 1500)
     window.speechSynthesis.addEventListener('voiceschanged', check)
     return () => {
@@ -86,6 +104,41 @@ export default function LearnSelect({
           ))}
         </select>
       </div>
+      {learn && voices.length > 1 && (
+        <div className="flex items-center gap-2">
+          <label
+            htmlFor={id ? `${id}-voice` : undefined}
+            className="font-medium text-slate-500 dark:text-slate-400"
+          >
+            {t('games.learn.voice')}
+          </label>
+          <select
+            id={id ? `${id}-voice` : undefined}
+            value={voiceURI}
+            onChange={(e) => {
+              setVoiceURI(e.target.value)
+              setVoicePref(learn, e.target.value || null)
+            }}
+            className="h-8 max-w-44 truncate rounded-lg border border-slate-300 bg-white px-1.5 text-slate-700 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
+          >
+            <option value="">{t('games.learn.voiceAuto')}</option>
+            {voices.map((v) => (
+              <option key={v.voiceURI} value={v.voiceURI}>
+                {v.name}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={() => speakNative(learnLabel(learn), learn)}
+            aria-label={t('games.learn.speak')}
+            title={t('games.learn.speak')}
+            className="flex h-8 w-8 items-center justify-center rounded-lg text-sky-600 transition hover:bg-sky-500/10 dark:text-sky-400"
+          >
+            <Volume2 size={15} />
+          </button>
+        </div>
+      )}
       {voiceMissing && (
         <p role="status" className="text-right text-amber-600 dark:text-amber-400">
           {t(hintKey)}

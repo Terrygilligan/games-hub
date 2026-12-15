@@ -199,6 +199,8 @@
       "off": "Aus",
       "voiceMissing": "Keine Stimme für diese Sprache auf diesem Gerät — nur Text, kein Ton.",
       "speak": "Vorlesen",
+      "voice": "Stimme",
+      "voiceAuto": "Auto",
       "next": "Nächstes Wort",
       "sectionTitle": "Bulgarisch lernen",
       "locked": "Gesperrt",
