@@ -389,3 +389,28 @@ list), `getVoicePref`/`setVoicePref`, `voiceFor` consults the pref before
 its ranked pick. Keys `games.learn.{voice,voiceAuto}` ×7 via
 scripts/add-voice-picker-keys.mjs. Note: bg/nl corpus words still play the
 ElevenLabs clip voice regardless — the picker governs native TTS only.
+Commit `64eb915` — pushed to origin/main and deployed same day (owner,
+`hosting:games-hub`). Working tree clean at session end.
+
+**ElevenLabs quota check** (for a possible second/female bg clip voice):
+starter tier, 18,087 chars remaining this cycle (resets 2027-01-13).
+Learn-surfaces bg set = 2,508 chars (fits now); full bg corpus = 19,654
+chars (~1.6k short until reset). Blockers documented for later: API keys
+can't use library/premade voices (402) — must dashboard-create/clone the
+voice then set `ELEVENLABS_VOICE_ID_BG_F`; second voice also needs a
+parallel `audio/bg-f/` dir + manifest + picker wiring (elevenlabs-tts.mjs
+skips existing files, so per-voice dirs are required). Owner deferred:
+"maybe later".
+
+**Dreamhouse Bulgaria side-thread** (not this repo — recorded here so the
+next session has the trail): local folder `C:\dreamhouse_bulgaria` is gone
+(last Cursor activity 2026-09-28). GitHub repo
+`Terrygilligan/dreamhouse-bulgaria` exists but is PRIVATE — owner cloned it
+back to `C:\dreamhouse_bulgaria` from PowerShell (WSL shell has no git
+creds). Live site still up: https://dreamhouse-bulgaria.web.app/
+(Firebase `dreamhouse-bulgaria`, Firestore eur3). Cursor workspace
+metadata + agent transcripts remain at
+`C:\Users\terry\.cursor\projects\c-dreamhouse-bulgaria\` — last transcripts
+show uncommitted-looking work (functions/package.json edits, npm install)
+that may predate the last push; check repo freshness vs 2026-09-28 when
+resuming that project.
