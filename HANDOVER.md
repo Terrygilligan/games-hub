@@ -376,3 +376,5 @@ the ElevenLabs clips. Result: at most two voices per lang, always the same
 two (clip voice + one pinned OS voice).
 
 Build clean (tsc -b + vite), `npm run lint` = 0 problems.
+Commits `6860013` (voice fix) + `7b22e31` (refactor batch) — pushed to
+origin/main and deployed same day (owner, `hosting:games-hub`).
