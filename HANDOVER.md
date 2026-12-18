@@ -414,3 +414,29 @@ metadata + agent transcripts remain at
 show uncommitted-looking work (functions/package.json edits, npm install)
 that may predate the last push; check repo freshness vs 2026-09-28 when
 resuming that project.
+
+## 2026-12-18 — bg vocab corpus audit: 1,155 fixes shipped (committed, not yet deployed)
+
+The Bulgarian well feeding `pairs.json` was audited end-to-end in
+shared-i18n (`pipeline/bg-audit-export.cjs`, verdicts exported to
+`reviews/bg-audit.csv`, ingested via `vocab-fix.cjs --from-csv`).
+1,575 of 3,359 corpus entries were flagged defective across six classes:
+Latin passthroughs (cat→"cat"), capitalized fakes (street→"Стрийт",
+job→"Йов"), transliteration false-friends (den→ден "day", kit→кит
+"whale"), definite articles (head→"главата"), wrong inflections
+(give→"дайте" imperative), and semantic misses no regex catches
+(sleet→"ръкав" sleeve, idle→"прилежен" diligent, lung→"дроб" liver,
+seesaw→"трион" saw). Fixes normalize to dictionary forms (indefinite
+noun, masc-sg adj, 1sg verb); 420 flagged rows confirmed legit
+(loanwords, plural nouns like зъби/въшки, diminutives like котенце).
+All 3,359 corpus rows stamped `reviewed:["bg"]` in pairs.json — commit
+`9385c84` here, `f2d1865` in shared-i18n (both local; push from
+PowerShell). Hosting redeploy needed for the fix to go live.
+
+Caveats: corrected bg words lose their pre-rendered ElevenLabs clips
+(audio keyed by sha1(bgText) — corrected words fall back to OS voice
+until clips are re-rendered; quota headroom ~18k chars vs ~2.5k needed).
+The nl well shows similar un-fixed defects (sleep→"grof; lomp") — a
+parallel nl audit is a possible follow-up. shared-i18n working tree has
+unrelated pre-existing modifications (whitespace-normalized de/ro wells,
++1 dict.json lines from the skipToContent sync) left uncommitted.
